@@ -16,7 +16,9 @@ async function table(name) {
   }
   return cache[name];
 }
-const T = { identities: 'Identities', contributors: 'Contributors', consents: 'Consents', clips: 'Clips', takes: 'LabelTakes', stats: 'LabelStats', suggestions: 'Suggestions' };
+const T = { identities: 'Identities', contributors: 'Contributors', consents: 'Consents', clips: 'Clips', takes: 'LabelTakes', stats: 'LabelStats', suggestions: 'Suggestions', events: 'Events', donations: 'Donations' };
+// Donations (futuro): PK 'd', RK id del pago; channel web|ios|android, amountMxn, status paid|refunded, provider, contributorId?, createdAt.
+// La escribirá el webhook de la pasarela web o la verificación de StoreKit/Play Billing; hoy los pagos son simulados.
 
 async function get(name, pk, rk) {
   try { return await (await table(name)).getEntity(pk, rk); } catch (e) { if (e.statusCode === 404) return null; throw e; }
@@ -25,7 +27,7 @@ async function upsert(name, entity) { await (await table(name)).upsertEntity(ent
 async function create(name, entity) { await (await table(name)).createEntity(entity); }
 async function list(name, filter) {
   const out = [];
-  for await (const e of (await table(name)).listEntities({ queryOptions: { filter } })) out.push(e);
+  for await (const e of (await table(name)).listEntities(filter ? { queryOptions: { filter } } : undefined)) out.push(e);
   return out;
 }
 
@@ -64,6 +66,12 @@ async function blobSize(blobName) {
   try { return (await container().getBlockBlobClient(blobName).getProperties()).contentLength; } catch (e) { if (e.statusCode === 404) return null; throw e; }
 }
 async function deleteBlob(blobName) { await container().getBlockBlobClient(blobName).deleteIfExists(); }
+/** Espacio real ocupado en el contenedor de clips (video + puntos corporales), recorriendo hasta 200 mil blobs. */
+async function containerBytes(limit = 200000) {
+  let bytes = 0, n = 0;
+  for await (const b of container().listBlobsFlat()) { bytes += b.properties.contentLength || 0; if (++n >= limit) break; }
+  return bytes;
+}
 
 // --- Conteo por palabra ---
 async function myTakes(contributorId) {
@@ -97,4 +105,4 @@ async function allStats() {
   return out;
 }
 
-module.exports = { T, get, upsert, create, list, odata, contributorFor, recordConsents, uploadUrl, blobSize, deleteBlob, myTakes, addTake, allStats };
+module.exports = { T, get, upsert, create, list, odata, contributorFor, recordConsents, uploadUrl, blobSize, deleteBlob, containerBytes, myTakes, addTake, allStats };

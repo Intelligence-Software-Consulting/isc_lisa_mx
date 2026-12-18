@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel · LISA Mx</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="/assets/img/favicon.png">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="adm">
+<header class="adm-top">
+  <div class="adm-wrap adm-bar">
+    <a class="brand" href="/" aria-label="Ir al sitio de LISA Mx"><img src="/assets/img/wordmark.png" alt="LISA Mx" width="440" height="137"></a>
+    <span class="adm-title">Panel de administración</span>
+    <div class="adm-right" id="who" hidden>
+      <div class="seg" role="group" aria-label="Periodo">
+        <button type="button" data-days="7">7 días</button>
+        <button type="button" data-days="30" aria-pressed="true">30 días</button>
+        <button type="button" data-days="90">90 días</button>
+        <button type="button" data-days="365">1 año</button>
+      </div>
+      <span class="adm-user" id="who-e"></span>
+      <a class="btn btn-ghost btn-s" href="/.auth/logout?post_logout_redirect_uri=/admin/">Salir</a>
+    </div>
+  </div>
+</header>
+
+<main class="adm-wrap" id="main">
+  <section class="gate" id="gate-loading"><p class="muted">Cargando…</p></section>
+
+  <section class="gate" id="gate-login" hidden>
+    <h1>Panel de LISA Mx</h1>
+    <p class="lead">Entra con tu cuenta Microsoft de ISC para ver visitas, registros, apoyos y el crecimiento de la base de clips.</p>
+    <a class="btn btn-light" href="/.auth/login/aad?post_login_redirect_uri=/admin/">
+      <svg width="20" height="20" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+      Entrar con Microsoft
+    </a>
+  </section>
+
+  <section class="gate" id="gate-denied" hidden>
+    <h1>Sin acceso</h1>
+    <p class="lead" id="denied-t">Esta cuenta no tiene permiso para ver el panel. Pide a ISC que agregue tu correo a la lista de administradores.</p>
+    <a class="btn btn-ghost" href="/.auth/logout?post_logout_redirect_uri=/admin/">Cambiar de cuenta</a>
+  </section>
+
+  <div id="dash" hidden>
+    <p class="demo-note" id="demo-note" hidden>Vista de ejemplo con datos inventados: así se verá el panel con datos reales en lisa.iscit.com.mx.</p>
+    <p class="err" id="err" role="alert" hidden></p>
+
+    <section class="kpis" aria-label="Resumen" id="kpis"></section>
+
+    <section class="blk" aria-labelledby="h-traf">
+      <div class="blk-h"><h2 id="h-traf">Visitas</h2><p class="muted small">Visitantes únicos por día. Medición propia, sin cookies: el identificador cambia cada día.</p></div>
+      <div class="chart" id="c-visitors"></div>
+      <div class="cols3">
+        <div class="card"><h3>Páginas</h3><ol class="rank" id="l-pages"></ol></div>
+        <div class="card"><h3>De dónde llegan</h3><ol class="rank" id="l-refs"></ol></div>
+        <div class="card"><h3>Dispositivo</h3><ol class="rank" id="l-devices"></ol></div>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-dl">
+      <div class="blk-h"><h2 id="h-dl">Descargar la app</h2><p class="muted small">Clics en las insignias de las tiendas. Hoy abren el aviso "muy pronto"; al publicar la app, las descargas reales vendrán de App Store Connect y Google Play Console.</p></div>
+      <div class="cols2" id="dl"></div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-sig">
+      <div class="blk-h"><h2 id="h-sig">Signantes</h2><p class="muted small">Del clic en "contribuir" al registro completo, en el periodo elegido. Personas únicas por paso.</p></div>
+      <div class="cols2">
+        <div class="card"><h3>Embudo</h3><div class="funnel" id="f-sig"></div></div>
+        <div class="card"><h3>Estado de la comunidad</h3><div class="mini" id="sig-status"></div><h3 class="mt">Por estado</h3><ol class="rank" id="l-states"></ol></div>
+      </div>
+      <div class="chart" id="c-signers"></div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-sup">
+      <div class="blk-h"><h2 id="h-sup">Apoyo económico <span class="tag" id="pay-tag"></span></h2><p class="muted small" id="pay-note"></p></div>
+      <div class="cols2">
+        <div class="card"><h3>Embudo</h3><div class="funnel" id="f-sup"></div></div>
+        <div class="card"><h3>Montos</h3><div class="mini" id="sup-money"></div><h3 class="mt">Monto elegido al hacer clic</h3><ol class="rank" id="l-amounts"></ol></div>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-clips">
+      <div class="blk-h"><h2 id="h-clips">Base de clips</h2><p class="muted small">Clips aceptados en la nube (respaldo). El paso de clip a datos de entrenamiento ocurre en el equipo local de ISC.</p></div>
+      <div class="mini mini-row" id="clip-stats"></div>
+      <div class="cols2">
+        <div class="chart" id="c-clips"></div>
+        <div class="chart" id="c-bytes"></div>
+      </div>
+      <div class="cols2">
+        <div class="card"><h3>Cobertura del vocabulario</h3><div class="mini" id="lbl-stats"></div></div>
+        <div class="card"><h3>Palabras con más tomas</h3><ol class="rank" id="l-labels"></ol></div>
+      </div>
+    </section>
+
+    <p class="small foot" id="foot"></p>
+  </div>
+</main>
+<div class="tip" id="tip" role="status" hidden></div>
+<script src="/js/admin.js"></script>
+</body>
+</html>

@@ -16,6 +16,8 @@
   const state = Object.assign({ ruta: qs.get('ruta') || 'signante', step: 1 }, load());
   if (qs.get('monto')) state.monto = qs.get('monto');
   let user = null, demo = false;
+  // Medición anónima del embudo (js/track.js se carga con defer, después de este archivo).
+  const track = (name, props) => window.lisaTrack ? window.lisaTrack(name, props) : addEventListener('DOMContentLoaded', () => window.lisaTrack?.(name, props));
 
   const form = $('#f');
   const isSign = () => state.ruta !== 'apoyo';
@@ -34,6 +36,7 @@
     save(state);
   }
   const go = n => {
+    if (n > state.step && n < 5) track('register_step', { step: String(n), ruta: state.ruta });
     state.step = n; paint(); scrollTo({ top: 0, behavior: 'smooth' });
     const h = $('.step.on h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   };
@@ -125,6 +128,7 @@
         res = await r.json();
       }
       $('#code').textContent = res.contributorCode || '—';
+      if (!res.demo) track('register_done', { ruta: state.ruta });
       try { sessionStorage.removeItem(KEY); } catch {}
       form.reset(); go(5);
     } catch (err) {
@@ -143,6 +147,7 @@
         if (r.ok) { const me = await r.json(); if (me?.contributorCode) { $('#code').textContent = me.contributorCode; state.ruta = me.ruta || state.ruta; state.step = 5; } }
       } catch {}
       if (state.step < 3) state.step = 3;
+      if (state.step === 3) track('register_step', { step: '3', ruta: state.ruta });
     } else if (state.step > 2) state.step = demo ? state.step : 2;
     if (demo && state.step > 2 && !user) state.step = 2;
     paint();
