@@ -33,5 +33,5 @@
     "strict-transport-security": "max-age=31536000; includeSubDomains"
   },
   "mimeTypes": { ".json": "application/json", ".woff2": "font/woff2" },
-  "platform": { "apiRuntime": "node:20" }
+  "platform": { "apiRuntime": "node:22" }
 }

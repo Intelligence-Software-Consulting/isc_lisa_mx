@@ -2,7 +2,7 @@
   "name": "lisa-mx-api",
   "version": "0.1.0",
   "private": true,
-  "description": "API de LISA Mx (Azure Functions, Node 20): registro de contribuyentes, subida de clips y conteo por palabra.",
+  "description": "API de LISA Mx (Azure Functions, Node 22): registro de contribuyentes, subida de clips y conteo por palabra.",
   "type": "commonjs",
   "main": "src/functions/*.js",
   "engines": { "node": ">=20" },
