@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Súmate a LISA Mx</title>
+<meta name="claude:search" content="Registro rápido para sumarse a LISA Mx como signante o como persona que apoya el desarrollo. Un asistente de cuatro pasos: elegir cómo participar, entrar con Google, completar un perfil breve y aceptar el aviso de privacidad y el consentimiento de uso de imagen. Diseño oscuro en negro, blanco y rojo.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  .reg{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,80px);padding-block:clamp(40px,6vw,88px);align-items:start}
+  .side h1{font-size:clamp(34px,4.4vw,54px)}
+  .side .lead{margin-top:18px}
+  .track{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:4px}
+  .track li{display:flex;gap:14px;align-items:center;padding:10px 0;color:var(--soft);font-size:16px}
+  .track li i{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 14px var(--display);font-style:normal;border:1px solid var(--line)}
+  .track li.on{color:var(--ink)}
+  .track li.on i{background:var(--red);border-color:var(--red);color:#fff}
+  .track li.done{color:var(--muted)}
+  .track li.done i{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(24px,4vw,44px)}
+  .panel h2{font-size:clamp(26px,3vw,34px);margin-bottom:10px}
+  .panel>p.muted{margin-bottom:26px}
+  .step{display:none}.step.on{display:block}
+  .opts{display:grid;gap:12px}
+  .opt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;align-items:start;padding:20px;border:1px solid var(--line);border-radius:18px;cursor:pointer;font-weight:400}
+  .opt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--red)}
+  .opt b{display:block;font-size:18px;margin-bottom:4px}
+  .opt>span{color:var(--ink)}
+  .opt>span>span{color:var(--muted);font-size:15px}
+  .opt:has(input:checked){border-color:var(--red);background:rgba(217,18,27,.1)}
+  .check:has(input:checked){border-color:rgba(255,255,255,.35)}
+  .google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:56px;border-radius:999px;background:#fff;color:#1f1f1f;font:600 17px var(--text);text-decoration:none;border:0;cursor:pointer}
+  .google svg{width:22px;height:22px}
+  .nav2{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+  .who{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);margin-bottom:24px;font-size:15px}
+  .who b{display:block}
+  .err{color:var(--red-hi);font-size:15px;margin-top:12px;min-height:1.2em}
+  .code{font:600 clamp(32px,5vw,48px)/1 var(--display);letter-spacing:.06em;margin:14px 0 6px}
+  .demo{font-size:14px;color:var(--soft);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:18px}
+  .only-sign,.only-money{display:none}
+  .is-sign .only-sign,.is-money .only-money{display:block}
+  @media(max-width:900px){.reg{grid-template-columns:minmax(0,1fr)}.track{display:none}}
+  @media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="LISA Mx, inicio"><img src="assets/img/wordmark.png" alt="LSM·IA Mx, LISA Mx" width="440" height="137"></a>
+    <a class="btn btn-ghost" href="./" style="margin-left:auto">Volver al inicio</a>
+  </div>
+</header>
+
+<main class="wrap reg" id="contenido">
+  <aside class="side">
+    <h1>Súmate a LISA&nbsp;Mx</h1>
+    <p class="lead">En un par de minutos tendrás tu acceso. Gracias por ayudar a que la tecnología entienda a más personas.</p>
+    <ol class="track" id="track">
+      <li data-s="1"><i>1</i>Cómo quieres participar</li>
+      <li data-s="2"><i>2</i>Entra con Google</li>
+      <li data-s="3"><i>3</i>Tu perfil</li>
+      <li data-s="4"><i>4</i>Privacidad y consentimiento</li>
+      <li data-s="5"><i>5</i>Tu acceso</li>
+    </ol>
+  </aside>
+
+  <section class="panel" aria-live="polite">
+    <form id="f" novalidate>
+
+      <!-- Paso 1 -->
+      <div class="step" data-s="1">
+        <h2>¿Cómo quieres participar?</h2>
+        <p class="muted">Puedes elegir ambas cosas y cambiarlo después.</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="ruta" id="r-sign" value="signante"><span><b>Como signante</b><span>Grabo señas desde la app para enseñarle a LISA y propongo vocabulario nuevo.</span></span></label>
+          <label class="opt"><input type="radio" name="ruta" id="r-money" value="apoyo"><span><b>Con una aportación</b><span>Apoyo económicamente al equipo de desarrollo.</span></span></label>
+          <label class="opt"><input type="radio" name="ruta" id="r-both" value="ambos"><span><b>De las dos formas</b><span>Grabo señas y también apoyo con una aportación.</span></span></label>
+        </div>
+        <div class="nav2"><span></span><button class="btn btn-red" type="button" data-next>Continuar</button></div>
+      </div>
+
+      <!-- Paso 2 -->
+      <div class="step" data-s="2">
+        <h2>Entra con tu cuenta de Google</h2>
+        <p class="muted">Usamos Google solo para identificarte. No publicamos nada en tu cuenta ni vemos tu contraseña. Con esta misma cuenta entrarás después a la app.</p>
+        <a class="google" id="g-login" href="/.auth/login/google">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+          Continuar con Google
+        </a>
+        <p class="small" style="margin-top:16px">Al continuar aceptas que Google comparta con LISA Mx tu nombre, correo y foto de perfil. Revisa el <a href="legal/privacidad.html">aviso de privacidad</a>.</p>
+        <div class="demo" id="demo" hidden>Vista previa sin servidor: el inicio de sesión real funciona al publicar en Azure. <button class="btn btn-ghost" type="button" id="demo-go" style="min-height:40px;margin-top:10px">Simular inicio de sesión</button></div>
+        <div class="nav2"><button class="btn btn-ghost" type="button" data-back>Atrás</button></div>
+      </div>
+
+      <!-- Paso 3 -->
+      <div class="step" data-s="3">
+        <h2>Cuéntanos un poco de ti</h2>
+        <p class="muted">Estos datos nos ayudan a que LISA aprenda de personas diversas. Nunca se publican con tu nombre.</p>
+        <div class="who" id="who"><span><b id="who-n">Tu cuenta</b><span class="muted" id="who-e"></span></span></div>
+        <div class="field"><label for="nombre">Nombre</label><input type="text" id="nombre" name="nombre" autocomplete="name" required></div>
+        <div class="two">
+          <div class="field"><label for="estado">Estado donde vives</label><select id="estado" name="estado" required><option value="">Elige un estado</option></select></div>
+          <div class="field"><label for="edad">Rango de edad</label><select id="edad" name="edad" required><option value="">Elige un rango</option><option>18 a 24</option><option>25 a 34</option><option>35 a 44</option><option>45 a 59</option><option>60 o más</option></select></div>
+        </div>
+        <div class="only-sign">
+          <div class="field"><label for="relacion">Tu relación con la LSM</label><select id="relacion" name="relacion"><option value="">Elige una opción</option><option value="sorda">Soy una persona sorda</option><option value="hipoacusia">Tengo hipoacusia</option><option value="coda">Soy hija o hijo de personas sordas</option><option value="interprete">Soy intérprete de LSM</option><option value="estudiante">Estoy aprendiendo LSM</option><option value="otra">Otra</option></select></div>
+          <div class="two">
+            <div class="field"><label for="anios">Años usando LSM</label><select id="anios" name="anios"><option value="">Elige</option><option>Menos de 2</option><option>2 a 5</option><option>6 a 10</option><option>Más de 10</option><option>Desde siempre</option></select></div>
+            <div class="field"><label for="mano">Mano dominante</label><select id="mano" name="mano"><option value="">Elige</option><option value="derecha">Derecha</option><option value="izquierda">Izquierda</option><option value="ambas">Ambas</option></select></div>
+          </div>
+          <div class="field"><label for="comunidad">Comunidad o asociación (opcional)</label><input type="text" id="comunidad" name="comunidad" placeholder="Por ejemplo, la asociación o escuela donde aprendiste"></div>
+        </div>
+        <div class="only-money">
+          <div class="field"><label for="monto">Aportación que te interesa</label><select id="monto" name="monto"><option value="20">$20 MXN</option><option value="50" selected>$50 MXN</option><option value="100">$100 MXN</option><option value="otro">Otro monto</option></select><p class="hint">Aún no cobramos nada. Te avisaremos cuando abran los pagos.</p></div>
+        </div>
+        <label class="check" for="mayor"><input type="checkbox" id="mayor" name="mayor"><span><b>Tengo 18 años o más</b><span>Por ahora solo pueden participar personas adultas.</span></span></label>
+        <div class="err" id="err3"></div>
+        <div class="nav2"><button class="btn btn-ghost" type="button" data-back>Atrás</button><button class="btn btn-red" type="button" data-next>Continuar</button></div>
+      </div>
+
+      <!-- Paso 4 -->
+      <div class="step" data-s="4">
+        <h2>Tu privacidad, primero</h2>
+        <p class="muted">Lee y marca cada punto. Los marcados como obligatorios son necesarios para participar; los opcionales no cambian tu acceso.</p>
+        <label class="check" for="c-priv"><input type="checkbox" id="c-priv" name="c-priv"><span><b>Aviso de privacidad <span class="req">Obligatorio</span></b><span>Leí el <a href="legal/privacidad.html" target="_blank" rel="noopener">aviso de privacidad integral</a> y acepto el tratamiento de mis datos para las finalidades necesarias.</span></span></label>
+        <div class="only-sign">
+          <label class="check" for="c-img"><input type="checkbox" id="c-img" name="c-img"><span><b>Uso de mi imagen y mis señas para entrenar a LISA <span class="req">Obligatorio para signantes</span></b><span>Doy mi consentimiento expreso para que ISC grabe, guarde y use los videos que yo envíe, y los puntos de cuerpo, manos y rostro que se calculen de ellos, solo para investigar, entrenar y evaluar los modelos de LISA Mx. Leí el <a href="legal/consentimiento.html" target="_blank" rel="noopener">consentimiento de uso de imagen</a>.</span></span></label>
+          <label class="check" for="c-terms"><input type="checkbox" id="c-terms" name="c-terms"><span><b>Términos de contribución <span class="req">Obligatorio para signantes</span></b><span>Acepto los <a href="legal/terminos.html" target="_blank" rel="noopener">términos de contribución</a>, incluida la licencia no exclusiva y gratuita sobre mis clips.</span></span></label>
+          <label class="check" for="c-promo"><input type="checkbox" id="c-promo" name="c-promo"><span><b>Uso en materiales de difusión <span class="muted">(opcional)</span></b><span>Acepto que ISC muestre fragmentos de mis videos en la página, redes sociales o presentaciones sobre LISA Mx. Puedes dejarlo sin marcar.</span></span></label>
+        </div>
+        <div class="only-money">
+          <label class="check" for="c-credit"><input type="checkbox" id="c-credit" name="c-credit"><span><b>Reconocimiento público <span class="muted">(opcional)</span></b><span>Pueden mencionar mi nombre entre las personas que apoyan a LISA Mx.</span></span></label>
+        </div>
+        <label class="check" for="c-news"><input type="checkbox" id="c-news" name="c-news"><span><b>Avisos por correo <span class="muted">(opcional)</span></b><span>Quiero recibir noticias del lanzamiento y de nuevas palabras.</span></span></label>
+        <div class="err" id="err4"></div>
+        <div class="nav2"><button class="btn btn-ghost" type="button" data-back>Atrás</button><button class="btn btn-red" type="submit" id="send">Crear mi acceso</button></div>
+      </div>
+
+      <!-- Paso 5 -->
+      <div class="step" data-s="5">
+        <h2 id="done-t">¡Gracias por sumarte!</h2>
+        <div class="only-sign">
+          <p class="muted">Tu usuario de contribuyente es:</p>
+          <p class="code" id="code">S-0000</p>
+          <p class="muted">Guárdalo. Es tu identificador en la app y en las carpetas de vocabulario; ahí nunca aparece tu nombre.</p>
+          <ol class="muted" style="margin:22px 0 0;padding-left:20px">
+            <li>Descarga LISA Mx cuando esté disponible en tu tienda.</li>
+            <li>Abre <b style="color:var(--ink)">Contribuir</b> y entra con esta misma cuenta de Google.</li>
+            <li>Graba tres veces cada seña que te proponga la app.</li>
+            <li>Sugiere palabras nuevas desde <b style="color:var(--ink)">Proponer vocabulario</b>.</li>
+          </ol>
+        </div>
+        <div class="only-money">
+          <p class="muted" style="margin-top:12px">Te avisaremos por correo en cuanto abran las aportaciones en línea y en la app. Gracias por creer en un México más incluyente.</p>
+        </div>
+        <div class="nav2"><a class="btn btn-light" href="./">Volver al inicio</a></div>
+      </div>
+
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap legal"><span>© 2026 Intelligence Software Consulting</span><span><a href="legal/privacidad.html">Aviso de privacidad</a> · <a href="legal/consentimiento.html">Consentimiento</a> · <a href="legal/terminos.html">Términos</a></span></div>
+</footer>
+
+<script src="js/registro.js"></script>
+</body>
+</html>

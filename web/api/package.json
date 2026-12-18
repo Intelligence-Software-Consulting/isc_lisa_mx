@@ -1,0 +1,19 @@
+{
+  "name": "lisa-mx-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API de LISA Mx (Azure Functions, Node 20): registro de contribuyentes, subida de clips y conteo por palabra.",
+  "type": "commonjs",
+  "main": "src/functions/*.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "func start",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@azure/data-tables": "^13.3.0",
+    "@azure/functions": "^4.6.0",
+    "@azure/storage-blob": "^12.26.0",
+    "jose": "^5.9.6"
+  }
+}

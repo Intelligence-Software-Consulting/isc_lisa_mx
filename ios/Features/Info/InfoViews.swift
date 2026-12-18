@@ -1,0 +1,126 @@
+import SwiftUI
+import LisaCore
+
+private struct InfoPage<Content: View>: View {
+    let title: String
+    @ViewBuilder var content: Content
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(24)
+        }
+        .background(Brand.black.ignoresSafeArea())
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.large)
+    }
+}
+
+private struct Paragraph: View {
+    let text: LocalizedStringKey
+    init(_ text: LocalizedStringKey) { self.text = text }
+    var body: some View {
+        Text(text).font(.body).foregroundStyle(Brand.white.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+struct AboutView: View {
+    @Environment(ContractStore.self) private var contracts
+    var body: some View {
+        InfoPage(title: "Acerca de") {
+            LisaLogo(height: 140).frame(maxWidth: .infinity)
+            Paragraph("LISA Mx es un producto de **Intelligence Software Consulting (ISC)**. Reconoce vocabulario aislado de Lengua de Señas Mexicana a partir de puntos del cuerpo y las manos.")
+            Paragraph("Se basa en la investigación doctoral MSL-150: un conjunto de 150 señas y modelos recurrentes publicados en [Sensors 2026, 26(1), 27](https://doi.org/10.3390/s26010027). Datos: [Zenodo 10.5281/zenodo.17783312](https://doi.org/10.5281/zenodo.17783312).")
+            Paragraph("Las métricas de laboratorio no garantizan el mismo desempeño con otras personas, luz o teléfonos.")
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Modelo").font(.headline)
+                Text(contracts.model.model.id).font(.callout.monospaced())
+                Text(verbatim: "SHA-256 " + String(contracts.model.model.sha256.prefix(12)) + "…").font(.caption.monospaced()).foregroundStyle(Brand.muted)
+                Text("Contrato \(contracts.model.contractVersion)").font(.caption).foregroundStyle(Brand.muted)
+                let status = RecognitionBackend.status()
+                Text(status.detail)
+                    .font(.callout.weight(.semibold)).foregroundStyle(status.isReal ? Brand.white : Brand.red)
+                    .padding(.top, 6)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Brand.surface, in: RoundedRectangle(cornerRadius: 14))
+        }
+    }
+}
+
+struct PrivacyView: View {
+    var body: some View {
+        InfoPage(title: "Privacidad") {
+            Paragraph("**Procesamiento local.** La cámara se analiza en tu dispositivo con MediaPipe y el modelo LSTM. No se envían imágenes ni puntos del cuerpo a ningún servidor.")
+            Paragraph("**Respeto a la persona que signa.** En modo intérprete apuntas la cámara a otra persona: pídele permiso antes de usarla.")
+            Paragraph("**Sin grabación.** LISA Mx no graba, no guarda video y no conserva fotos.")
+            Paragraph("**Sin cuenta.** No pedimos nombre, correo ni datos personales.")
+            Paragraph("**Retención cero.** Las palabras reconocidas solo viven en pantalla mientras usas la cámara.")
+            Paragraph("Si en el futuro se ofrece aportar grabaciones para mejorar el modelo, se pedirá un consentimiento aparte y explícito.")
+        }
+    }
+}
+
+struct SupportView: View {
+    var body: some View {
+        InfoPage(title: "Apoya el desarrollo") {
+            Paragraph("Próximamente podrás dejar una propina voluntaria a Intelligence Software Consulting para apoyar el desarrollo de LISA Mx. La app es y seguirá siendo gratuita para todas las personas.")
+            Paragraph("No es un donativo deducible ni genera recibo fiscal.")
+        }
+    }
+}
+
+struct SettingsView: View {
+    @AppStorage(SettingsKey.mirrorPreview) private var mirrorPreview = true
+    @AppStorage(SettingsKey.showSilhouette) private var showSilhouette = true
+    @AppStorage(SettingsKey.manualMode) private var manualMode = false
+    @AppStorage(SettingsKey.haptics) private var haptics = true
+    @AppStorage(SettingsKey.speech) private var speech = true
+    @AppStorage(SettingsKey.onboardingDone) private var onboardingDone = true
+    @AppStorage(SettingsKey.cameraPosition) private var cameraPosition = CameraPosition.back.rawValue
+    @AppStorage(SettingsKey.showDiagnostics) private var showDiagnostics = false
+    @AppStorage(SettingsKey.recognitionModel) private var recognitionModel = RecognitionModelChoice.defaultChoice.rawValue
+    @Environment(ContractStore.self) private var contracts
+
+    private var modelChoice: RecognitionModelChoice { RecognitionModelChoice(rawValue: recognitionModel) ?? .defaultChoice }
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Modelo", selection: $recognitionModel) {
+                    ForEach(RecognitionModelChoice.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+            } header: { Text("Reconocimiento") } footer: {
+                Text("El v2 (recomendado) se re-entrenó para tolerar mejor la distancia, la orientación y a personas distintas a la del entrenamiento. El v46 original solo funciona en horizontal.")
+            }
+            Section {
+                Picker("Cámara", selection: $cameraPosition) {
+                    Text("Trasera · intérprete").tag(CameraPosition.back.rawValue)
+                    Text("Frontal · práctica").tag(CameraPosition.front.rawValue)
+                }
+                Toggle("Vista en espejo (frontal)", isOn: $mirrorPreview)
+                    .disabled(cameraPosition == CameraPosition.back.rawValue)
+                Toggle("Mostrar silueta guía", isOn: $showSilhouette)
+                Toggle("Modo manual (sin guía de encuadre)", isOn: $manualMode)
+            } header: { Text("Cámara") } footer: {
+                Text("Con la trasera, apunta el dispositivo a la persona que signa; las instrucciones son para ti. La frontal sirve para practicar. El reconocimiento siempre usa la imagen sin espejo, como en el entrenamiento.")
+            }
+            Section("Respuesta") {
+                Toggle("Vibración discreta", isOn: $haptics)
+                if FeatureFlags.speech { Toggle("Botón Escuchar", isOn: $speech) }
+            }
+            Section("Acerca de esta versión") {
+                LabeledContent("App", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–")
+                LabeledContent("Modelo", value: modelChoice == .v46 ? contracts.model.model.id : "msl150-v2normaug-ep20")
+                LabeledContent("Motor", value: RecognitionBackend.status(choice: modelChoice).detail)
+                Toggle("Mostrar diagnóstico (FPS y latencia)", isOn: $showDiagnostics)
+                NavigationLink("Prueba con un video") { ParityView() }
+                Button("Ver de nuevo la introducción") { onboardingDone = false }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Brand.black.ignoresSafeArea())
+        .navigationTitle("Configuración")
+    }
+}

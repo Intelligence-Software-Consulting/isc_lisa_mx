@@ -1,0 +1,263 @@
+{
+  "contract_version": "1.0.0-draft",
+  "model": {
+    "id": "msl150-v46-lstm-64-128",
+    "architecture": "Input(30,226) → BatchNormalization(axis=-1) → LSTM(64, return_sequences) → Dropout(0.2) → LSTM(128) → Dropout(0.2) → Dense(64, relu, L2 0.01) → Dropout(0.2) → Dense(32, relu, L2 0.01) → Dense(150, softmax)",
+    "source_file": "PhD/LSM_DATA_04_MODEL_VERSIONS/v46/LSTM_64_128/LSTM_64_128.h5",
+    "sha256": "0e10c09dd57f52615108b956a76623a721a85930e88f22b55754b1869ab9372f",
+    "size_bytes": 2344392,
+    "framework": "TensorFlow 2.13 / Keras 2.13.1 (HDF5)",
+    "dataset_version": "LSM_DATA_03_PREP_NP/v46 (MSL-150, 150 clases × ≤800 muestras × 30 cuadros × 226)",
+    "exported": [
+      {
+        "platform": "portable",
+        "format": "lisa-weights-v1",
+        "file": "ios/App/Model/lstm_64_128_v46.weights.bin",
+        "manifest": "ios/App/Model/lstm_64_128_v46.weights.json",
+        "sha256": "efa46897350614a835ca544253e066fd6ed961547cbde67241e377ecf7dc8d34",
+        "max_abs_prob_diff_vs_h5": 1.2e-06,
+        "verified_on": "15-dic-2026: LisaCore.NativeLSTMModel vs Keras 2.13.1 en 15 casos de ml/fixtures/v46_parity.json (12 secuencias reales + 3 bordes)."
+      }
+    ],
+    "reported_metrics": {
+      "selection": "Elegido por el usuario el 14-dic-2026 tras comparar con LSTM 128-128 v46 en los 6 casos narrativos (evaluations/model_comparison.md).",
+      "isolated_source": "LSM_DATA_05_PERFORMANCE_RESULTS/PERFORMANCE_LSM_MODELS_V46.csv, experiment_id 2 (época 25)",
+      "split": "80/20 estratificado, random_state=42",
+      "test_precision": 0.9893,
+      "test_recall": 0.9752,
+      "val_accuracy": 0.9891,
+      "train_accuracy": 0.9789,
+      "cv_5fold_mean": {
+        "accuracy": 0.9915,
+        "precision_macro": 0.9837,
+        "recall_macro": 0.9809,
+        "source": "MSL-150/docs/performance/PERFORMANCE_LSM_MODELS_CV.csv"
+      },
+      "narrative_SR_pct": {
+        "16:9 nativo, oldest_first": 59.09,
+        "16:9 nativo, newest_first": 63.64,
+        "800x500, oldest_first": 61.36,
+        "800x500, newest_first (cuaderno)": 56.82,
+        "landmarker": "mediapipe 0.10.21"
+      },
+      "params": 189502,
+      "hyperparameters": {
+        "learning_rate": 0.0005,
+        "batch_size": 64,
+        "epochs": 25,
+        "dropout": 0.2,
+        "optimizer": "Adam(0.9, 0.999)"
+      },
+      "alternative": {
+        "id": "msl150-v46-lstm-128-128",
+        "sha256": "6efbdd236596de9e988f274444ce83d621e7bc2f69fcd1289c8b3cea9876ec75",
+        "note": "Modelo principal del artículo en Sensors; mejor en señas aisladas (P 0.9961) y peor en narrativas (SR 47.7–56.8 %)."
+      }
+    }
+  },
+  "input": {
+    "shape": [
+      1,
+      30,
+      226
+    ],
+    "dtype": "float32",
+    "external_normalization": "none",
+    "internal_normalization": "BatchNormalization es la primera capa del modelo (estadísticas congeladas en el .h5). La app entrega coordenadas crudas de MediaPipe."
+  },
+  "keypoints": {
+    "features_per_frame": 226,
+    "blocks": [
+      {
+        "name": "pose",
+        "offset": 0,
+        "length": 100,
+        "landmarks": 25,
+        "values_per_landmark": 4,
+        "fields": [
+          "x",
+          "y",
+          "z",
+          "visibility"
+        ],
+        "source": "Holistic pose_landmarks, índices 0–24 (se descartan 25–32)",
+        "landmark_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ]
+      },
+      {
+        "name": "left_hand",
+        "offset": 100,
+        "length": 63,
+        "landmarks": 21,
+        "values_per_landmark": 3,
+        "fields": [
+          "x",
+          "y",
+          "z"
+        ],
+        "source": "Holistic left_hand_landmarks (etiqueta de MediaPipe, no la mano real del usuario; ver camera.mirror_model_input)"
+      },
+      {
+        "name": "right_hand",
+        "offset": 163,
+        "length": 63,
+        "landmarks": 21,
+        "values_per_landmark": 3,
+        "fields": [
+          "x",
+          "y",
+          "z"
+        ],
+        "source": "Holistic right_hand_landmarks"
+      }
+    ],
+    "coordinate_space": "Normalizado de MediaPipe: x,y ∈ [0,1] relativos a ancho/alto de la imagen que recibe el landmarker; z relativo (cadera para pose, muñeca para manos); visibility ∈ [0,1]. Sin centrado, escalado ni recorte adicional.",
+    "missing_block_fill": "zeros"
+  },
+  "sequence": {
+    "window_frames": 30,
+    "temporal_order": "oldest_first",
+    "target_fps": 30,
+    "fps_tolerance": 4.5,
+    "frame_admission": {
+      "rule": "Solo entra al búfer un cuadro con pose detectada y al menos una mano detectada.",
+      "reason": "central_clean_data() descartó en entrenamiento las filas con ≤50 % de columnas no cero; un cuadro con solo pose (100 valores) nunca llegó al modelo.",
+      "on_rejected_frame": "no se agrega; no se rellena con ceros"
+    },
+    "inference_stride_frames": 2,
+    "resample_to_target_fps": true,
+    "resample_note": "17-dic-2026: si el dispositivo procesa menos de 30 FPS, la ventana toma el último segundo y lo remuestrea a 30 cuadros (vecino más cercano). A 30 FPS no cambia nada. En Python, 15 FPS sin corregir bajó el recall 0.41->0.38 y remuestrear lo recuperó.",
+    "reset_rules": {
+      "no_hands_frames": 15,
+      "no_pose_frames": 15,
+      "framing_state_not_ready": true
+    }
+  },
+  "landmarker": {
+    "reference_impl": "mediapipe 0.9.2.1 (Python) mp.solutions.holistic.Holistic",
+    "mobile_impl": "MediaPipe Tasks HolisticLandmarker (SwiftPM MediaPipeTasksVision >= 1.3.0, requiere Xcode 27.1+, modelo holistic_landmarker.task)",
+    "min_detection_confidence": 0.85,
+    "min_tracking_confidence": 0.25,
+    "model_complexity": 0,
+    "parity_status": "pending",
+    "mobile_options": {
+      "running_mode": "video",
+      "minPoseDetectionConfidence": 0.85,
+      "minFaceDetectionConfidence": 0.85,
+      "minPosePresenceConfidence": 0.25,
+      "minFacePresenceConfidence": 0.25,
+      "minHandLandmarksConfidence": 0.25,
+      "note": "SUPOSICIÓN: detección 0.85 y seguimiento 0.25 de Python se trasladan a *Detection* y *Presence/HandLandmarks*. model_complexity no existe en Tasks. Validar con el modo de paridad."
+    }
+  },
+  "camera": {
+    "mirror_model_input": false,
+    "mirror_preview": false,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape",
+    "framing_reference": {
+      "source": "percentiles p5/p50/p95 de 2,373 cuadros de LSM_DATA_03_PREP_NP/v45",
+      "nose": {
+        "x": [
+          0.467,
+          0.506,
+          0.546
+        ],
+        "y": [
+          0.268,
+          0.291,
+          0.331
+        ]
+      },
+      "right_shoulder_12": {
+        "x": [
+          0.379,
+          0.42,
+          0.459
+        ],
+        "y": [
+          0.44,
+          0.47,
+          0.496
+        ]
+      },
+      "left_shoulder_11": {
+        "x": [
+          0.553,
+          0.602,
+          0.641
+        ],
+        "y": [
+          0.437,
+          0.474,
+          0.497
+        ]
+      },
+      "hips_23_24_y": [
+        0.867,
+        0.962,
+        0.99
+      ],
+      "shoulder_width_x": [
+        0.163,
+        0.182,
+        0.193
+      ],
+      "pose_visibility_min_shoulders": 0.99,
+      "hand_presence": {
+        "right_hand": 0.898,
+        "left_hand": 0.462,
+        "both_absent": 0.0
+      }
+    },
+    "position": "back",
+    "position_note": "15-dic-2026: la cámara principal es la trasera (modo intérprete). La frontal queda como opción de práctica con vista en espejo. En ambas, la imagen del modelo va sin espejo, como en el entrenamiento."
+  },
+  "labels": {
+    "count": 150,
+    "file": "labels.v1.json",
+    "order_source": "MSL-150/data/dictionary/terms.txt en orden de línea con .strip() (NO alfabético). label_map = enumerate(terms)."
+  },
+  "decision": {
+    "accept_threshold": 0.9,
+    "accept_threshold_note": "16-dic-2026: 0.8 -> 0.9. En LSM_DATA_07 la precisión con el señante del entrenamiento sube de 0.68 a 0.84 sin perder aciertos (41/42). Ver evaluations/calibracion_2026-12-16.md.",
+    "log_threshold": 0.5,
+    "vote_window": 10,
+    "vote_rule": "Se acepta la clase c en t si c es la moda de las últimas 10 predicciones argmax, c es también la predicción actual y p(c) > accept_threshold (0.9).",
+    "dedupe_consecutive": true,
+    "max_visible_tokens": 5
+  },
+  "open_issues": [
+    "RESUELTO 14-dic-2026: se fija LSTM 64-128 v46. La 128-128 queda como alternativa documentada. 15-dic: motor nativo verificado contra Keras (máx. 1.2e-6).",
+    "El cuaderno 03_sequence_inference llena la ventana con insert(0): orden más reciente primero, al revés del entrenamiento. El contrato fija oldest_first; hay que re-medir los casos narrativos.",
+    "Paridad MediaPipe 0.9.2.1 Holistic (Python) vs Tasks HolisticLandmarker en iOS/Android: no existe model_complexity en Tasks; medir diferencia de landmarks y de probabilidades con los videos de LSM_DATA_07.",
+    "Espejo: los datos son consistentes con cámara normal (no selfie) y señante diestro, pero no hay metadato explícito. Validar con un video propio grabado con la cámara frontal.",
+    "El entrenamiento fue en horizontal 16:9; una captura vertical cambia la escala de x,y normalizados. Definir recorte 16:9 o captura horizontal.",
+    "Los .h5 de MSL-150/models/trained_models son copias de v45, mientras que docs/performance del mismo repo y el artículo reportan métricas v46."
+  ]
+}

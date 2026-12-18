@@ -1,0 +1,178 @@
+{
+  "contract_version": "1.0.0-draft",
+  "model_contract": "model_contract.v1.json",
+  "coordinate_space": "Imagen SIN espejo (la misma que recibiría el modelo), normalizada a [0,1] con origen arriba a la izquierda. 'left'/'right' son anatómicos del señante (convención MediaPipe 11 = hombro izquierdo).",
+  "orientation": {
+    "preferred": "landscape",
+    "allow_portrait": true,
+    "portrait_warning_es": "En vertical la precisión es menor. Gira a horizontal para mejores resultados.",
+    "note": "Decisión del usuario (15-dic-2026): se permiten ambas orientaciones con aviso en vertical. El modelo se entrenó en horizontal 16:9; en vertical la escala de x,y normalizados difiere."
+  },
+  "timing": {
+    "stable_seconds_to_ready": 0.7,
+    "leave_ready_after_seconds": 0.35,
+    "message_min_hold_seconds": 0.25,
+    "announcement_min_interval_seconds": 1.5
+  },
+  "thresholds": {
+    "shoulder_width_x": {
+      "min": 0.13,
+      "max": 0.23,
+      "reference_p5_p50_p95": [
+        0.163,
+        0.182,
+        0.193
+      ]
+    },
+    "shoulder_center_x": {
+      "min": 0.44,
+      "max": 0.58,
+      "reference_p50": 0.511
+    },
+    "nose_y": {
+      "min": 0.2,
+      "max": 0.38,
+      "reference_p5_p50_p95": [
+        0.268,
+        0.291,
+        0.331
+      ]
+    },
+    "min_joint_confidence": 0.3,
+    "min_hands_visible": 1,
+    "min_mean_luma": 0.16,
+    "max_torso_speed_per_second": 0.18
+  },
+  "assumptions": [
+    "Los márgenes alrededor de p5–p95 se ampliaron a propósito para que la guía sea tolerante con cuerpos distintos y sillas de ruedas; hay que ajustarlos con pruebas en iPhone.",
+    "min_joint_confidence se calibró para Apple Vision (hito 3). Con MediaPipe (hito 4) debe revisarse contra visibility.",
+    "min_mean_luma y max_torso_speed_per_second son valores iniciales sin medición; se marcan para calibrar.",
+    "Basta una mano visible: en el entrenamiento la mano izquierda falta en el 67 % de los cuadros, pero ningún cuadro carece de ambas.",
+    "Los umbrales y la geometría verticales se derivaron de proporciones corporales, no de datos de entrenamiento (no hay entrenamiento en vertical). Calibrar en iPhone."
+  ],
+  "issues": [
+    {
+      "id": "rotate_device",
+      "priority": 0,
+      "message_es": "Gira tu teléfono a horizontal",
+      "message_back_es": "Gira el teléfono a horizontal"
+    },
+    {
+      "id": "low_light",
+      "priority": 1,
+      "message_es": "Mejora la iluminación",
+      "message_back_es": "Busca más luz sobre la persona"
+    },
+    {
+      "id": "no_person",
+      "priority": 2,
+      "message_es": "Colócate frente a la cámara",
+      "message_back_es": "Apunta a la persona que signa"
+    },
+    {
+      "id": "too_close",
+      "priority": 3,
+      "message_es": "Aléjate un poco",
+      "message_back_es": "Aléjate un poco"
+    },
+    {
+      "id": "too_far",
+      "priority": 4,
+      "message_es": "Acércate un poco",
+      "message_back_es": "Acércate un poco"
+    },
+    {
+      "id": "move_left",
+      "priority": 5,
+      "message_es": "Muévete un poco a tu izquierda",
+      "message_back_es": "Mueve el celular a la izquierda"
+    },
+    {
+      "id": "move_right",
+      "priority": 6,
+      "message_es": "Muévete un poco a tu derecha",
+      "message_back_es": "Mueve el celular a la derecha"
+    },
+    {
+      "id": "raise_phone",
+      "priority": 7,
+      "message_es": "Eleva el celular",
+      "message_back_es": "Eleva el celular"
+    },
+    {
+      "id": "lower_phone",
+      "priority": 8,
+      "message_es": "Baja un poco el celular",
+      "message_back_es": "Baja un poco el celular"
+    },
+    {
+      "id": "center_face",
+      "priority": 9,
+      "message_es": "Centra rostro y hombros",
+      "message_back_es": "Encuadra rostro y hombros"
+    },
+    {
+      "id": "show_hands",
+      "priority": 10,
+      "message_es": "Muestra tus manos",
+      "message_back_es": "Pide que muestre las manos"
+    },
+    {
+      "id": "hold_steady",
+      "priority": 11,
+      "message_es": "Mantén el teléfono estable",
+      "message_back_es": "Mantén el teléfono estable"
+    }
+  ],
+  "states": {
+    "searching": {
+      "message_es": null,
+      "silhouette": "neutral"
+    },
+    "stabilizing": {
+      "message_es": "Quédate así…",
+      "silhouette": "active"
+    },
+    "ready": {
+      "message_es": "Listo para signar",
+      "silhouette": "ready"
+    }
+  },
+  "portrait": {
+    "geometry": {
+      "source": "Proporciones corporales de las medianas horizontales (nariz-hombros = 0.55 y hombros-cadera = 1.51 anchos de hombro) reescaladas a una imagen 9:16 con hombros al 40 % del ancho.",
+      "nose_x": 0.5,
+      "nose_y": 0.21,
+      "right_shoulder_x": 0.3,
+      "left_shoulder_x": 0.7,
+      "shoulder_y": 0.334,
+      "hips_y": 0.67
+    },
+    "thresholds": {
+      "shoulder_width_x": {
+        "min": 0.3,
+        "max": 0.52
+      },
+      "shoulder_center_x": {
+        "min": 0.42,
+        "max": 0.58
+      },
+      "nose_y": {
+        "min": 0.1,
+        "max": 0.32
+      }
+    }
+  },
+  "camera_modes": {
+    "default": "back",
+    "back": {
+      "use": "Modo intérprete (decisión del usuario, 15-dic-2026): quien sostiene el iPhone apunta la cámara trasera a la persona que signa. Los mensajes van dirigidos a quien sostiene el teléfono (message_back_es).",
+      "mirror_preview": false
+    },
+    "front": {
+      "use": "Práctica personal: la persona que signa se ve a sí misma. Mensajes en message_es.",
+      "mirror_preview": true
+    },
+    "direction_note": "Las direcciones se calculan en la imagen sin espejo. Trasera: si la persona aparece a la izquierda del cuadro, mover el celular a la izquierda la centra. Frontal: la persona debe moverse a SU izquierda. Ambos casos usan el mismo id (move_left)."
+  }
+}

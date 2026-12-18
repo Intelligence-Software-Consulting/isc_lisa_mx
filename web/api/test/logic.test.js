@@ -1,0 +1,70 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const L = require('../src/shared/logic');
+
+const okBody = (ruta = 'signante', over = {}) => ({
+  ruta,
+  perfil: { nombre: 'Ana', estado: 'Jalisco', edad: '25 a 34', relacion: 'sorda', mayorDeEdad: true, ...over },
+  consents: ['privacy', 'image_training', 'contribution_terms'].map(id => ({ id, version: L.RULES.consentVersion, granted: true })),
+});
+
+test('registro de signante válido', () => {
+  const r = L.validateRegistration(okBody());
+  assert.equal(r.isSigner, true);
+  assert.equal(r.perfil.estado, 'Jalisco');
+});
+
+test('signante sin consentimiento de imagen se rechaza', () => {
+  const b = okBody(); b.consents = b.consents.filter(c => c.id !== 'image_training');
+  assert.throws(() => L.validateRegistration(b), /consentimientos obligatorios/);
+});
+
+test('persona que apoya solo necesita aviso de privacidad', () => {
+  const b = okBody('apoyo', { relacion: '' }); b.consents = [{ id: 'privacy', version: L.RULES.consentVersion, granted: true }];
+  assert.equal(L.validateRegistration(b).isSigner, false);
+});
+
+test('menores de edad y versión vieja del aviso se rechazan', () => {
+  assert.throws(() => L.validateRegistration(okBody('signante', { mayorDeEdad: false })), /18 años/);
+  const b = okBody(); b.consents[0].version = '2020-01-01';
+  assert.throws(() => L.validateRegistration(b), /versión/);
+});
+
+test('clip: palabra, duración, fps y encuadre', () => {
+  const base = { label: 'hospital', durationMs: 2000, fps: 30, validFrameRatio: 0.95 };
+  assert.equal(L.validateClipRequest(base).take, 1);
+  assert.equal(L.validateClipRequest(base, { takesSoFar: 2 }).take, 3);
+  assert.throws(() => L.validateClipRequest({ ...base, label: 'xyz' }), /desconocida/);
+  assert.throws(() => L.validateClipRequest({ ...base, durationMs: 300 }), /durar/);
+  assert.throws(() => L.validateClipRequest({ ...base, fps: 15 }), /24/);
+  assert.throws(() => L.validateClipRequest({ ...base, validFrameRatio: 0.5 }), /manos/);
+  assert.throws(() => L.validateClipRequest(base, { takesSoFar: L.RULES.maxTakesPerLabel }), /suficientes/);
+});
+
+test('ruta del clip en la carpeta de su palabra', () => {
+  const p = L.clipPath({ kind: 'vocabulary', label: 'hospital', signerCode: 'S-7K3Q9', take: 2, uploadId: 'ab12cd34' });
+  assert.equal(p.video, 'vocabulario/hospital/S-7K3Q9/hospital__S-7K3Q9__t02__ab12cd34.mp4');
+  assert.equal(p.keypoints, 'vocabulario/hospital/S-7K3Q9/hospital__S-7K3Q9__t02__ab12cd34.keypoints.json');
+  const s = L.clipPath({ kind: 'suggestion', suggestionId: 'tamal-1a2b3c', signerCode: 'S-7K3Q9', take: 1, uploadId: 'x' });
+  assert.match(s.video, /^sugerencias\/tamal-1a2b3c\/S-7K3Q9\//);
+});
+
+test('conteo: un signante cuenta solo con 3 tomas, sumado a lo que ya tenemos', () => {
+  const p = L.labelProgress({ baselineSigners: 1, takesBySigner: { a: 3, b: 2, c: 5 } });
+  assert.deepEqual([p.signers, p.communitySigners, p.totalTakes, p.pct], [3, 2, 10, 30]);
+});
+
+test('asignaciones: primero lo que empezaste, luego lo que menos signantes tiene', () => {
+  const stats = Object.fromEntries(L.labels.map(l => [l, { signers: 5 }]));
+  stats.pie.signers = 1; stats.tos.signers = 2;
+  const a = L.nextAssignments({ stats, mine: { hospital: 1, ayer: 3 }, limit: 3 });
+  assert.deepEqual(a.map(x => x.label), ['hospital', 'pie', 'tos']);
+  assert.equal(a[0].takesNeeded, 2);
+  assert.ok(!a.some(x => x.label === 'ayer'));
+});
+
+test('código de contribuyente y slug', () => {
+  assert.match(L.newSignerCode(), /^S-[0-9A-HJKMNP-TV-Z]{5}$/);
+  assert.equal(L.slugify('Mañana Pública'), 'manana_publica');
+});

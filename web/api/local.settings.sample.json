@@ -1,0 +1,14 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "LISA_STORAGE_CONNECTION": "UseDevelopmentStorage=true",
+    "LISA_CLIPS_CONTAINER": "lisa-contrib",
+    "GOOGLE_IOS_CLIENT_ID": "xxxxxxxx.apps.googleusercontent.com",
+    "GOOGLE_ANDROID_CLIENT_ID": "",
+    "APPLE_BUNDLE_ID": "com.iscmx.lisamx",
+    "LISA_AUTO_APPROVE_CONTRIBUTORS": "true",
+    "LISA_MAX_CLIP_BYTES": "26214400"
+  }
+}

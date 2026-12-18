@@ -1,0 +1,42 @@
+import SwiftUI
+
+/// Claves de preferencias locales. No hay cuenta ni sincronización.
+enum SettingsKey {
+    static let onboardingDone = "onboardingDone"
+    static let mirrorPreview = "mirrorPreview"
+    static let showSilhouette = "showSilhouette"
+    static let manualMode = "manualMode"
+    static let haptics = "haptics"
+    static let speech = "speech"
+    /// "back" (modo intérprete, predeterminado) o "front" (práctica).
+    static let cameraPosition = "cameraPosition"
+    static let showDiagnostics = "showDiagnostics"
+    /// Modelo de reconocimiento: "v2norm" (predeterminado desde el 17-dic) o "v46" (original del contrato).
+    /// Clave nueva para que todos arranquen con v2 aunque antes hubieran guardado v46.
+    static let recognitionModel = "recognitionModel.v2default"
+}
+
+/// Interruptores de funciones aún no habilitadas.
+/// Modelos que la app puede empaquetar en ios/App/Model.
+enum RecognitionModelChoice: String, CaseIterable, Identifiable {
+    case v46, v2norm
+    var id: String { rawValue }
+    var weightsName: String { self == .v46 ? "lstm_64_128_v46.weights" : "lstm_64_128_v2norm.weights" }
+    /// Predeterminado: v2 tolera distancia, orientación y personas distintas (17-dic-2026).
+    static let defaultChoice: RecognitionModelChoice = .v2norm
+    var title: String { self == .v46 ? "v46 · original (solo horizontal)" : "v2 · recomendado" }
+    /// v46 usa coordenadas de imagen sin normalizar: en vertical sus números no se parecen al entrenamiento.
+    var requiresLandscape: Bool { self == .v46 }
+    var detail: String {
+        self == .v46 ? "LSTM 64-128 v46 (contrato)"
+                     : "LSTM 64-128 re-entrenado con normalización corporal (experimental)"
+    }
+}
+
+enum FeatureFlags {
+    /// Propina StoreKit "Apoya el desarrollo" (hito 7). Apagada hasta configurar App Store Connect.
+    static let supportTips = false
+    /// Botón "Escuchar" (voz del resultado). Oculto por decisión del usuario (15-dic): no es prioritario
+    /// y no funcionaba bien. El código se conserva; poner en `true` para reactivarlo.
+    static let speech = false
+}

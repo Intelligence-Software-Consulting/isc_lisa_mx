@@ -1,0 +1,606 @@
+{
+ "contract_version": "1.0.0-draft",
+ "note": "Signantes distintos que ya tenemos por palabra antes de la comunidad. Conjunto MSL-150 v46: 1 signante de entrenamiento (unas 800 secuencias por palabra). Regenerar si se suman datos propios (p. ej. sesiones de grabación presenciales).",
+ "labels": {
+  "hospital": {
+   "signers": 1,
+   "sequences": null
+  },
+  "si": {
+   "signers": 1,
+   "sequences": null
+  },
+  "duro": {
+   "signers": 1,
+   "sequences": null
+  },
+  "lunes": {
+   "signers": 1,
+   "sequences": null
+  },
+  "perro": {
+   "signers": 1,
+   "sequences": null
+  },
+  "cansado": {
+   "signers": 1,
+   "sequences": null
+  },
+  "ayer": {
+   "signers": 1,
+   "sequences": null
+  },
+  "yo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "nosotros": {
+   "signers": 1,
+   "sequences": null
+  },
+  "beber": {
+   "signers": 1,
+   "sequences": null
+  },
+  "ambulancia": {
+   "signers": 1,
+   "sequences": null
+  },
+  "infeccion": {
+   "signers": 1,
+   "sequences": null
+  },
+  "ojo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "no": {
+   "signers": 1,
+   "sequences": null
+  },
+  "pregunta": {
+   "signers": 1,
+   "sequences": null
+  },
+  "duda": {
+   "signers": 1,
+   "sequences": null
+  },
+  "bien": {
+   "signers": 1,
+   "sequences": null
+  },
+  "mal": {
+   "signers": 1,
+   "sequences": null
+  },
+  "suave": {
+   "signers": 1,
+   "sequences": null
+  },
+  "normal": {
+   "signers": 1,
+   "sequences": null
+  },
+  "frio": {
+   "signers": 1,
+   "sequences": null
+  },
+  "caliente": {
+   "signers": 1,
+   "sequences": null
+  },
+  "mejor": {
+   "signers": 1,
+   "sequences": null
+  },
+  "peor": {
+   "signers": 1,
+   "sequences": null
+  },
+  "estresado": {
+   "signers": 1,
+   "sequences": null
+  },
+  "rapido": {
+   "signers": 1,
+   "sequences": null
+  },
+  "lento": {
+   "signers": 1,
+   "sequences": null
+  },
+  "martes": {
+   "signers": 1,
+   "sequences": null
+  },
+  "miercoles": {
+   "signers": 1,
+   "sequences": null
+  },
+  "jueves": {
+   "signers": 1,
+   "sequences": null
+  },
+  "viernes": {
+   "signers": 1,
+   "sequences": null
+  },
+  "sabado": {
+   "signers": 1,
+   "sequences": null
+  },
+  "domingo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "gato": {
+   "signers": 1,
+   "sequences": null
+  },
+  "camaron": {
+   "signers": 1,
+   "sequences": null
+  },
+  "pollo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "abeja": {
+   "signers": 1,
+   "sequences": null
+  },
+  "confundido": {
+   "signers": 1,
+   "sequences": null
+  },
+  "ahora": {
+   "signers": 1,
+   "sequences": null
+  },
+  "hoy": {
+   "signers": 1,
+   "sequences": null
+  },
+  "manana": {
+   "signers": 1,
+   "sequences": null
+  },
+  "nunca": {
+   "signers": 1,
+   "sequences": null
+  },
+  "siempre": {
+   "signers": 1,
+   "sequences": null
+  },
+  "diario": {
+   "signers": 1,
+   "sequences": null
+  },
+  "mama": {
+   "signers": 1,
+   "sequences": null
+  },
+  "papa": {
+   "signers": 1,
+   "sequences": null
+  },
+  "esposo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "esposa": {
+   "signers": 1,
+   "sequences": null
+  },
+  "hijo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "hija": {
+   "signers": 1,
+   "sequences": null
+  },
+  "enero": {
+   "signers": 1,
+   "sequences": null
+  },
+  "febrero": {
+   "signers": 1,
+   "sequences": null
+  },
+  "marzo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "abril": {
+   "signers": 1,
+   "sequences": null
+  },
+  "mayo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "junio": {
+   "signers": 1,
+   "sequences": null
+  },
+  "julio": {
+   "signers": 1,
+   "sequences": null
+  },
+  "agosto": {
+   "signers": 1,
+   "sequences": null
+  },
+  "septiembre": {
+   "signers": 1,
+   "sequences": null
+  },
+  "octubre": {
+   "signers": 1,
+   "sequences": null
+  },
+  "noviembre": {
+   "signers": 1,
+   "sequences": null
+  },
+  "diciembre": {
+   "signers": 1,
+   "sequences": null
+  },
+  "1": {
+   "signers": 1,
+   "sequences": null
+  },
+  "2": {
+   "signers": 1,
+   "sequences": null
+  },
+  "3": {
+   "signers": 1,
+   "sequences": null
+  },
+  "4": {
+   "signers": 1,
+   "sequences": null
+  },
+  "5": {
+   "signers": 1,
+   "sequences": null
+  },
+  "6": {
+   "signers": 1,
+   "sequences": null
+  },
+  "7": {
+   "signers": 1,
+   "sequences": null
+  },
+  "8": {
+   "signers": 1,
+   "sequences": null
+  },
+  "9": {
+   "signers": 1,
+   "sequences": null
+  },
+  "10": {
+   "signers": 1,
+   "sequences": null
+  },
+  "como": {
+   "signers": 1,
+   "sequences": null
+  },
+  "cuantos": {
+   "signers": 1,
+   "sequences": null
+  },
+  "para_que": {
+   "signers": 1,
+   "sequences": null
+  },
+  "por_que": {
+   "signers": 1,
+   "sequences": null
+  },
+  "cocinar": {
+   "signers": 1,
+   "sequences": null
+  },
+  "recibir": {
+   "signers": 1,
+   "sequences": null
+  },
+  "estudiar": {
+   "signers": 1,
+   "sequences": null
+  },
+  "interpretar": {
+   "signers": 1,
+   "sequences": null
+  },
+  "ir": {
+   "signers": 1,
+   "sequences": null
+  },
+  "no_ver": {
+   "signers": 1,
+   "sequences": null
+  },
+  "dormir": {
+   "signers": 1,
+   "sequences": null
+  },
+  "pelear": {
+   "signers": 1,
+   "sequences": null
+  },
+  "trabajar": {
+   "signers": 1,
+   "sequences": null
+  },
+  "descansar": {
+   "signers": 1,
+   "sequences": null
+  },
+  "comer": {
+   "signers": 1,
+   "sequences": null
+  },
+  "correr": {
+   "signers": 1,
+   "sequences": null
+  },
+  "caminar": {
+   "signers": 1,
+   "sequences": null
+  },
+  "jarabe": {
+   "signers": 1,
+   "sequences": null
+  },
+  "virus": {
+   "signers": 1,
+   "sequences": null
+  },
+  "aborto": {
+   "signers": 1,
+   "sequences": null
+  },
+  "accidente": {
+   "signers": 1,
+   "sequences": null
+  },
+  "doctor": {
+   "signers": 1,
+   "sequences": null
+  },
+  "enfermera": {
+   "signers": 1,
+   "sequences": null
+  },
+  "enfermero": {
+   "signers": 1,
+   "sequences": null
+  },
+  "paciente": {
+   "signers": 1,
+   "sequences": null
+  },
+  "enfermo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "terapia": {
+   "signers": 1,
+   "sequences": null
+  },
+  "pastillas": {
+   "signers": 1,
+   "sequences": null
+  },
+  "inyeccion": {
+   "signers": 1,
+   "sequences": null
+  },
+  "contagiar": {
+   "signers": 1,
+   "sequences": null
+  },
+  "revisar": {
+   "signers": 1,
+   "sequences": null
+  },
+  "calentura": {
+   "signers": 1,
+   "sequences": null
+  },
+  "cancer": {
+   "signers": 1,
+   "sequences": null
+  },
+  "infarto": {
+   "signers": 1,
+   "sequences": null
+  },
+  "lesion": {
+   "signers": 1,
+   "sequences": null
+  },
+  "embarazo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "sangre": {
+   "signers": 1,
+   "sequences": null
+  },
+  "gripa": {
+   "signers": 1,
+   "sequences": null
+  },
+  "garganta": {
+   "signers": 1,
+   "sequences": null
+  },
+  "tos": {
+   "signers": 1,
+   "sequences": null
+  },
+  "debil": {
+   "signers": 1,
+   "sequences": null
+  },
+  "huesos": {
+   "signers": 1,
+   "sequences": null
+  },
+  "farmacia": {
+   "signers": 1,
+   "sequences": null
+  },
+  "emergencia": {
+   "signers": 1,
+   "sequences": null
+  },
+  "inflamacion": {
+   "signers": 1,
+   "sequences": null
+  },
+  "analisis": {
+   "signers": 1,
+   "sequences": null
+  },
+  "coronavirus": {
+   "signers": 1,
+   "sequences": null
+  },
+  "cita": {
+   "signers": 1,
+   "sequences": null
+  },
+  "dolor": {
+   "signers": 1,
+   "sequences": null
+  },
+  "fractura": {
+   "signers": 1,
+   "sequences": null
+  },
+  "urgencia": {
+   "signers": 1,
+   "sequences": null
+  },
+  "orina": {
+   "signers": 1,
+   "sequences": null
+  },
+  "popo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "mareo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "vomito": {
+   "signers": 1,
+   "sequences": null
+  },
+  "convulciones": {
+   "signers": 1,
+   "sequences": null
+  },
+  "gases": {
+   "signers": 1,
+   "sequences": null
+  },
+  "diarrea": {
+   "signers": 1,
+   "sequences": null
+  },
+  "moco": {
+   "signers": 1,
+   "sequences": null
+  },
+  "sed": {
+   "signers": 1,
+   "sequences": null
+  },
+  "nariz": {
+   "signers": 1,
+   "sequences": null
+  },
+  "oreja": {
+   "signers": 1,
+   "sequences": null
+  },
+  "boca": {
+   "signers": 1,
+   "sequences": null
+  },
+  "cuello": {
+   "signers": 1,
+   "sequences": null
+  },
+  "hombro": {
+   "signers": 1,
+   "sequences": null
+  },
+  "espalda": {
+   "signers": 1,
+   "sequences": null
+  },
+  "brazo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "codo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "muneca": {
+   "signers": 1,
+   "sequences": null
+  },
+  "mano": {
+   "signers": 1,
+   "sequences": null
+  },
+  "panza": {
+   "signers": 1,
+   "sequences": null
+  },
+  "cintura": {
+   "signers": 1,
+   "sequences": null
+  },
+  "pene": {
+   "signers": 1,
+   "sequences": null
+  },
+  "vagina": {
+   "signers": 1,
+   "sequences": null
+  },
+  "piernas": {
+   "signers": 1,
+   "sequences": null
+  },
+  "rodilla": {
+   "signers": 1,
+   "sequences": null
+  },
+  "tobillo": {
+   "signers": 1,
+   "sequences": null
+  },
+  "pie": {
+   "signers": 1,
+   "sequences": null
+  }
+ }
+}

@@ -1,0 +1,47 @@
+# Xcode
+*.xcodeproj/
+!*.xcodeproj/project.xcworkspace/contents.xcworkspacedata
+xcuserdata/
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+# SwiftPM
+.build/
+.swiftpm/
+Package.resolved
+# Pesos y datos privados (nunca al repo)
+*.h5
+*.mlmodel
+*.mlpackage/
+*.tflite
+*.npy
+*.mp4
+*.mov
+LSM_DATA*/
+# Secretos
+.env
+*.p8
+*.p12
+*.mobileprovision
+# macOS
+.DS_Store
+
+# Pesos exportados del modelo (privados; se regeneran con ml/scripts/export_weights.py)
+ios/App/Model/
+__pycache__/
+ml/_cache_train/
+
+# Web / Azure
+node_modules/
+local.settings.json
+.azure/
+.swa/
+__azurite_db*
+__blobstorage__/
+__queuestorage__/
+
+# Modelos y pesos (privados)
+*.task
+*.weights.bin
+ml/experimental/

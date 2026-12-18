@@ -1,0 +1,607 @@
+{
+  "contract_version": "1.0.0-draft",
+  "source": "MSL-150/data/dictionary/terms.txt (orden de línea, .strip())",
+  "count": 150,
+  "labels": [
+    {
+      "index": 0,
+      "id": "hospital"
+    },
+    {
+      "index": 1,
+      "id": "si"
+    },
+    {
+      "index": 2,
+      "id": "duro"
+    },
+    {
+      "index": 3,
+      "id": "lunes"
+    },
+    {
+      "index": 4,
+      "id": "perro"
+    },
+    {
+      "index": 5,
+      "id": "cansado"
+    },
+    {
+      "index": 6,
+      "id": "ayer"
+    },
+    {
+      "index": 7,
+      "id": "yo"
+    },
+    {
+      "index": 8,
+      "id": "nosotros"
+    },
+    {
+      "index": 9,
+      "id": "beber"
+    },
+    {
+      "index": 10,
+      "id": "ambulancia"
+    },
+    {
+      "index": 11,
+      "id": "infeccion"
+    },
+    {
+      "index": 12,
+      "id": "ojo"
+    },
+    {
+      "index": 13,
+      "id": "no"
+    },
+    {
+      "index": 14,
+      "id": "pregunta"
+    },
+    {
+      "index": 15,
+      "id": "duda"
+    },
+    {
+      "index": 16,
+      "id": "bien"
+    },
+    {
+      "index": 17,
+      "id": "mal"
+    },
+    {
+      "index": 18,
+      "id": "suave"
+    },
+    {
+      "index": 19,
+      "id": "normal"
+    },
+    {
+      "index": 20,
+      "id": "frio"
+    },
+    {
+      "index": 21,
+      "id": "caliente"
+    },
+    {
+      "index": 22,
+      "id": "mejor"
+    },
+    {
+      "index": 23,
+      "id": "peor"
+    },
+    {
+      "index": 24,
+      "id": "estresado"
+    },
+    {
+      "index": 25,
+      "id": "rapido"
+    },
+    {
+      "index": 26,
+      "id": "lento"
+    },
+    {
+      "index": 27,
+      "id": "martes"
+    },
+    {
+      "index": 28,
+      "id": "miercoles"
+    },
+    {
+      "index": 29,
+      "id": "jueves"
+    },
+    {
+      "index": 30,
+      "id": "viernes"
+    },
+    {
+      "index": 31,
+      "id": "sabado"
+    },
+    {
+      "index": 32,
+      "id": "domingo"
+    },
+    {
+      "index": 33,
+      "id": "gato"
+    },
+    {
+      "index": 34,
+      "id": "camaron"
+    },
+    {
+      "index": 35,
+      "id": "pollo"
+    },
+    {
+      "index": 36,
+      "id": "abeja"
+    },
+    {
+      "index": 37,
+      "id": "confundido"
+    },
+    {
+      "index": 38,
+      "id": "ahora"
+    },
+    {
+      "index": 39,
+      "id": "hoy"
+    },
+    {
+      "index": 40,
+      "id": "manana"
+    },
+    {
+      "index": 41,
+      "id": "nunca"
+    },
+    {
+      "index": 42,
+      "id": "siempre"
+    },
+    {
+      "index": 43,
+      "id": "diario"
+    },
+    {
+      "index": 44,
+      "id": "mama"
+    },
+    {
+      "index": 45,
+      "id": "papa"
+    },
+    {
+      "index": 46,
+      "id": "esposo"
+    },
+    {
+      "index": 47,
+      "id": "esposa"
+    },
+    {
+      "index": 48,
+      "id": "hijo"
+    },
+    {
+      "index": 49,
+      "id": "hija"
+    },
+    {
+      "index": 50,
+      "id": "enero"
+    },
+    {
+      "index": 51,
+      "id": "febrero"
+    },
+    {
+      "index": 52,
+      "id": "marzo"
+    },
+    {
+      "index": 53,
+      "id": "abril"
+    },
+    {
+      "index": 54,
+      "id": "mayo"
+    },
+    {
+      "index": 55,
+      "id": "junio"
+    },
+    {
+      "index": 56,
+      "id": "julio"
+    },
+    {
+      "index": 57,
+      "id": "agosto"
+    },
+    {
+      "index": 58,
+      "id": "septiembre"
+    },
+    {
+      "index": 59,
+      "id": "octubre"
+    },
+    {
+      "index": 60,
+      "id": "noviembre"
+    },
+    {
+      "index": 61,
+      "id": "diciembre"
+    },
+    {
+      "index": 62,
+      "id": "1"
+    },
+    {
+      "index": 63,
+      "id": "2"
+    },
+    {
+      "index": 64,
+      "id": "3"
+    },
+    {
+      "index": 65,
+      "id": "4"
+    },
+    {
+      "index": 66,
+      "id": "5"
+    },
+    {
+      "index": 67,
+      "id": "6"
+    },
+    {
+      "index": 68,
+      "id": "7"
+    },
+    {
+      "index": 69,
+      "id": "8"
+    },
+    {
+      "index": 70,
+      "id": "9"
+    },
+    {
+      "index": 71,
+      "id": "10"
+    },
+    {
+      "index": 72,
+      "id": "como"
+    },
+    {
+      "index": 73,
+      "id": "cuantos"
+    },
+    {
+      "index": 74,
+      "id": "para_que"
+    },
+    {
+      "index": 75,
+      "id": "por_que"
+    },
+    {
+      "index": 76,
+      "id": "cocinar"
+    },
+    {
+      "index": 77,
+      "id": "recibir"
+    },
+    {
+      "index": 78,
+      "id": "estudiar"
+    },
+    {
+      "index": 79,
+      "id": "interpretar"
+    },
+    {
+      "index": 80,
+      "id": "ir"
+    },
+    {
+      "index": 81,
+      "id": "no_ver"
+    },
+    {
+      "index": 82,
+      "id": "dormir"
+    },
+    {
+      "index": 83,
+      "id": "pelear"
+    },
+    {
+      "index": 84,
+      "id": "trabajar"
+    },
+    {
+      "index": 85,
+      "id": "descansar"
+    },
+    {
+      "index": 86,
+      "id": "comer"
+    },
+    {
+      "index": 87,
+      "id": "correr"
+    },
+    {
+      "index": 88,
+      "id": "caminar"
+    },
+    {
+      "index": 89,
+      "id": "jarabe"
+    },
+    {
+      "index": 90,
+      "id": "virus"
+    },
+    {
+      "index": 91,
+      "id": "aborto"
+    },
+    {
+      "index": 92,
+      "id": "accidente"
+    },
+    {
+      "index": 93,
+      "id": "doctor"
+    },
+    {
+      "index": 94,
+      "id": "enfermera"
+    },
+    {
+      "index": 95,
+      "id": "enfermero"
+    },
+    {
+      "index": 96,
+      "id": "paciente"
+    },
+    {
+      "index": 97,
+      "id": "enfermo"
+    },
+    {
+      "index": 98,
+      "id": "terapia"
+    },
+    {
+      "index": 99,
+      "id": "pastillas"
+    },
+    {
+      "index": 100,
+      "id": "inyeccion"
+    },
+    {
+      "index": 101,
+      "id": "contagiar"
+    },
+    {
+      "index": 102,
+      "id": "revisar"
+    },
+    {
+      "index": 103,
+      "id": "calentura"
+    },
+    {
+      "index": 104,
+      "id": "cancer"
+    },
+    {
+      "index": 105,
+      "id": "infarto"
+    },
+    {
+      "index": 106,
+      "id": "lesion"
+    },
+    {
+      "index": 107,
+      "id": "embarazo"
+    },
+    {
+      "index": 108,
+      "id": "sangre"
+    },
+    {
+      "index": 109,
+      "id": "gripa"
+    },
+    {
+      "index": 110,
+      "id": "garganta"
+    },
+    {
+      "index": 111,
+      "id": "tos"
+    },
+    {
+      "index": 112,
+      "id": "debil"
+    },
+    {
+      "index": 113,
+      "id": "huesos"
+    },
+    {
+      "index": 114,
+      "id": "farmacia"
+    },
+    {
+      "index": 115,
+      "id": "emergencia"
+    },
+    {
+      "index": 116,
+      "id": "inflamacion"
+    },
+    {
+      "index": 117,
+      "id": "analisis"
+    },
+    {
+      "index": 118,
+      "id": "coronavirus"
+    },
+    {
+      "index": 119,
+      "id": "cita"
+    },
+    {
+      "index": 120,
+      "id": "dolor"
+    },
+    {
+      "index": 121,
+      "id": "fractura"
+    },
+    {
+      "index": 122,
+      "id": "urgencia"
+    },
+    {
+      "index": 123,
+      "id": "orina"
+    },
+    {
+      "index": 124,
+      "id": "popo"
+    },
+    {
+      "index": 125,
+      "id": "mareo"
+    },
+    {
+      "index": 126,
+      "id": "vomito"
+    },
+    {
+      "index": 127,
+      "id": "convulciones"
+    },
+    {
+      "index": 128,
+      "id": "gases"
+    },
+    {
+      "index": 129,
+      "id": "diarrea"
+    },
+    {
+      "index": 130,
+      "id": "moco"
+    },
+    {
+      "index": 131,
+      "id": "sed"
+    },
+    {
+      "index": 132,
+      "id": "nariz"
+    },
+    {
+      "index": 133,
+      "id": "oreja"
+    },
+    {
+      "index": 134,
+      "id": "boca"
+    },
+    {
+      "index": 135,
+      "id": "cuello"
+    },
+    {
+      "index": 136,
+      "id": "hombro"
+    },
+    {
+      "index": 137,
+      "id": "espalda"
+    },
+    {
+      "index": 138,
+      "id": "brazo"
+    },
+    {
+      "index": 139,
+      "id": "codo"
+    },
+    {
+      "index": 140,
+      "id": "muneca"
+    },
+    {
+      "index": 141,
+      "id": "mano"
+    },
+    {
+      "index": 142,
+      "id": "panza"
+    },
+    {
+      "index": 143,
+      "id": "cintura"
+    },
+    {
+      "index": 144,
+      "id": "pene"
+    },
+    {
+      "index": 145,
+      "id": "vagina"
+    },
+    {
+      "index": 146,
+      "id": "piernas"
+    },
+    {
+      "index": 147,
+      "id": "rodilla"
+    },
+    {
+      "index": 148,
+      "id": "tobillo"
+    },
+    {
+      "index": 149,
+      "id": "pie"
+    }
+  ]
+}
