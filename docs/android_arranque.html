@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LISA Mx · Manual de arranque Android</title>
+<meta name="claude:search" content="Manual técnico para arrancar la versión Android de una app que reconoce Lengua de Señas Mexicana con la cámara. Tiene diagramas Mermaid interactivos de la canalización, el encuadre, la contribución y los hitos, con pasos de instalación, pruebas de paridad y una lista de pruebas en el teléfono. Estilo limpio en negro, blanco y rojo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1113);--ink:light-dark(#121212,#eceae6);--soft:light-dark(#5b5b5b,#a9a6a0);
+--line:light-dark(#e4e4e4,#2a2d31);--panel:light-dark(#f6f6f4,#181b1e);--red:#D9121B;--redink:light-dark(#b00e16,#ff5a60);
+--go:light-dark(#15803D,#34C759);--warn:light-dark(#9a5b00,#ffb547);--code:light-dark(#f3f3f1,#1d2023)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:0.88em/1.5 "JetBrains Mono",Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border-radius:8px;padding:14px 16px;position:relative;margin:12px 0}pre code{background:none;padding:0;overflow-wrap:normal}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+a{color:var(--redink)}
+h1,h2,h3{line-height:1.12;margin:0}
+h1{font:600 clamp(34px,5vw,52px)/1.05 "Source Serif 4",Georgia,serif;letter-spacing:-.01em}
+h2{font:600 clamp(26px,3.4vw,34px)/1.1 "Source Serif 4",Georgia,serif;margin-bottom:14px}
+h3{font-size:18px;font-weight:650;margin:22px 0 8px}
+p,li{max-width:72ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header.hero{background:#121212;color:#fff;border-top:6px solid var(--red)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;padding-top:44px;padding-bottom:44px;align-items:center}
+.hero p{color:#d6d4d0;font-size:17px}
+.hero .tag{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:3px 10px;border-radius:3px;margin-bottom:16px}
+.hero .verdict{margin-top:20px;border-left:4px solid #34C759;padding:6px 0 6px 14px;color:#fff;font-weight:500}
+.hero .dia{background:var(--bg);border-radius:12px;padding:14px;color:var(--ink)}
+.hero .dia .mermaid{min-height:260px}.hero .dia p{color:inherit;font-size:inherit}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+nav.toc{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:4px;padding:8px 20px;max-width:1240px;margin:0 auto;white-space:nowrap}
+nav.toc a{flex:none;text-decoration:none;color:var(--soft);font-size:14px;font-weight:500;padding:8px 12px;border-radius:6px;min-height:40px;display:inline-flex;align-items:center}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);background:var(--panel)}
+nav.toc a.on{box-shadow:inset 0 -2px 0 var(--red)}
+@media(max-width:900px){nav.toc{position:static}}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+section.band{background:var(--panel)}
+.lead{font-size:17px;color:var(--soft);margin-top:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:18px}
+section:not(.band) .card{background:var(--panel)}
+.card h3{margin-top:0}
+.big{font:600 34px/1 "Source Serif 4",serif;color:var(--redink)}
+.note{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.ok{border-left-color:var(--go);background:color-mix(in srgb,var(--go) 10%,transparent)}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:13px}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 18px 48px;max-width:none}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.copy{position:absolute;top:8px;right:8px;font:600 12px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:32px}
+.copy:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* diagramas */
+.diagram{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0}
+section:not(.band) .diagram{background:var(--panel)}
+.diagram .tools{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:6px}
+.diagram .tools button{font:600 13px Inter,sans-serif;min-width:44px;min-height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer}
+.diagram .stage{overflow:hidden;cursor:grab;touch-action:none;border-radius:8px}
+.diagram .stage.drag{cursor:grabbing}
+.diagram .stage .mermaid{transform-origin:0 0;transition:transform .12s ease-out;display:flex;justify-content:center}
+.diagram .stage .mermaid svg{max-width:100%;height:auto}
+.diagram.full{position:fixed;inset:12px;z-index:50;margin:0;display:flex;flex-direction:column;box-shadow:0 20px 80px rgba(0,0,0,.4)}
+.diagram.full .stage{flex:1}
+.diagram .hint{font-size:13px;color:var(--soft);margin:6px 2px 0}
+figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.mermaid .node.clickable{cursor:pointer}
+.mermaid .node.sel rect,.mermaid .node.sel polygon,.mermaid .node.sel path{stroke:var(--red)!important;stroke-width:3px!important}
+.mermaid:not(.ready){color:transparent;min-height:120px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 40px);border-radius:8px}
+/* panel de detalle */
+.pipe{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:980px){.pipe{grid-template-columns:minmax(0,1fr)}}
+.detail{position:sticky;top:76px;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:10px;padding:18px}
+section:not(.band) .detail{background:var(--panel)}
+.detail .k{font-size:13px;color:var(--soft);font-weight:600;margin-top:12px}
+.detail h3{margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{font:500 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chips button.on{background:var(--red);border-color:var(--red);color:#fff}
+/* vector */
+.vec{display:flex;height:62px;border-radius:8px;overflow:hidden;margin:10px 0 4px;font-weight:600;font-size:14px}
+.vec>div{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;cursor:default;position:relative;text-align:center;line-height:1.2;padding:0 6px}
+.vec .p{background:#121212}.vec .l{background:#D9121B}.vec .r{background:#7a0a10}
+:root[data-theme=dark] .vec .p,.vec .p{outline:1px solid var(--line)}
+.ruler{display:flex;font:12px "JetBrains Mono",monospace;color:var(--soft)}
+.ruler span{flex:none}
+/* checklist */
+.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:8px 0;cursor:pointer;background:var(--bg)}
+.check input{width:22px;height:22px;accent-color:var(--go);flex:none;margin-top:2px}
+.check label:has(input:checked){border-color:var(--go)}
+.check label:has(input:checked) span{color:var(--soft);text-decoration:line-through}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}.bar i{display:block;height:100%;background:var(--go);width:0;transition:width .2s}
+.btn{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.files td:first-child{white-space:nowrap}
+footer{padding:36px 0 60px;color:var(--soft);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero">
+ <div class="wrap">
+  <div>
+   <span class="tag">LISA Mx · Android</span>
+   <h1>Manual de arranque para la versión Android</h1>
+   <p>El teléfono funciona como intérprete: quien oye apunta la <strong>cámara trasera</strong> a una persona sorda que signa en Lengua de Señas Mexicana y la app muestra las palabras que reconoce. Todo se procesa en el teléfono y nunca se graba ni se sube video.</p>
+   <p>Estado al 20 de diciembre de 2026, rama <code style="background:#2a2a2a;color:#fff">main</code>, commit <code style="background:#2a2a2a;color:#fff">2f100cb</code>. El código Android vive en la carpeta <code style="background:#2a2a2a;color:#fff">android/</code> del mismo repositorio.</p>
+   <div class="verdict">La app iOS es la implementación de referencia. Si este manual y el código Swift de <code style="background:#2a2a2a;color:#fff">ios/LisaCore</code> no coinciden, manda el código Swift, que tiene pruebas.</div>
+  </div>
+  <figure class="dia" style="margin:0">
+   <pre class="mermaid" aria-label="Un solo repositorio: iOS y Android leen los mismos contratos y pruebas">
+flowchart LR
+  C[["contracts/&lt;br/&gt;labels · modelo · encuadre"]]
+  F[["ml/fixtures/&lt;br/&gt;pruebas de paridad"]]
+  I["ios/&lt;br/&gt;referencia"]
+  A["android/&lt;br/&gt;nuevo"]:::new
+  W["web/api&lt;br/&gt;lisa.iscit.com.mx"]
+  C -- lee --> I
+  C -- lee --> A
+  F -- valida --> I
+  F -- valida --> A
+  I -- sube CSV --> W
+  A -- sube CSV --> W
+  classDef new fill:#D9121B,color:#fff,stroke:#D9121B
+   </pre>
+   <figcaption>Un solo repositorio: las dos apps leen los mismos contratos y se validan con las mismas pruebas.</figcaption>
+  </figure>
+ </div>
+</header>
+
+<nav class="toc" aria-label="Secciones"><div class="scroll" id="toc">
+ <a href="#arranque">Primer día</a><a href="#reutilizar">Qué se reutiliza</a><a href="#canalizacion">Canalización</a><a href="#vector">Vector 226</a><a href="#encuadre">Encuadre</a><a href="#paridad">Paridad</a><a href="#hitos">Hitos</a><a href="#pruebas">Pruebas en teléfono</a><a href="#contribuir">Contribuir</a><a href="#reglas">Reglas</a><a href="#pendientes">Pendientes</a>
+</div></nav>
+
+<main>
+
+<section id="arranque">
+ <div class="wrap">
+  <h2>Primer día: bajar el proyecto</h2>
+  <p class="lead">Todo lo necesario está en el repositorio, menos los modelos, que son privados y se entregan aparte.</p>
+  <div class="grid2">
+   <div>
+    <h3>Requisitos</h3>
+    <table class="stack">
+     <thead><tr><th>Qué</th><th>Versión</th></tr></thead>
+     <tbody>
+      <tr><td>Android Studio</td><td>la estable actual, con JDK 17</td></tr>
+      <tr><td>Lenguaje y UI</td><td>Kotlin + Jetpack Compose (recomendado)</td></tr>
+      <tr><td>minSdk</td><td>26 o superior (MediaPipe Tasks pide 24)</td></tr>
+      <tr><td>Teléfono</td><td>Android físico con cámara trasera. El emulador no sirve para la cámara ni para medir velocidad</td></tr>
+      <tr><td>Python (opcional)</td><td>3.11, solo para regenerar pesos o comparar paridad</td></tr>
+      <tr><td>Acceso</td><td>invitación al repo privado <code>Intelligence-Software-Consulting/isc_lisa_mx</code></td></tr>
+     </tbody>
+    </table>
+   </div>
+   <div>
+    <h3>Pasos</h3>
+    <ol class="steps">
+     <li>Acepta la invitación de GitHub que te manda Armando.</li>
+     <li>Clona el repo y crea tu rama:
+<pre><code>git clone https://github.com/Intelligence-Software-Consulting/isc_lisa_mx.git
+cd isc_lisa_mx
+git checkout -b android/arranque</code></pre></li>
+     <li>Crea el proyecto en <code>isc_lisa_mx/android</code> (Android Studio → New Project → Empty Activity). Paquete sugerido <code>mx.com.iscit.lisamx</code>, provisional: iOS usa <code>com.iscmx.lisamx</code>. Confírmalo con Armando antes de publicar.</li>
+     <li>Coloca los modelos privados en <code>android/app/src/main/assets/model/</code> (tabla de abajo) y comprueba sus SHA-256.</li>
+     <li>Haz commit solo de código. Antes de cada <code>git push</code>, revisa con <code>git status</code> que no aparezca nada de <code>assets/model/</code>.</li>
+    </ol>
+   </div>
+  </div>
+  <h3>Modelos privados (no están en Git)</h3>
+  <p>El <code>.gitignore</code> bloquea <code>*.task</code>, <code>*.weights.bin</code>, <code>*.h5</code> y la carpeta <code>android/app/src/main/assets/model/</code>. Armando te los pasa por un canal privado (OneDrive de ISC o similar), nunca por GitHub ni por correo abierto.</p>
+  <table class="stack files">
+   <thead><tr><th>Archivo</th><th>Qué es</th><th>Dónde va</th></tr></thead>
+   <tbody>
+    <tr><td><code>lstm_64_128_v2norm.weights.bin</code> + <code>.json</code></td><td>Modelo por defecto (re-entrenado, normaliza cada ventana)</td><td><code>assets/model/</code></td></tr>
+    <tr><td><code>lstm_64_128_v46.weights.bin</code> + <code>.json</code></td><td>Modelo original, opción en Ajustes</td><td><code>assets/model/</code></td></tr>
+    <tr><td><code>holistic_landmarker.task</code></td><td>Detector de puntos de Google (público)</td><td><code>assets/model/</code></td></tr>
+   </tbody>
+  </table>
+  <p>El <code>.task</code> también se puede bajar directo:</p>
+<pre><code>curl -fL https://huggingface.co/litert-community/MediaPipe-HolisticLandmarker/resolve/main/holistic_landmarker.task \
+  -o android/app/src/main/assets/model/holistic_landmarker.task</code></pre>
+  <div class="note">Compara el SHA-256 de cada <code>.weights.bin</code> con el campo <code>weights_sha256</code> de su <code>.json</code>. Si no coinciden, no sigas.</div>
+ </div>
+</section>
+
+<section id="reutilizar" class="band">
+ <div class="wrap">
+  <h2>Qué se reutiliza tal cual</h2>
+  <p class="lead">Nada de esto se reescribe. Si un contrato cambia, cambia en <code>contracts/</code> para las dos plataformas; no edites copias dentro de <code>android/</code>.</p>
+  <div class="diagram" data-name="repo">
+   <div class="tools"></div>
+   <div class="stage"><pre class="mermaid" aria-label="Mapa del repositorio: qué carpeta usa cada parte">
+flowchart TB
+  subgraph REPO["isc_lisa_mx"]
+    direction TB
+    subgraph SH["Compartido"]
+      L["contracts/labels.v1.json&lt;br/&gt;150 etiquetas en orden de salida"]
+      M["contracts/model_contract.v1.json&lt;br/&gt;ventana · orden · umbrales"]
+      G["contracts/framing_guidance.v1.json&lt;br/&gt;estados y mensajes"]
+      K["contracts/contribution_contract.v1.json&lt;br/&gt;reglas y endpoints"]
+      FX["ml/fixtures/*.json&lt;br/&gt;pruebas de paridad"]
+      AS["assets/references/&lt;br/&gt;logo y encuadre"]
+    end
+    IOS["ios/LisaCore&lt;br/&gt;(Swift, referencia)"]
+    AND["android/app&lt;br/&gt;(Kotlin, nuevo)"]:::new
+    API["web/api&lt;br/&gt;Azure Functions"]
+  end
+  SH --> IOS
+  SH -- "tarea Gradle copia a assets/contracts" --> AND
+  K --> API
+  AND -- "HTTPS + X-Lisa-Id-Token" --> API
+  classDef new fill:#D9121B,color:#fff,stroke:#D9121B
+   </pre></div>
+   <p class="hint">Arrastra para mover · Ctrl + rueda o botones para acercar · ⤢ para pantalla completa.</p>
+  </div>
+  <table class="stack files">
+   <thead><tr><th>Archivo</th><th>Para qué</th></tr></thead>
+   <tbody>
+    <tr><td><code>contracts/labels.v1.json</code></td><td>Las 150 etiquetas <strong>en el orden de salida del modelo</strong> (no alfabético)</td></tr>
+    <tr><td><code>contracts/model_contract.v1.json</code></td><td>Ventana, orden del vector, reglas de admisión, umbrales. Ver la advertencia de normalización</td></tr>
+    <tr><td><code>contracts/framing_guidance.v1.json</code></td><td>Estados y mensajes de la guía de encuadre</td></tr>
+    <tr><td><code>contracts/contribution_contract.v1.json</code></td><td>Reglas y endpoints para que los signantes suban sus tomas</td></tr>
+    <tr><td><code>ml/fixtures/v2norm_parity.json</code></td><td>7 casos: puntos crudos → normalizados → 150 probabilidades esperadas</td></tr>
+    <tr><td><code>ml/fixtures/v46_parity.json</code></td><td>15 casos del modelo original con probabilidades de Keras</td></tr>
+    <tr><td><code>assets/references/</code></td><td>Logo y referencia de encuadre</td></tr>
+    <tr><td><code>ios/App/Resources/…/AppIcon-1024.png</code></td><td>Ícono base</td></tr>
+    <tr><td><code>https://lisa.iscit.com.mx/api/…</code></td><td>API en producción; sirve igual para Android</td></tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section id="canalizacion">
+ <div class="wrap">
+  <h2>La canalización que hay que replicar</h2>
+  <p class="lead">Este es el corazón de la app. Toca cualquier paso del diagrama para ver qué hace, sus números exactos y el archivo Swift de referencia.</p>
+  <div class="pipe">
+   <div class="diagram" data-name="pipeline">
+    <div class="tools"></div>
+    <div class="stage"><pre class="mermaid" id="pipeMermaid" aria-label="Canalización: de la cámara a la palabra en pantalla">
+flowchart TB
+  cam["📷 Cámara trasera&lt;br/&gt;CameraX · 30 FPS · sin espejo"]
+  mp["MediaPipe&lt;br/&gt;HolisticLandmarker"]
+  vec["Vector de 226&lt;br/&gt;pose | mano izq | mano der"]
+  adm{"¿Pose y al menos&lt;br/&gt;una mano?"}
+  win["Ventana de 30 cuadros&lt;br/&gt;más antiguo → más reciente"]
+  rs["Remuestreo a 30&lt;br/&gt;si FPS bajo 30"]
+  gate{"¿Alguien&lt;br/&gt;está signando?"}
+  norm["Normalización v2&lt;br/&gt;hombros + manos"]
+  lstm["LSTM 64-128&lt;br/&gt;150 probabilidades"]
+  dec{"Votación de 10&lt;br/&gt;p mayor a 0.9"}
+  ui["Palabra en pantalla&lt;br/&gt;+ top 3"]:::go
+  drop["Se ignora&lt;br/&gt;el cuadro"]:::muted
+  idle["No se infiere"]:::muted
+  cam --> mp --> vec --> adm
+  adm -- sí --> win
+  adm -- no --> drop
+  win -- "cada 2 cuadros" --> rs --> gate
+  gate -- sí --> norm --> lstm --> dec
+  gate -- "manos en reposo" --> idle
+  dec -- acepta --> ui
+  dec -- "20 sin acuerdo" --> unc["«No pude reconocer&lt;br/&gt;la seña»"]:::muted
+  click cam call lisaStep("cam")
+  click mp call lisaStep("mp")
+  click vec call lisaStep("vec")
+  click adm call lisaStep("adm")
+  click win call lisaStep("win")
+  click rs call lisaStep("rs")
+  click gate call lisaStep("gate")
+  click norm call lisaStep("norm")
+  click lstm call lisaStep("lstm")
+  click dec call lisaStep("dec")
+  click ui call lisaStep("dec")
+  click drop call lisaStep("adm")
+  click idle call lisaStep("gate")
+  click unc call lisaStep("dec")
+  classDef go fill:#15803D,color:#fff,stroke:#15803D
+  classDef muted fill:#eeeeee,color:#555,stroke:#bbb,stroke-dasharray:4 3
+    </pre></div>
+    <p class="hint">Toca un paso para ver el detalle. Arrastra para mover, ⤢ para pantalla completa.</p>
+   </div>
+   <aside class="detail" id="detail" aria-live="polite">
+    <h3 id="dTitle">Cámara</h3>
+    <div id="dBody"></div>
+    <div class="chips" id="chips"></div>
+   </aside>
+  </div>
+
+  <div class="note" id="norm-warning"><strong>Ojo con la normalización.</strong> <code>model_contract.v1.json</code> todavía describe el modelo original v46, que recibe coordenadas crudas. <strong>El modelo por defecto hoy es v2norm</strong>, y su <code>.json</code> trae <code>"preprocessing": "window_norm_v2"</code>. Para ese modelo hay que normalizar cada ventana antes de inferir (paso «Normalización v2»). Si el <code>.json</code> no trae <code>preprocessing</code>, no se normaliza.</div>
+
+  <h3>Dos caminos para el motor del modelo</h3>
+  <div class="grid2">
+   <div class="card"><h3>Recomendado: motor propio en Kotlin</h3><p>Traduce <code>Inference/NativeLSTMModel.swift</code> y <code>LSTMWeights.swift</code>, unas 150 líneas. En iOS tarda ~7 ms por ventana y da la misma salida que Keras (diferencia máxima 1.2e-6). No necesita TensorFlow.</p></div>
+   <div class="card"><h3>Alternativa: TFLite / LiteRT</h3><p>Convierte el <code>.h5</code> a TFLite. Pide el <code>.h5</code> a Armando y valida con las mismas pruebas de paridad antes de usarlo.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="vector" class="band">
+ <div class="wrap">
+  <h2>El vector de cada cuadro: 226 valores en orden fijo</h2>
+  <p class="lead">Lo que entra al modelo es <strong>pose | mano izquierda | mano derecha</strong>. El CSV que se sube al contribuir usa otro orden, a propósito: es el formato de la tesis.</p>
+  <h3>Entrada del modelo</h3>
+  <div class="vec" role="img" aria-label="Vector del modelo: pose 100 valores, mano izquierda 63, mano derecha 63">
+   <div class="p" style="flex:100" title="offset 0, 25 puntos × (x, y, z, visibility)">Pose · 100<br><small style="font-weight:400">puntos 0–24 × x y z vis</small></div>
+   <div class="l" style="flex:63" title="offset 100, 21 puntos × (x, y, z)">Mano izq · 63</div>
+   <div class="r" style="flex:63" title="offset 163, 21 puntos × (x, y, z)">Mano der · 63</div>
+  </div>
+  <div class="ruler"><span style="width:44.25%">0</span><span style="width:27.9%">100</span><span style="width:24%">163</span><span>226</span></div>
+  <h3>CSV de contribución (230 columnas)</h3>
+  <div class="vec" role="img" aria-label="CSV: 4 columnas de metadatos, mano derecha 63, mano izquierda 63, pose 100">
+   <div style="flex:4;background:#888" title="VIDEO_SAMPLE, CLASSIFICATION, FRAME, TIMESTAMP">4</div>
+   <div class="r" style="flex:63">Mano der · 63</div>
+   <div class="l" style="flex:63">Mano izq · 63</div>
+   <div class="p" style="flex:100">Pose · 100</div>
+  </div>
+  <div class="grid3" style="margin-top:22px">
+   <div class="card"><h3>Coordenadas crudas</h3><p>x e y entre 0 y 1, tal como las da MediaPipe. Para v46 no se toca nada; para v2norm se normaliza la ventana completa.</p></div>
+   <div class="card"><h3>Izquierda y derecha</h3><p>Son las etiquetas de MediaPipe (<code>leftHandLandmarks</code>, <code>rightHandLandmarks</code>). No las intercambies ni espejes la imagen.</p></div>
+   <div class="card"><h3>Bloques ausentes</h3><p>Una mano no detectada se rellena con 63 ceros. Los puntos de pose 25–32 se descartan.</p></div>
+  </div>
+  <p style="margin-top:16px">Referencia: <code>Inference/KeypointFrame.swift</code> y <code>Inference/HolisticConversion.swift</code>.</p>
+ </div>
+</section>
+
+<section id="encuadre">
+ <div class="wrap">
+  <h2>Guía de encuadre: de «buscando» a «listo»</h2>
+  <p class="lead">La silueta guía a quien sostiene el teléfono hasta que la persona que signa queda bien colocada. Solo en «listo» se llena la ventana del modelo.</p>
+  <div>
+   <div class="diagram" data-name="framing">
+    <div class="tools"></div>
+    <div class="stage"><pre class="mermaid" aria-label="Estados del encuadre">
+stateDiagram-v2
+  direction TB
+  [*] --> Buscando
+  Buscando --> Estabilizando: sin problemas
+  Estabilizando --> Listo: 0.7 s estable
+  Estabilizando --> Buscando: aparece un problema
+  Listo --> Buscando: problema por más de 0.35 s
+  Buscando: Buscando · silueta neutra
+  Buscando: muestra el problema de mayor prioridad
+  Estabilizando: «Quédate así…»
+  Listo: «Listo para signar» · silueta VERDE
+    </pre></div>
+   </div>
+   <div>
+    <h3>Mensajes por prioridad (cámara trasera)</h3>
+    <p>Se muestra solo el problema de mayor prioridad. Los textos están en <code>framing_guidance.v1.json</code> (<code>message_back_es</code> para la trasera, <code>message_es</code> para la frontal).</p>
+    <div id="issues"></div>
+   </div>
+  </div>
+  <table class="stack" style="margin-top:18px">
+   <thead><tr><th>Umbral</th><th>Rango aceptado</th><th>Referencia del entrenamiento</th></tr></thead>
+   <tbody>
+    <tr><td>Ancho de hombros (x)</td><td>0.13 a 0.23</td><td>p50 0.182</td></tr>
+    <tr><td>Centro de hombros (x)</td><td>0.44 a 0.58</td><td>p50 0.511</td></tr>
+    <tr><td>Altura de la nariz (y)</td><td>0.20 a 0.38</td><td>p50 0.291</td></tr>
+    <tr><td>Manos visibles</td><td>al menos 1</td><td>en el 100 % de los cuadros</td></tr>
+    <tr><td>Luz media</td><td>≥ 0.16</td><td></td></tr>
+    <tr><td>Movimiento del torso</td><td>≤ 0.18 por segundo</td><td></td></tr>
+   </tbody>
+  </table>
+  <p>Referencia: <code>LisaCore/Framing/FramingEvaluator.swift</code>, <code>FramingStateMachine.swift</code>, <code>ios/Features/Recognize/SilhouetteOverlay.swift</code>.</p>
+ </div>
+</section>
+
+<section id="paridad" class="band">
+ <div class="wrap">
+  <h2>Pruebas de paridad: antes de tocar la cámara</h2>
+  <p class="lead">Son pruebas unitarias JVM, sin teléfono. Si pasan, el motor Android da los mismos números que iOS y que Keras.</p>
+  <div class="diagram" data-name="parity">
+   <div class="tools"></div>
+   <div class="stage"><pre class="mermaid" aria-label="Flujo de las pruebas de paridad">
+flowchart LR
+  R["raw&lt;br/&gt;30×226 crudos"] -- "normalización v2&lt;br/&gt;con aspect del archivo" --> N["normalized"]
+  N -- "motor Kotlin" --> P["probabilities&lt;br/&gt;150"]
+  R -. "regla de actividad" .-> OK(["debe pasar"]):::go
+  N -. "|Δ| ≤ 1e-5" .-> T1(["prueba 1"]):::go
+  P -. "|Δ| ≤ 1e-5" .-> T2(["prueba 2"]):::go
+  classDef go fill:#15803D,color:#fff,stroke:#15803D
+   </pre></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><div class="big">1</div><h3>Normalización</h3><p>Para cada caso de <code>ml/fixtures/v2norm_parity.json</code>, aplica la normalización v2 a <code>raw</code> con el <code>aspect</code> del archivo y compara con <code>normalized</code>. Tolerancia 1e-5.</p></div>
+   <div class="card"><div class="big">2</div><h3>Modelo v2norm</h3><p>Pasa <code>normalized</code> por el motor y compara con <code>probabilities</code>. Tolerancia 1e-5. El archivo trae <code>weights_sha256</code> para confirmar que usas los pesos correctos.</p></div>
+   <div class="card"><div class="big">3</div><h3>Modelo v46</h3><p>En <code>ml/fixtures/v46_parity.json</code> cada caso trae <code>input</code> (30×226), <code>expected_class</code> y <code>keras_probabilities</code>.</p></div>
+   <div class="card"><div class="big">4</div><h3>Regla de actividad</h3><p>Todas las ventanas de los fixtures deben pasar la regla «¿alguien está signando?».</p></div>
+  </div>
+  <p style="margin-top:16px">Las pruebas Swift equivalentes están en <code>ios/LisaCore/Tests/LisaCoreTests/</code>: <code>NativeEngineTests</code>, <code>WindowNormalizationTests</code>, <code>ActivityGateTests</code>, <code>PipelineTests</code>. Tradúcelas una a una.</p>
+ </div>
+</section>
+
+<section id="hitos">
+ <div class="wrap">
+  <h2>Seis hitos, del motor a la contribución</h2>
+  <p class="lead">Cada hito termina con algo que se puede comprobar. Toca uno para ver cuándo está listo.</p>
+  <div class="diagram" data-name="milestones">
+   <div class="tools"></div>
+   <div class="stage"><pre class="mermaid" aria-label="Hitos A1 a A6">
+flowchart LR
+  A1["A1&lt;br/&gt;Motor + normalización&lt;br/&gt;+ decisión"]:::now --> A2["A2&lt;br/&gt;Cámara + MediaPipe&lt;br/&gt;+ vector 226"]
+  A2 --> A3["A3&lt;br/&gt;Guía de encuadre"]
+  A3 --> A4["A4&lt;br/&gt;Reconocimiento en vivo&lt;br/&gt;+ práctica"]
+  A4 --> A5["A5&lt;br/&gt;Inicio, vocabulario,&lt;br/&gt;ajustes, info"]
+  A5 --> A6["A6&lt;br/&gt;Contribuir con&lt;br/&gt;mis señas"]
+  click A1 call lisaMilestone("A1")
+  click A2 call lisaMilestone("A2")
+  click A3 call lisaMilestone("A3")
+  click A4 call lisaMilestone("A4")
+  click A5 call lisaMilestone("A5")
+  click A6 call lisaMilestone("A6")
+  classDef now fill:#D9121B,color:#fff,stroke:#D9121B
+   </pre></div>
+  </div>
+  <div class="card" id="msCard" aria-live="polite"></div>
+  <p style="margin-top:14px">El diseño de cada pantalla está en <code>ios/Features/</code>; SwiftUI se lee casi como Compose.</p>
+ </div>
+</section>
+
+<section id="pruebas" class="band">
+ <div class="wrap">
+  <h2>Cómo probar en el teléfono (desde A2)</h2>
+  <div class="grid2">
+   <div>
+    <h3>Preparación</h3>
+    <ol class="steps">
+     <li>Teléfono en horizontal, sobre un soporte, a la altura del pecho de quien signa, a 1.5–2 m.</li>
+     <li>Buena luz de frente, fondo liso, la persona visible de la cabeza a la cintura con las dos manos.</li>
+     <li>Anota en cada prueba: modelo de teléfono, FPS, palabras probadas y cuáles salieron bien. Guárdalo en <code>evaluations/android_AAAA-MM-DD.md</code>.</li>
+    </ol>
+    <div class="note">El modelo todavía reconoce mucho mejor a la persona con la que se entrenó que a personas nuevas. Que fallen palabras con otros signantes es esperado y no es un error del código Android, siempre que pasen las pruebas de paridad.</div>
+   </div>
+   <div class="check">
+    <h3>Lista de revisión</h3>
+    <div class="bar"><i id="chkBar"></i></div>
+    <p id="chkTxt" style="margin:0 0 6px;font-size:14px;color:var(--soft)"></p>
+    <div id="checks"></div>
+    <button class="btn" id="chkReset" type="button">Limpiar la lista</button>
+    <p style="font-size:13px;color:var(--soft)">Las marcas se guardan solo en este navegador.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="contribuir">
+ <div class="wrap">
+  <h2>Contribuir con mis señas (A6)</h2>
+  <p class="lead">Un signante graba 3 tomas por palabra. El teléfono extrae los puntos y <strong>solo sube un CSV</strong>: nunca video.</p>
+  <div class="diagram" data-name="contrib">
+   <div class="tools"></div>
+   <div class="stage"><pre class="mermaid" aria-label="Secuencia de subida de una toma">
+sequenceDiagram
+  autonumber
+  actor S as Signante
+  participant App as App Android
+  participant G as Google&lt;br/&gt;Credential Manager
+  participant API as API&lt;br/&gt;lisa.iscit.com.mx
+  participant B as Azure Blob&lt;br/&gt;México Central
+  S->>App: Inicia sesión
+  App->>G: serverClientId = ID web
+  G-->>App: ID token
+  App->>API: GET /api/app/session (X-Lisa-Id-Token)
+  API-->>App: registrado o no
+  App->>API: POST /api/app/register (código S-XXXXX)
+  App->>API: GET /api/app/assignments
+  API-->>App: palabras a grabar
+  S->>App: Graba la toma (silueta verde todo el tiempo)
+  Note over App: MediaPipe en el teléfono&lt;br/&gt;≥ 15 cuadros con puntos por segundo
+  App->>API: POST /api/app/uploads (palabra + metadatos)
+  API-->>App: id + URL de subida
+  App->>B: PUT CSV de 230 columnas
+  App->>API: POST /api/app/uploads/{id}/commit
+  API->>B: valida el CSV, borra si no cumple
+  API-->>App: toma aceptada
+   </pre></div>
+  </div>
+  <div class="grid2">
+   <div>
+    <h3>Login con Google</h3>
+    <ul>
+     <li>Crea un cliente OAuth <strong>Android</strong> en el proyecto de Google Cloud <code>lisa-mx</code>: paquete + SHA-1 de tu llave de depuración, y luego la de publicación.</li>
+     <li>Pasa el <strong>ID de cliente web</strong> como <code>serverClientId</code>. Armando debe poner ese ID web en la variable <code>GOOGLE_ANDROID_CLIENT_ID</code> de Azure; la API ya la acepta (<code>web/api/src/shared/auth.js</code>).</li>
+     <li>El token va en el encabezado <code>X-Lisa-Id-Token</code>, no en <code>Authorization</code>.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Endpoints</h3>
+    <table class="stack">
+     <thead><tr><th>Método</th><th>Ruta</th></tr></thead>
+     <tbody id="eps"></tbody>
+    </table>
+   </div>
+  </div>
+  <p>Detalle completo en <code>docs/contribucion_signantes.md</code> y <code>contracts/contribution_contract.v1.json</code>. Referencia Swift: <code>ios/Features/Contribute/</code> y <code>ios/LisaCore/Sources/LisaCore/Contribution/</code>.</p>
+ </div>
+</section>
+
+<section id="reglas" class="band">
+ <div class="wrap">
+  <h2>Reglas de producto que ya se decidieron</h2>
+  <div class="grid3" id="rules"></div>
+ </div>
+</section>
+
+<section id="pendientes">
+ <div class="wrap">
+  <h2>Pendientes conocidos y flujo de Git</h2>
+  <div class="grid2">
+   <div>
+    <h3>Pendientes</h3>
+    <ul>
+     <li>Actualizar <code>model_contract.v1.json</code> para que describa v2norm como modelo por defecto. Hoy eso vive en el <code>.json</code> de los pesos y en este manual.</li>
+     <li>No se ha medido la paridad entre el MediaPipe del entrenamiento (Python 0.9.2.1) y MediaPipe Tasks en el teléfono, ni siquiera en iOS. Si en Android salen puntos raros, compáralos con <code>ml/scripts/compare_parity.py</code>.</li>
+     <li>Paquete definitivo y cuenta de Google Play Console de ISC.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Git</h3>
+    <ul>
+     <li>Trabaja en ramas <code>android/…</code> y abre pull requests hacia <code>main</code>.</li>
+     <li>No subas modelos, llaves (<code>*.jks</code>, <code>*.keystore</code>), <code>local.properties</code> ni <code>google-services.json</code>. Ya están en el <code>.gitignore</code>.</li>
+     <li>Si cambias algo de <code>contracts/</code>, <code>ml/</code> o <code>web/</code>, avisa a Armando: lo usan también la app iOS y el sitio.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap">LISA Mx · Intelligence Software Consulting · contacto@iscit.com.mx · Manual generado el 20 de diciembre de 2026. Versiones en Markdown y PDF en <code>docs/android_arranque.md</code> y <code>docs/android_arranque.pdf</code>.</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- pasos de la canalización ---------- */
+const steps = {
+ cam:{t:'Cámara',b:`<p>Cámara <strong>trasera</strong> por defecto; la frontal solo en «Practica una seña». Horizontal preferida (16:9), vertical permitida con aviso.</p><p><strong>La imagen que entra al modelo nunca va en espejo</strong>, aunque la vista previa de la frontal sí lo esté.</p><div class="k">En Android</div><p>CameraX con <code>ImageAnalysis</code>, estrategia <code>KEEP_ONLY_LATEST</code>, formato RGBA_8888, ~30 FPS.</p>`,f:'ios/Platform/Camera/CameraController.swift'},
+ mp:{t:'MediaPipe HolisticLandmarker',b:`<p>Dependencia <code>com.google.mediapipe:tasks-vision</code>, modo <code>VIDEO</code> o <code>LIVE_STREAM</code>.</p><table><tr><td>minPoseDetectionConfidence</td><td>0.85</td></tr><tr><td>minFaceDetectionConfidence</td><td>0.85</td></tr><tr><td>minPosePresenceConfidence</td><td>0.25</td></tr><tr><td>minFacePresenceConfidence</td><td>0.25</td></tr><tr><td>minHandLandmarksConfidence</td><td>0.25</td></tr></table><p><a href="https://developers.google.com/edge/mediapipe/solutions/vision/holistic_landmarker/android">Guía oficial para Android</a></p>`,f:'ios/Platform/Detection/HolisticExtractor.swift'},
+ vec:{t:'Vector de 226',b:`<p>Orden exacto: <strong>pose 100</strong> (puntos 0–24 × x, y, z, visibility) · <strong>mano izquierda 63</strong> · <strong>mano derecha 63</strong> (21 × x, y, z).</p><p>Coordenadas normalizadas de MediaPipe sin tocar. Bloque ausente = ceros. Izquierda y derecha son las etiquetas de MediaPipe.</p><p><a href="#vector">Ver el diagrama del vector</a></p>`,f:'LisaCore/Inference/KeypointFrame.swift · HolisticConversion.swift'},
+ adm:{t:'Admisión de cuadros',b:`<p>Un cuadro solo entra a la ventana si tiene <strong>pose y al menos una mano</strong>. Si no, se ignora: no se rellena con ceros.</p><p>Razón: en el entrenamiento nunca hubo cuadros sin manos.</p>`,f:'LisaCore/Inference/SequenceWindow.swift'},
+ win:{t:'Ventana de 30 cuadros',b:`<ul><li>30 cuadros, del <strong>más antiguo al más reciente</strong>.</li><li>Inferencia cada 2 cuadros (~15 por segundo).</li><li>Se vacía tras 15 cuadros sin manos o sin pose, o cuando el encuadre deja de estar «listo».</li></ul>`,f:'LisaCore/Inference/SequenceWindow.swift'},
+ rs:{t:'Remuestreo',b:`<p>Si el teléfono procesa menos de 30 FPS, se toma el último segundo y se remuestrea a 30 cuadros por vecino más cercano. A 30 FPS no cambia nada.</p>`,f:'LisaCore/Inference/SequenceWindow.swift'},
+ gate:{t:'¿Alguien está signando?',b:`<p>Se descarta la ventana si las manos están en reposo. Pasa solo si en <strong>al menos el 25 %</strong> de los cuadros alguna muñeca está a menos de <strong>0.8 anchos de hombros</strong> por debajo de la línea de hombros.</p><p>Se mide en coordenadas crudas, antes de normalizar. Sin esta regla el modelo siempre «inventa» una palabra.</p>`,f:'LisaCore/Recognition/SigningActivityGate.swift'},
+ norm:{t:'Normalización v2 (window_norm_v2)',b:`<ol><li>Centro = mediana del punto medio de hombros (pose 11 y 12) en los cuadros con pose. Escala <code>w</code> = mediana del ancho de hombros con la relación de aspecto (mínimo 0.05).</li><li>En pose y manos: <code>x'=(x−cx)/w</code>, <code>y'=(y−cy)·aspect/w</code>, <code>z'=z/w</code>. Bloques ausentes siguen en 0.</li><li>Visibility de la pose = 1.</li><li>Cada mano: la muñeca queda en coordenadas del cuerpo; los otros 20 puntos se vuelven relativos a la muñeca, divididos entre |muñeca − base del dedo medio (punto 9)| (mínimo 0.001) y multiplicados por 0.25.</li></ol><p><code>aspect</code> = alto/ancho: 9/16 horizontal, 16/9 vertical. Mediana como numpy.</p>`,f:'LisaCore/Inference/WindowNormalization.swift · ml/scripts/retrain/norm.py'},
+ lstm:{t:'LSTM 64-128',b:`<p>BatchNormalization → LSTM 64 → LSTM 128 → Dense 64 relu → Dense 32 relu → Dense 150 softmax.</p><p>189,502 números float32 little-endian. El <code>.json</code> da offset y forma de cada tensor. Compuertas de Keras en orden <strong>i, f, c, o</strong>; épsilon de BN 0.001.</p>`,f:'LisaCore/Inference/NativeLSTMModel.swift · LSTMWeights.swift'},
+ dec:{t:'Decisión',b:`<ul><li>Se acepta una palabra si es la moda de las últimas <strong>10</strong> predicciones, también es la actual y su probabilidad supera <strong>0.9</strong>.</li><li>No se repite la misma palabra seguida; máximo 5 visibles.</li><li>Tras 20 inferencias sin aceptar nada: «No pude reconocer la seña».</li><li>Se muestran los 3 mejores candidatos.</li></ul>`,f:'LisaCore/Inference/DecisionPolicy.swift · Recognition/RecognitionPipeline.swift · CandidateTracker.swift'}
+};
+const order = ['cam','mp','vec','adm','win','rs','gate','norm','lstm','dec'];
+let cur = 'cam';
+function showStep(id){
+  const s = steps[id]; if(!s) return; cur = id;
+  $('#dTitle').textContent = s.t;
+  $('#dBody').innerHTML = s.b + `<div class="k">Referencia Swift</div><p><code>${esc(s.f)}</code></p>`;
+  $$('#chips button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  $$('#pipeMermaid .node').forEach(n => n.classList.toggle('sel', new RegExp('-'+id+'-').test(n.id + '-')));
+}
+window.lisaStep = id => { showStep(id); if (innerWidth < 980) $('#detail').scrollIntoView({block:'nearest'}); };
+$('#chips').innerHTML = order.map((id,i) => `<button type="button" data-id="${id}">${i+1}. ${esc(steps[id].t.split(' (')[0])}</button>`).join('');
+$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showStep(b.dataset.id); });
+showStep('cam');
+
+/* ---------- hitos ---------- */
+const ms = {
+ A1:['Motor Kotlin + normalización + decisión','Pasan las 4 pruebas de paridad (sección Paridad). No necesita teléfono.'],
+ A2:['Cámara trasera + HolisticLandmarker + vector 226','Se ven los puntos sobre la persona en tiempo real y el diagnóstico muestra ≥ 15 FPS.'],
+ A3:['Guía de encuadre','La silueta se pone verde con la persona bien colocada y los mensajes siguen framing_guidance.v1.json.'],
+ A4:['Reconocimiento en vivo + top 3 + «Practica una seña»','Reconoce señas del vocabulario con una persona real; con las manos abajo no aparece nada.'],
+ A5:['Inicio, bienvenida, vocabulario, ajustes, información','Navegación completa. El catálogo viene de GET /api/vocabulary/catalog (filtros Reconoce / Aprendiendo).'],
+ A6:['Contribuir con mis señas','Login con Google, 3 tomas, subida de CSV; una toma llega al panel /admin.']
+};
+let curMs = 'A1';
+window.lisaMilestone = id => {
+  const m = ms[id];
+  $('#msCard').innerHTML = `<h3>${id} · ${esc(m[0])}</h3><p style="margin:0"><strong>Listo cuando:</strong> ${esc(m[1])}</p>`;
+  curMs = id; $$('[data-name=milestones] .node').forEach(n => n.classList.toggle('sel', new RegExp('-'+id+'-').test(n.id + '-')));
+};
+lisaMilestone('A1');
+
+/* ---------- mensajes de encuadre ---------- */
+const issues = [['rotate_device','Gira el teléfono a horizontal'],['low_light','Busca más luz sobre la persona'],['no_person','Apunta a la persona que signa'],['too_close','Aléjate un poco'],['too_far','Acércate un poco'],['move_left','Mueve el celular a la izquierda'],['move_right','Mueve el celular a la derecha'],['raise_phone','Eleva el celular'],['lower_phone','Baja un poco el celular'],['center_face','Encuadra rostro y hombros'],['show_hands','Pide que muestre las manos'],['hold_steady','Mantén el teléfono estable']];
+$('#issues').innerHTML = '<table class="stack"><thead><tr><th>#</th><th>id</th><th>Mensaje</th></tr></thead><tbody>' + issues.map((x,i)=>`<tr><td>${i}</td><td><code>${x[0]}</code></td><td>${esc(x[1])}</td></tr>`).join('') + '</tbody></table>';
+
+/* ---------- endpoints ---------- */
+const eps = [['GET','/api/app/session'],['POST','/api/app/register'],['GET','/api/app/assignments'],['POST','/api/app/uploads'],['POST','/api/app/uploads/{id}/commit'],['GET','/api/app/clips'],['DELETE','/api/app/clips/{id}'],['POST · GET','/api/app/suggestions'],['DELETE','/api/app/me'],['GET','/api/vocabulary/catalog']];
+$('#eps').innerHTML = eps.map(e => `<tr><td>${e[0]}</td><td><code>${esc(e[1])}</code></td></tr>`).join('');
+
+/* ---------- reglas ---------- */
+const rules = [
+ ['Textos','Di «teléfono» o «dispositivo», nunca «iPhone» ni «Android».'],
+ ['Colores','Negro, blanco y rojo ISC #D9121B. La señal de «listo» es verde (#34C759 trazo, #15803D etiqueta), no roja.'],
+ ['Vocabulario','No hables de «150 palabras»: el vocabulario crece con la comunidad.'],
+ ['Cifras','Nunca publiques cifras de precisión ni digas que el modelo aprendió de una sola persona.'],
+ ['Voz','«Escuchar» está oculto por ahora.'],
+ ['Apoyos','«Apoya el desarrollo» (no «donativo»), detrás de un interruptor. En Android sería Google Play Billing; aún no se implementa.'],
+ ['Video','La app nunca graba ni sube video. Solo puntos, en CSV.'],
+ ['Contacto','Correo de contacto y privacidad: contacto@iscit.com.mx.']
+];
+$('#rules').innerHTML = rules.map(r => `<div class="card"><h3>${esc(r[0])}</h3><p style="margin:0">${esc(r[1])}</p></div>`).join('');
+
+/* ---------- lista de revisión ---------- */
+const checks = ['La silueta pasa a verde y el mensaje cambia cuando la persona se acerca o se aleja.','Con las manos abajo no aparece ninguna palabra.','Una seña clara del vocabulario aparece en menos de 2 segundos.','La misma seña repetida no se duplica en pantalla.','Cambiar a vertical muestra el aviso y sigue funcionando.','FPS del detector ≥ 15 (visible en una pantalla de diagnóstico).','Las pruebas de paridad siguen pasando.'];
+const KEY = 'lisa-android-checks-v1';
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+$('#checks').innerHTML = checks.map((c,i) => `<label><input type="checkbox" id="chk${i}" ${saved['chk'+i] ? 'checked' : ''}><span>${esc(c)}</span></label>`).join('');
+function updChecks(){
+  const st = {}; let n = 0;
+  $$('#checks input').forEach(x => { st[x.id] = x.checked; n += x.checked; });
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {}
+  $('#chkBar').style.width = (100 * n / checks.length) + '%';
+  $('#chkTxt').textContent = `${n} de ${checks.length} revisados`;
+}
+$('#checks').addEventListener('change', updChecks);
+$('#chkReset').addEventListener('click', () => { $$('#checks input').forEach(x => x.checked = false); updChecks(); });
+updChecks();
+
+/* ---------- copiar código ---------- */
+$$('main pre:not(.mermaid)').forEach(p => {
+  const b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = 'Copiar';
+  b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(p.querySelector('code').innerText); b.textContent = 'Copiado'; } catch { b.textContent = 'Selecciona y copia'; } setTimeout(() => b.textContent = 'Copiar', 1600); });
+  p.appendChild(b);
+});
+
+/* ---------- índice activo ---------- */
+const links = $$('#toc a');
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), {rootMargin:'-40% 0px -55% 0px'});
+$$('main section[id]').forEach(s => io.observe(s));
+
+/* ---------- zoom, arrastre y pantalla completa ---------- */
+function pz(d){
+  const stage = d.querySelector('.stage'), m = stage.querySelector('.mermaid');
+  let s = 1, x = 0, y = 0, drag = null;
+  const apply = () => m.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+  const zoom = (f, cx = stage.clientWidth/2, cy = stage.clientHeight/2) => { const ns = Math.min(4, Math.max(.4, s*f)); x = cx - (cx - x) * ns / s; y = cy - (cy - y) * ns / s; s = ns; apply(); };
+  d.querySelector('.tools').innerHTML = '<button type="button" data-a="in" aria-label="Acercar">+</button><button type="button" data-a="out" aria-label="Alejar">−</button><button type="button" data-a="reset" aria-label="Restablecer">1:1</button><button type="button" data-a="full" aria-label="Pantalla completa">⤢</button>';
+  d.querySelector('.tools').addEventListener('click', e => {
+    const a = e.target.closest('button')?.dataset.a; if (!a) return;
+    if (a === 'in') zoom(1.25); if (a === 'out') zoom(.8);
+    if (a === 'reset') { s = 1; x = 0; y = 0; apply(); }
+    if (a === 'full') { d.classList.toggle('full'); s = 1; x = 0; y = 0; apply(); e.target.textContent = d.classList.contains('full') ? '✕' : '⤢'; }
+  });
+  stage.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey || d.classList.contains('full'))) return; e.preventDefault(); const r = stage.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.1 : .9, e.clientX - r.left, e.clientY - r.top); }, {passive:false});
+  stage.addEventListener('pointerdown', e => { if (e.target.closest('.node.clickable')) return; drag = {px:e.clientX, py:e.clientY, x, y, moved:false}; stage.setPointerCapture(e.pointerId); stage.classList.add('drag'); });
+  stage.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.px, dy = e.clientY - drag.py; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; x = drag.x + dx; y = drag.y + dy; apply(); });
+  const end = () => { drag = null; stage.classList.remove('drag'); };
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && d.classList.contains('full')) d.querySelector('[data-a=full]').click(); });
+}
+$$('.diagram').forEach(pz);
+
+/* ---------- mermaid ---------- */
+const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+const srcs = $$('.mermaid').map(el => [el, el.textContent]);
+async function render(){
+  if (!window.mermaid) return;
+  const d = dark();
+  mermaid.initialize({startOnLoad:false, securityLevel:'loose', theme:'base', fontFamily:'Inter, system-ui, sans-serif',
+    flowchart:{curve:'basis', htmlLabels:true, padding:12}, sequence:{mirrorActors:false, useMaxWidth:true},
+    themeVariables: d ? {darkMode:true, background:'#181b1e', primaryColor:'#23272b', primaryTextColor:'#eceae6', primaryBorderColor:'#4a4f55', lineColor:'#a9a6a0', secondaryColor:'#2a2d31', tertiaryColor:'#1d2023', clusterBkg:'#1d2023', clusterBorder:'#3a3e43', edgeLabelBackground:'#181b1e', actorBkg:'#23272b', actorBorder:'#4a4f55', actorTextColor:'#eceae6', signalColor:'#d6d4d0', signalTextColor:'#eceae6', noteBkgColor:'#3a2a10', noteTextColor:'#ffe2b0', noteBorderColor:'#9a5b00', fontSize:'15px'}
+                     : {primaryColor:'#ffffff', primaryTextColor:'#121212', primaryBorderColor:'#121212', lineColor:'#444', secondaryColor:'#f6f6f4', tertiaryColor:'#fafafa', clusterBkg:'#fafaf8', clusterBorder:'#d0d0cc', edgeLabelBackground:'#ffffff', actorBkg:'#121212', actorTextColor:'#ffffff', actorBorder:'#121212', signalColor:'#333', noteBkgColor:'#fff4e0', noteBorderColor:'#9a5b00', fontSize:'15px'}});
+  for (const [el, src] of srcs) { el.classList.remove('ready'); el.removeAttribute('data-processed'); el.innerHTML = ''; el.textContent = src; }
+  try { await mermaid.run({nodes: srcs.map(s => s[0])}); } catch (e) { console.error(e); }
+  srcs.forEach(s => s[0].classList.add('ready'));
+  showStep(cur); lisaMilestone(curMs);
+}
+render();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+new MutationObserver(render).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>

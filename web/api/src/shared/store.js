@@ -16,7 +16,8 @@ async function table(name) {
   }
   return cache[name];
 }
-const T = { identities: 'Identities', contributors: 'Contributors', consents: 'Consents', clips: 'Clips', takes: 'LabelTakes', stats: 'LabelStats', suggestions: 'Suggestions', events: 'Events', donations: 'Donations', vocabulary: 'Vocabulary' };
+const T = { identities: 'Identities', contributors: 'Contributors', consents: 'Consents', clips: 'Clips', takes: 'LabelTakes', stats: 'LabelStats', suggestions: 'Suggestions', events: 'Events', donations: 'Donations', vocabulary: 'Vocabulary', feedback: 'Feedback' };
+// Feedback: PK = modelId, RK = ms_aleatorio_i; label, correct, platform, appVersion, day, v (hash diario del visitante, sin IP).
 // Vocabulary: PK 'v', RK slug. Decisión del panel sobre palabras propuestas por la comunidad:
 // word (nombre visible), status accepted|rejected, decidedAt, decidedBy, note, proposersAtDecision, migratedClips.
 // Donations (futuro): PK 'd', RK id del pago; channel web|ios|android, amountMxn, status paid|refunded, provider, contributorId?, createdAt.

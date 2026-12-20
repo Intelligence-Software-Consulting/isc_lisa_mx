@@ -80,6 +80,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.onboardingDone) private var onboardingDone = true
     @AppStorage(SettingsKey.cameraPosition) private var cameraPosition = CameraPosition.back.rawValue
     @AppStorage(SettingsKey.showDiagnostics) private var showDiagnostics = false
+    @AppStorage(SettingsKey.askFeedback) private var askFeedback = true
     @AppStorage(SettingsKey.recognitionModel) private var recognitionModel = RecognitionModelChoice.defaultChoice.rawValue
     @Environment(ContractStore.self) private var contracts
 
@@ -108,6 +109,7 @@ struct SettingsView: View {
             }
             Section("Respuesta") {
                 Toggle("Vibración discreta", isOn: $haptics)
+                Toggle("Calificar cada frase (✓/✗)", isOn: $askFeedback)
                 if FeatureFlags.speech { Toggle("Botón Escuchar", isOn: $speech) }
             }
             Section("Acerca de esta versión") {

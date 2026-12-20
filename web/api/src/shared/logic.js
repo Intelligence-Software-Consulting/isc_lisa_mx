@@ -232,4 +232,41 @@ function buildCatalog({ accepted = [], stats = {} }) {
   return { updatedAt, total: words.length, base: labels.length, community, target: RULES.targetSignersPerLabel, words };
 }
 
-module.exports = { RULES, LABELS, labels, InputError, aggregateProposals, validateDecision, buildCatalog, validateRegistration, validateClipRequest, validateKeypointsCsv, clipPath, labelProgress, nextAssignments, newSignerCode, slugify };
+/**
+ * Calificación anónima de Reconocer: al terminar una frase, la persona marca cada palabra como
+ * acertada (✓) o no (✗). Solo viajan ids de palabra, la versión del modelo y la plataforma:
+ * nada de imagen, puntos ni cuenta. Sirve para medir qué tan bien reconoce cada palabra en uso real
+ * y, con eso, qué tan útil fue cada contribución (ranking por utilidad, no por volumen).
+ */
+function validateFeedback(body) {
+  if (!body || typeof body !== 'object') fail('Solicitud vacía.');
+  const modelId = str(body.modelId, 60);
+  if (!/^[A-Za-z0-9._-]{1,60}$/.test(modelId)) fail('Versión de modelo inválida.');
+  const platform = ['ios', 'android'].includes(body.platform) ? body.platform : fail('Plataforma inválida.');
+  const items = Array.isArray(body.items) ? body.items : [];
+  if (!items.length || items.length > 30) fail('Califica entre 1 y 30 palabras.');
+  const clean = items.map(i => {
+    if (!LABELS.has(i?.label)) fail('Palabra desconocida.');
+    if (typeof i.correct !== 'boolean') fail('Marca cada palabra como acertada o no.');
+    return { label: i.label, correct: i.correct };
+  });
+  return { modelId, platform, appVersion: str(body.appVersion, 20), items: clean };
+}
+
+/** Aciertos por modelo y palabra a partir de las filas de Feedback. Un visitante cuenta una vez por palabra y día. */
+function feedbackSummary(rows) {
+  const seen = new Set();
+  const out = {};
+  for (const r of rows) {
+    const key = `${r.partitionKey}|${r.label}|${r.v || r.rowKey}|${r.day || ''}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const m = (out[r.partitionKey] ||= {});
+    const l = (m[r.label] ||= { ok: 0, total: 0 });
+    l.total++; if (r.correct) l.ok++;
+  }
+  for (const m of Object.values(out)) for (const l of Object.values(m)) l.rate = Math.round((l.ok / l.total) * 1000) / 1000;
+  return out;
+}
+
+module.exports = { RULES, validateFeedback, feedbackSummary, LABELS, labels, InputError, aggregateProposals, validateDecision, buildCatalog, validateRegistration, validateClipRequest, validateKeypointsCsv, clipPath, labelProgress, nextAssignments, newSignerCode, slugify };

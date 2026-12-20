@@ -84,3 +84,21 @@ test('código de contribuyente y slug', () => {
   assert.match(L.newSignerCode(), /^S-[0-9A-HJKMNP-TV-Z]{5}$/);
   assert.equal(L.slugify('Mañana Pública'), 'manana_publica');
 });
+
+test('calificación de Reconocer: solo ids de palabra, modelo y acierto', () => {
+  const ok = L.validateFeedback({ modelId: 'v2norm_ep20', platform: 'ios', appVersion: '0.4.0', items: [{ label: 'hospital', correct: true }, { label: 'si', correct: false }], foto: 'x' });
+  assert.deepEqual(Object.keys(ok).sort(), ['appVersion', 'items', 'modelId', 'platform']);
+  assert.equal(ok.items.length, 2);
+  assert.throws(() => L.validateFeedback({ ...ok, items: [{ label: 'xyz', correct: true }] }), /desconocida/);
+  assert.throws(() => L.validateFeedback({ ...ok, items: [{ label: 'si', correct: 'si' }] }), /acertada/);
+  assert.throws(() => L.validateFeedback({ ...ok, items: [] }), /entre 1 y 30/);
+  assert.throws(() => L.validateFeedback({ ...ok, modelId: '../x' }), /modelo/);
+  assert.throws(() => L.validateFeedback({ ...ok, platform: 'web' }), /Plataforma/);
+});
+
+test('resumen de calificaciones: un voto por visitante, palabra y día', () => {
+  const r = (label, correct, v, day = '2026-12-20') => ({ partitionKey: 'm1', label, correct, v, day });
+  const s = L.feedbackSummary([r('si', true, 'a'), r('si', true, 'a'), r('si', false, 'b'), r('no', true, 'a'), r('si', true, 'a', '2026-12-21')]);
+  assert.deepEqual(s.m1.si, { ok: 2, total: 3, rate: 0.667 });
+  assert.deepEqual(s.m1.no, { ok: 1, total: 1, rate: 1 });
+});

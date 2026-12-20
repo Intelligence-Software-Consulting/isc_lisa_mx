@@ -13,6 +13,8 @@ final class RecognizeViewModel {
     private(set) var framing: FramingState = .searching(issue: .noPerson)
     private(set) var message: String = ""
     private(set) var tokens: [String] = []
+    /// Ids de etiqueta de `tokens`, en el mismo orden (para la calificación ✓/✗).
+    private(set) var tokenLabels: [String] = []
     private(set) var lastResult: (label: String, probability: Float)?
     private(set) var isSimulated: Bool
     private(set) var captureProgress: Double = 0
@@ -144,7 +146,16 @@ final class RecognizeViewModel {
     func clearTokens() {
         pipeline.reset(keepTokens: false)
         tokens = []
+        tokenLabels = []
         lastResult = nil
+    }
+
+    /// Termina la frase: devuelve sus palabras para calificarlas (solo con el modelo real) y la borra.
+    func finishPhrase() -> FeedbackDraft? {
+        let draft = isSimulated || tokenLabels.isEmpty ? nil
+            : FeedbackDraft(labels: Array(zip(tokenLabels, tokens)).map { (id: $0.0, displayName: $0.1) })
+        clearTokens()
+        return draft
     }
 
     func speakLastResult() {
@@ -273,7 +284,9 @@ final class RecognizeViewModel {
         switch d {
         case .accepted(let i, let p):
             lastResult = (contracts.labels[i]?.displayName ?? "#\(i)", p)
-            tokens = pipeline.policy.tokens.compactMap { contracts.labels[$0]?.displayName }
+            let words = pipeline.policy.tokens.compactMap { contracts.labels[$0] }
+            tokens = words.map(\.displayName)
+            tokenLabels = words.map(\.id)
             apply(.accepted(labelIndex: i, probability: p))
             if hapticsEnabled { haptics.notificationOccurred(.success) }
             scheduleReturnToReady()

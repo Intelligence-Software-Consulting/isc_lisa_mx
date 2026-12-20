@@ -14,6 +14,8 @@ enum SettingsKey {
     /// Modelo de reconocimiento: "v2norm" (predeterminado desde el 17-dic) o "v46" (original del contrato).
     /// Clave nueva para que todos arranquen con v2 aunque antes hubieran guardado v46.
     static let recognitionModel = "recognitionModel.v2default"
+    /// Al terminar una frase en Reconocer, pedir que se marque cada palabra (✓/✗). Predeterminado: sí.
+    static let askFeedback = "askFeedback"
 }
 
 /// Interruptores de funciones aún no habilitadas.

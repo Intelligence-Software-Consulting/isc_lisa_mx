@@ -97,5 +97,13 @@
     "GET /api/vocabulary/catalog": "catálogo público {updatedAt, total, base, community, target, words:[{id, word, source: base|community, signers, target, addedAt?}]}; la app marca como 'reconoce' solo lo que trae su modelo y el resto como 'aprendiendo'",
     "GET /api/admin/proposals": "solo panel (Entra ID + LISA_ADMIN_EMAILS): propuestas agrupadas por palabra para la nube y la revisión",
     "POST /api/admin/proposals/{slug}/decision": "solo panel: {action: accept|reject|reopen, word?, note?}. accept mueve las tomas de sugerencias/ a vocabulario/{slug}/ con CLASSIFICATION={slug} y las cuenta"
+  },
+  "feedback": {
+    "endpoint": "POST /api/feedback (anónimo, sin token)",
+    "body": "{modelId, platform: ios|android, appVersion, items: [{label, correct}]} con 1 a 30 palabras del vocabulario del modelo",
+    "when": "al terminar una frase en Reconocer (botón «Nueva frase»), si la persona marca al menos una palabra; se puede desactivar en Configuración",
+    "privacy": "nunca imagen, puntos ni cuenta; el servidor guarda un identificador diario anónimo (hash de IP+UA+día) para contar un voto por visitante, palabra y día",
+    "storage": "tabla Feedback: PK = modelId; label, correct, platform, appVersion, day, v",
+    "use": "tasa de acierto real por palabra y modelo (feedbackSummary); es la base de los puntos de utilidad del ranking de contribuidores"
   }
 }

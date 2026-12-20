@@ -16,6 +16,9 @@ struct RecognizeView: View {
     @AppStorage(SettingsKey.cameraPosition) private var cameraPositionRaw = CameraPosition.back.rawValue
     @AppStorage(SettingsKey.recognitionModel) private var recognitionModelRaw = RecognitionModelChoice.defaultChoice.rawValue
     @State private var model: RecognizeViewModel?
+    @AppStorage(SettingsKey.askFeedback) private var askFeedback = true
+    /// Frase terminada esperando que la persona marque ✓/✗.
+    @State private var feedback: FeedbackDraft?
     /// Si no es `nil`, la pantalla funciona en modo «Practica una seña» con esta palabra.
     var practiceTarget: LabelSet.Label? = nil
 
@@ -55,6 +58,12 @@ struct RecognizeView: View {
             model?.stop()
             UIApplication.shared.isIdleTimerDisabled = false
             AppDelegate.lock(.portrait)
+        }
+        .sheet(isPresented: Binding(get: { feedback != nil }, set: { if !$0 { feedback = nil } })) {
+            if let d = feedback {
+                FeedbackSheet(draft: d, modelId: modelChoice.bundledModelId() ?? modelChoice.rawValue) { feedback = nil }
+                    .presentationDetents([.medium, .large])
+            }
         }
         .onChange(of: mirrorPreview) { _, _ in model?.setMirrorPreview(previewMirrored) }
         .onChange(of: manualMode) { _, v in model?.setManualMode(v) }
@@ -132,7 +141,10 @@ struct RecognizeView: View {
                 PracticePanel(model: m)
             } else {
                 if !m.candidates.isEmpty { CandidatesRow(candidates: m.candidates) }
-                ResultPanel(model: m, speechEnabled: speechEnabled)
+                ResultPanel(model: m, speechEnabled: speechEnabled) {
+                    let d = m.finishPhrase()
+                    if askFeedback { feedback = d }
+                }
             }
         }
         .padding(.horizontal, 20)
@@ -226,6 +238,8 @@ struct StatusBanner: View {
 private struct ResultPanel: View {
     let model: RecognizeViewModel
     let speechEnabled: Bool
+    /// Terminar la frase (y, si aplica, calificarla).
+    let finish: () -> Void
 
     var body: some View {
         VStack(spacing: 10) {
@@ -256,8 +270,9 @@ private struct ResultPanel: View {
                         Button { model.speakLastResult() } label: { Label("Escuchar", systemImage: "speaker.wave.2.fill") }
                             .buttonStyle(.borderedProminent).tint(.white).foregroundStyle(.black)
                     }
-                    Button { model.clearTokens() } label: { Label("Repetir", systemImage: "arrow.counterclockwise") }
+                    Button(action: finish) { Label("Nueva frase", systemImage: "arrow.counterclockwise") }
                         .buttonStyle(.bordered).tint(.white)
+                        .accessibilityHint("Termina la frase. Podrás marcar qué palabras acertó LISA.")
                 }
             }
             .padding(12)
@@ -358,5 +373,59 @@ private struct ErrorPanel: View {
         .frame(maxWidth: 420)
         .padding(28)
         .background(.black.opacity(0.85), in: RoundedRectangle(cornerRadius: 24))
+    }
+}
+
+/// Al terminar una frase: la persona marca cada palabra como acertada o no.
+/// Opcional y anónimo: solo se envía la palabra, si acertó y la versión del modelo.
+private struct FeedbackSheet: View {
+    @State var draft: FeedbackDraft
+    let modelId: String
+    let done: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(draft.words) { w in
+                        HStack {
+                            Text(w.displayName).font(.title3.weight(.semibold))
+                            Spacer()
+                            markButton(w, .correct, icon: "checkmark.circle.fill", color: Brand.go, label: "Acertó")
+                            markButton(w, .wrong, icon: "xmark.circle.fill", color: Brand.red, label: "No acertó")
+                        }
+                        .accessibilityElement(children: .contain)
+                    }
+                } footer: {
+                    Text("Nos ayuda a saber qué palabras reconoce bien LISA y a premiar a quienes las enseñaron. Solo enviamos la palabra y si acertó; nunca imágenes ni datos tuyos.")
+                }
+            }
+            .navigationTitle("¿LISA acertó?")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Ahora no", action: done) }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Enviar") {
+                        if let f = draft.feedback(modelId: modelId, appVersion: AppConfig.appVersion) {
+                            let client = FeedbackClient(baseURL: AppConfig.apiBaseURL)
+                            Task.detached { try? await client.send(f) } // sin red, se pierde: no bloquea a nadie
+                        }
+                        done()
+                    }
+                    .disabled(draft.markedCount == 0)
+                }
+            }
+        }
+    }
+
+    private func markButton(_ w: FeedbackDraft.Word, _ mark: FeedbackDraft.Mark, icon: String, color: Color, label: String) -> some View {
+        Button { draft.mark(w.id, mark) } label: {
+            Image(systemName: icon)
+                .font(.title)
+                .foregroundStyle(w.mark == mark ? color : Color.secondary.opacity(0.35))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(w.displayName): \(label)")
+        .accessibilityAddTraits(w.mark == mark ? .isSelected : [])
     }
 }
