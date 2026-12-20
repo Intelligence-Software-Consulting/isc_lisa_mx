@@ -10,7 +10,7 @@
       },
       "azureActiveDirectory": {
         "registration": {
-          "openIdIssuer": "https://login.microsoftonline.com/__ISC_TENANT_ID__/v2.0",
+          "openIdIssuer": "https://login.microsoftonline.com/8937cae8-7666-4b5e-87eb-3157a37e3a01/v2.0",
           "clientIdSettingName": "ENTRA_CLIENT_ID",
           "clientSecretSettingName": "ENTRA_CLIENT_SECRET"
         }
