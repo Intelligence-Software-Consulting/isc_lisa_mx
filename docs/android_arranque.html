@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LISA Mx · Manual de arranque Android</title>
+<title>LISA Mx · Manual Android: arranque, instalación y publicación</title>
 <meta name="claude:search" content="Manual técnico para arrancar la versión Android de una app que reconoce Lengua de Señas Mexicana con la cámara. Tiene diagramas Mermaid interactivos de la canalización, el encuadre, la contribución y los hitos, con pasos de instalación, pruebas de paridad y una lista de pruebas en el teléfono. Estilo limpio en negro, blanco y rojo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -111,10 +111,10 @@ footer{padding:36px 0 60px;color:var(--soft);font-size:14px}
  <div class="wrap">
   <div>
    <span class="tag">LISA Mx · Android</span>
-   <h1>Manual de arranque para la versión Android</h1>
+   <h1>Manual Android: arranque, instalación y publicación</h1>
    <p>El teléfono funciona como intérprete: quien oye apunta la <strong>cámara trasera</strong> a una persona sorda que signa en Lengua de Señas Mexicana y la app muestra las palabras que reconoce. Todo se procesa en el teléfono y nunca se graba ni se sube video.</p>
-   <p>Estado al 20 de diciembre de 2026, rama <code style="background:#2a2a2a;color:#fff">main</code>, commit <code style="background:#2a2a2a;color:#fff">2f100cb</code>. El código Android vive en la carpeta <code style="background:#2a2a2a;color:#fff">android/</code> del mismo repositorio.</p>
-   <div class="verdict">La app iOS es la implementación de referencia. Si este manual y el código Swift de <code style="background:#2a2a2a;color:#fff">ios/LisaCore</code> no coinciden, manda el código Swift, que tiene pruebas.</div>
+   <p>Estado al 20 de diciembre de 2026, rama <code style="background:#2a2a2a;color:#fff">main</code>. La app Android <strong>ya está escrita y compila</strong> en la carpeta <code style="background:#2a2a2a;color:#fff">android/</code> del mismo repositorio: reconocer, practicar, vocabulario, calificar ✓/✗, prueba con un video y contribuir.</p>
+   <div class="verdict">iOS y Android tienen siempre la misma funcionalidad. Todo cambio se hace en las dos apps a la vez; ninguna se congela. Si este manual y el código no coinciden, manda el código, que tiene pruebas.</div>
   </div>
   <figure class="dia" style="margin:0">
    <pre class="mermaid" aria-label="Un solo repositorio: iOS y Android leen los mismos contratos y pruebas">
@@ -138,7 +138,7 @@ flowchart LR
 </header>
 
 <nav class="toc" aria-label="Secciones"><div class="scroll" id="toc">
- <a href="#arranque">Primer día</a><a href="#reutilizar">Qué se reutiliza</a><a href="#canalizacion">Canalización</a><a href="#vector">Vector 226</a><a href="#encuadre">Encuadre</a><a href="#paridad">Paridad</a><a href="#hitos">Hitos</a><a href="#pruebas">Pruebas en teléfono</a><a href="#contribuir">Contribuir</a><a href="#reglas">Reglas</a><a href="#pendientes">Pendientes</a>
+ <a href="#arranque">Primer día</a><a href="#instalar">Instalar</a><a href="#publicar">Publicar en Play</a><a href="#reutilizar">Qué se reutiliza</a><a href="#canalizacion">Canalización</a><a href="#vector">Vector 226</a><a href="#encuadre">Encuadre</a><a href="#paridad">Paridad</a><a href="#hitos">Hitos</a><a href="#pruebas">Pruebas en teléfono</a><a href="#contribuir">Contribuir</a><a href="#reglas">Reglas</a><a href="#pendientes">Pendientes</a>
 </div></nav>
 
 <main>
@@ -154,8 +154,8 @@ flowchart LR
      <thead><tr><th>Qué</th><th>Versión</th></tr></thead>
      <tbody>
       <tr><td>Android Studio</td><td>la estable actual, con JDK 17</td></tr>
-      <tr><td>Lenguaje y UI</td><td>Kotlin + Jetpack Compose (recomendado)</td></tr>
-      <tr><td>minSdk</td><td>26 o superior (MediaPipe Tasks pide 24)</td></tr>
+      <tr><td>Lenguaje y UI</td><td>Kotlin + Jetpack Compose</td></tr>
+      <tr><td>SDK</td><td>compileSdk y targetSdk 36 (lo que pide Google Play), minSdk 26 (Android 8)</td></tr>
       <tr><td>Teléfono</td><td>Android físico con cámara trasera. El emulador no sirve para la cámara ni para medir velocidad</td></tr>
       <tr><td>Python (opcional)</td><td>3.11, solo para regenerar pesos o comparar paridad</td></tr>
       <tr><td>Acceso</td><td>invitación al repo privado <code>Intelligence-Software-Consulting/isc_lisa_mx</code></td></tr>
@@ -170,8 +170,8 @@ flowchart LR
 <pre><code>git clone https://github.com/Intelligence-Software-Consulting/isc_lisa_mx.git
 cd isc_lisa_mx
 git checkout -b android/arranque</code></pre></li>
-     <li>Crea el proyecto en <code>isc_lisa_mx/android</code> (Android Studio → New Project → Empty Activity). Paquete sugerido <code>mx.com.iscit.lisamx</code>, provisional: iOS usa <code>com.iscmx.lisamx</code>. Confírmalo con Armando antes de publicar.</li>
-     <li>Coloca los modelos privados en <code>android/app/src/main/assets/model/</code> (tabla de abajo) y comprueba sus SHA-256.</li>
+     <li>En Android Studio: <strong>File → Open</strong> y elige la carpeta <code>isc_lisa_mx/android</code> (no la raíz del repo). Deja que sincronice Gradle.</li>
+     <li>Coloca los modelos privados en <code>android/app/src/main/assets/model/</code> (tabla de abajo). Si ya tienes los de iOS en <code>ios/App/Model</code>, basta con <code>bash android/scripts/copy_models.sh</code>.</li>
      <li>Haz commit solo de código. Antes de cada <code>git push</code>, revisa con <code>git status</code> que no aparezca nada de <code>assets/model/</code>.</li>
     </ol>
    </div>
@@ -193,6 +193,121 @@ git checkout -b android/arranque</code></pre></li>
  </div>
 </section>
 
+
+<section id="instalar" class="band">
+ <div class="wrap">
+  <h2>Instalar la app en un teléfono</h2>
+  <p class="lead">Para probar no hace falta Google Play: se instala directo desde la computadora por cable USB.</p>
+  <div class="grid2">
+   <div>
+    <h3>1. Prepara el teléfono</h3>
+    <ol class="steps">
+     <li>En el teléfono: <strong>Ajustes → Acerca del teléfono</strong> y toca 7 veces <strong>Número de compilación</strong>. Se activan las opciones de desarrollador.</li>
+     <li><strong>Ajustes → Sistema → Opciones de desarrollador</strong> → activa <strong>Depuración por USB</strong>.</li>
+     <li>Conéctalo por USB y acepta el aviso «¿Permitir depuración por USB?».</li>
+    </ol>
+    <h3>2. Configura <code>android/local.properties</code></h3>
+    <p>Android Studio lo crea con <code>sdk.dir</code>. Agrega las claves de LISA. Este archivo <strong>no va a Git</strong>.</p>
+<pre><code>sdk.dir=/Users/TU_USUARIO/Library/Android/sdk
+# ID de cliente OAuth WEB de Google (el mismo que GOOGLE_ANDROID_CLIENT_ID en Azure)
+lisa.googleServerClientId=XXXXXXXX.apps.googleusercontent.com</code></pre>
+   </div>
+   <div>
+    <h3>3. Compila e instala</h3>
+<pre><code>cd android
+./gradlew -p lisacore test     # núcleo: pruebas de paridad
+./gradlew :app:installDebug    # compila e instala en el teléfono conectado</code></pre>
+    <p>También sirve el botón ▶ de Android Studio con el teléfono elegido arriba. El APK queda en <code>android/app/build/outputs/apk/debug/</code> por si lo quieres pasar a otro teléfono.</p>
+    <h3>4. Login con Google en pruebas</h3>
+    <ol class="steps">
+     <li>Saca la huella de tu llave de depuración: <code>./gradlew :app:signingReport</code> (línea <code>SHA1</code> de <code>debug</code>).</li>
+     <li>En Google Cloud, proyecto <code>lisa-mx</code> → <strong>APIs y servicios → Credenciales → Crear ID de cliente → Android</strong>: paquete <code>mx.com.iscit.lisamx</code> y esa SHA-1.</li>
+     <li>Sin este paso la app funciona, pero «Continuar con Google» falla. Cada computadora tiene su propia llave de depuración: agrega una SHA-1 por cada una.</li>
+    </ol>
+    <div class="note">Si en Acerca de aparece «Simulado: faltan los pesos del modelo», no se copiaron los modelos a <code>assets/model</code>. Vuelve a correr <code>copy_models.sh</code> e instala otra vez.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="publicar">
+ <div class="wrap">
+  <h2>Publicar en Google Play</h2>
+  <p class="lead">La primera publicación lleva de unos días a un par de semanas, sobre todo por la verificación de la cuenta y la revisión de Google. Las versiones siguientes son mucho más rápidas.</p>
+  <div class="diagram" data-name="publish">
+   <div class="tools"></div>
+   <div class="stage"><pre class="mermaid" aria-label="Pasos para publicar en Google Play">
+flowchart LR
+  P1["Cuenta de&lt;br/&gt;Play Console"] --> P2["Paquete&lt;br/&gt;definitivo"]
+  P2 --> P3["Llave de subida&lt;br/&gt;+ AAB firmado"]
+  P3 --> P4["Ficha, privacidad&lt;br/&gt;y cuestionarios"]
+  P4 --> P5["Prueba interna"]
+  P5 --> P6["Prueba cerrada"]
+  P6 --> P7["Producción"]:::go
+  classDef go fill:#15803D,color:#fff,stroke:#15803D
+   </pre></div>
+  </div>
+
+  <h3>1. Cuenta de Google Play Console</h3>
+  <ul>
+   <li>Crea la cuenta como <strong>organización</strong> a nombre de Intelligence Software Consulting, en <a href="https://play.google.com/console/signup">play.google.com/console/signup</a>. Cuesta un pago único de 25 USD.</li>
+   <li>La cuenta de organización pide el número <strong>D-U-N-S</strong> de ISC (gratis en Dun &amp; Bradstreet, puede tardar días) y verificación de identidad. Empieza por aquí: es lo que más tarda.</li>
+   <li>Con cuenta personal nueva, Google exige una prueba cerrada con al menos 12 personas durante 14 días antes de producción. Las cuentas de organización no tienen ese requisito.</li>
+  </ul>
+
+  <h3>2. Decide el paquete definitivo</h3>
+  <p>Hoy es <code>mx.com.iscit.lisamx</code> (en <code>android/app/build.gradle.kts</code>, <code>applicationId</code>). <strong>Una vez publicado no se puede cambiar nunca.</strong> Confírmalo con Armando antes de subir la primera versión.</p>
+
+  <h3>3. Llave de subida y paquete AAB</h3>
+  <ol class="steps">
+   <li>Crea la llave <strong>una sola vez</strong>, fuera del repositorio, y guárdala con su contraseña en un lugar seguro de ISC (si se pierde, hay que pedir a Google que la reemplace):
+<pre><code>keytool -genkeypair -v -keystore ~/llaves/lisa-upload.jks -alias upload \
+  -keyalg RSA -keysize 2048 -validity 10000</code></pre></li>
+   <li>Agrega en <code>android/local.properties</code> (nunca en Git):
+<pre><code>lisa.release.storeFile=/Users/TU_USUARIO/llaves/lisa-upload.jks
+lisa.release.storePassword=…
+lisa.release.keyAlias=upload
+lisa.release.keyPassword=…</code></pre></li>
+   <li>En cada versión sube <code>versionCode</code> (1, 2, 3…) y <code>versionName</code> en <code>android/app/build.gradle.kts</code>. Play rechaza un <code>versionCode</code> repetido.</li>
+   <li>Genera el paquete:
+<pre><code>cd android
+./gradlew :app:bundleRelease
+# resultado: app/build/outputs/bundle/release/app-release.aab</code></pre>
+    Si faltan los modelos, la compilación se detiene con un mensaje: así nunca se publica una versión en modo simulado.</li>
+   <li>El <code>.aab</code> lleva los modelos privados adentro: compártelo solo por Play Console, nunca por correo ni GitHub.</li>
+  </ol>
+
+  <h3>4. Crea la app en Play Console</h3>
+  <ol class="steps">
+   <li><strong>Crear app</strong>: nombre «LISA Mx», idioma predeterminado español (México), App, Gratis.</li>
+   <li>Acepta <strong>Firma de apps de Google Play</strong>: Google guarda la llave final y tú solo usas la de subida.</li>
+   <li>Copia la <strong>SHA-1 de la llave de firma de la app</strong> (Configuración → Integridad de la app) y agrégala como otro cliente OAuth Android en Google Cloud. Sin esto, el login con Google falla en la versión descargada de Play aunque funcione por cable.</li>
+  </ol>
+
+  <h3>5. Ficha y cuestionarios</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Sección de Play Console</th><th>Qué poner</th></tr></thead>
+   <tbody>
+    <tr><td>Ficha principal</td><td>Descripción corta (80 caracteres) y completa, en los mismos términos que la landing. Sin cifras de precisión ni «150 palabras». Icono 512×512, gráfico destacado 1024×500 y al menos 2 capturas del teléfono.</td></tr>
+    <tr><td>Política de privacidad</td><td><code>https://lisa.iscit.com.mx/legal/privacidad.html</code></td></tr>
+    <tr><td>Acceso a la app</td><td>Todo se usa sin cuenta, salvo «Contribuir». Explica a los revisores que esa parte pide una cuenta de Google y registro de mayor de edad.</td></tr>
+    <tr><td>Anuncios</td><td>No contiene anuncios.</td></tr>
+    <tr><td>Clasificación de contenido</td><td>Responde el cuestionario (app de utilidad / educación, sin contenido sensible).</td></tr>
+    <tr><td>Público objetivo</td><td>Mayores de 18 para «Contribuir»; el resto es apto para todo público. Si dudas, marca 18+ para no entrar en las reglas de apps para niños.</td></tr>
+    <tr><td>Seguridad de los datos</td><td>La cámara se procesa en el teléfono y no se envía. Solo con «Contribuir», y con consentimiento: nombre y correo de la cuenta de Google, datos del registro (estado, rango de edad, relación con la LSM) y los puntos del cuerpo y las manos (sin imagen), cifrados en tránsito y borrables desde «Mi contribución». La calificación ✓/✗ es anónima (palabra, acierto, versión). No se vende ni se comparte con terceros. Revísalo con quien lleve lo legal.</td></tr>
+    <tr><td>Permisos</td><td>Solo cámara e internet. No pide ubicación, contactos ni almacenamiento.</td></tr>
+   </tbody>
+  </table></div>
+
+  <h3>6. Pruebas y lanzamiento</h3>
+  <ol class="steps">
+   <li><strong>Prueba interna</strong>: sube el <code>.aab</code>, agrega hasta 100 correos y comparte el enlace de prueba. Llega en minutos, sin revisión larga.</li>
+   <li><strong>Prueba cerrada</strong>: con personas sordas y signantes de la comunidad. Usa la lista de revisión de la sección «Pruebas en teléfono».</li>
+   <li><strong>Producción</strong>: envía a revisión. La primera revisión puede tardar varios días; conviene un lanzamiento gradual (por ejemplo 20 % y luego 100 %).</li>
+  </ol>
+  <div class="note">Cada versión de Android sale junto con la de iOS y con la misma funcionalidad. Antes de publicar una, revisa que la otra tenga los mismos cambios.</div>
+ </div>
+</section>
 <section id="reutilizar" class="band">
  <div class="wrap">
   <h2>Qué se reutiliza tal cual</h2>
@@ -404,23 +519,24 @@ flowchart LR
 <section id="hitos">
  <div class="wrap">
   <h2>Seis hitos, del motor a la contribución</h2>
-  <p class="lead">Cada hito termina con algo que se puede comprobar. Toca uno para ver cuándo está listo.</p>
+  <p class="lead">Los seis hitos ya están escritos y compilan (20 de diciembre de 2026). Falta comprobarlos en teléfonos reales con la lista de «Pruebas en teléfono». Toca uno para ver cuándo se da por bueno.</p>
   <div class="diagram" data-name="milestones">
    <div class="tools"></div>
    <div class="stage"><pre class="mermaid" aria-label="Hitos A1 a A6">
 flowchart LR
-  A1["A1&lt;br/&gt;Motor + normalización&lt;br/&gt;+ decisión"]:::now --> A2["A2&lt;br/&gt;Cámara + MediaPipe&lt;br/&gt;+ vector 226"]
-  A2 --> A3["A3&lt;br/&gt;Guía de encuadre"]
-  A3 --> A4["A4&lt;br/&gt;Reconocimiento en vivo&lt;br/&gt;+ práctica"]
-  A4 --> A5["A5&lt;br/&gt;Inicio, vocabulario,&lt;br/&gt;ajustes, info"]
-  A5 --> A6["A6&lt;br/&gt;Contribuir con&lt;br/&gt;mis señas"]
+  A1["✓ A1&lt;br/&gt;Motor + normalización&lt;br/&gt;+ decisión"] --> A2["✓ A2&lt;br/&gt;Cámara + MediaPipe&lt;br/&gt;+ vector 226"]
+  A2 --> A3["✓ A3&lt;br/&gt;Guía de encuadre"]
+  A3 --> A4["✓ A4&lt;br/&gt;Reconocimiento en vivo&lt;br/&gt;+ práctica"]
+  A4 --> A5["✓ A5&lt;br/&gt;Inicio, vocabulario,&lt;br/&gt;ajustes, info"]
+  A5 --> A6["✓ A6&lt;br/&gt;Contribuir con&lt;br/&gt;mis señas"]
   click A1 call lisaMilestone("A1")
   click A2 call lisaMilestone("A2")
   click A3 call lisaMilestone("A3")
   click A4 call lisaMilestone("A4")
   click A5 call lisaMilestone("A5")
   click A6 call lisaMilestone("A6")
-  classDef now fill:#D9121B,color:#fff,stroke:#D9121B
+  classDef done fill:#15803D,color:#fff,stroke:#15803D
+  class A1,A2,A3,A4,A5,A6 done
    </pre></div>
   </div>
   <div class="card" id="msCard" aria-live="polite"></div>
@@ -522,7 +638,8 @@ sequenceDiagram
     <ul>
      <li>Actualizar <code>model_contract.v1.json</code> para que describa v2norm como modelo por defecto. Hoy eso vive en el <code>.json</code> de los pesos y en este manual.</li>
      <li>No se ha medido la paridad entre el MediaPipe del entrenamiento (Python 0.9.2.1) y MediaPipe Tasks en el teléfono, ni siquiera en iOS. Si en Android salen puntos raros, compáralos con <code>ml/scripts/compare_parity.py</code>.</li>
-     <li>Paquete definitivo y cuenta de Google Play Console de ISC.</li>
+     <li>Paquete definitivo y cuenta de Google Play Console de ISC (sección «Publicar en Play»).</li>
+     <li>Medir con «Prueba con un video» (Configuración) que los puntos del teléfono coinciden con Python, en iOS y en Android.</li>
     </ul>
    </div>
    <div>
@@ -538,7 +655,7 @@ sequenceDiagram
 </section>
 </main>
 
-<footer><div class="wrap">LISA Mx · Intelligence Software Consulting · contacto@iscit.com.mx · Manual generado el 20 de diciembre de 2026. Versiones en Markdown y PDF en <code>docs/android_arranque.md</code> y <code>docs/android_arranque.pdf</code>.</div></footer>
+<footer><div class="wrap">LISA Mx · Intelligence Software Consulting · contacto@iscit.com.mx · Manual actualizado el 20 de diciembre de 2026. Versiones en Markdown y PDF en <code>docs/android_arranque.md</code> y <code>docs/android_arranque.pdf</code>.</div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
 <script>

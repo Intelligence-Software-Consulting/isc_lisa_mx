@@ -148,7 +148,7 @@ private fun ActionRow(title: String, onClick: () -> Unit) {
 private fun Divider() = HorizontalDivider(color = Brand.stroke, modifier = Modifier.padding(start = 16.dp))
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onReplayOnboarding: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onReplayOnboarding: () -> Unit, onOpenParity: () -> Unit) {
     val container = rememberContainer()
     val s = container.settings
     val context = LocalContext.current
@@ -198,6 +198,8 @@ fun SettingsScreen(onBack: () -> Unit, onReplayOnboarding: () -> Unit) {
             ValueRow("Motor", status)
             Divider()
             ToggleRow("Mostrar diagnóstico (FPS y latencia)", s.showDiagnostics) { s.showDiagnostics = it }
+            Divider()
+            ActionRow("Prueba con un video", onOpenParity)
             Divider()
             ActionRow("Ver de nuevo la introducción") { s.onboardingDone = false; onReplayOnboarding() }
         }

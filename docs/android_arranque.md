@@ -1,8 +1,8 @@
-# LISA Mx · Manual de arranque para Android
+# LISA Mx · Manual Android: arranque, instalación y publicación
 
-Para quien empieza la versión Android. Estado al 20 de diciembre de 2026, commit `2f100cb` de `main`.
+Estado al 20 de diciembre de 2026, rama `main`. La app Android **ya está escrita y compila** en `android/`: reconocer, practicar, vocabulario, calificar ✓/✗, prueba con un video y contribuir. Para instalarla ve a la sección 13; para publicarla en Google Play, a la 14.
 
-La app iOS ya funciona en un iPhone real. Este repositorio tiene todo lo necesario para replicarla, menos los modelos, que son privados y se entregan aparte (sección 3). Lo más importante: **la versión iOS es la implementación de referencia**. Cuando este manual y el código Swift no coincidan, manda el código Swift de `ios/LisaCore`, que tiene pruebas.
+**iOS y Android tienen siempre la misma funcionalidad.** Todo cambio se hace en las dos apps a la vez; ninguna se congela. Los modelos son privados y se entregan aparte (sección 3). Cuando este manual y el código no coincidan, manda el código, que tiene pruebas.
 
 ---
 
@@ -15,8 +15,8 @@ El teléfono funciona como intérprete: una persona oyente apunta la **cámara t
 | Qué | Versión |
 |---|---|
 | Android Studio | la estable actual, con JDK 17 |
-| Lenguaje y UI | Kotlin + Jetpack Compose (recomendado) |
-| minSdk | 26 o superior (MediaPipe Tasks pide 24) |
+| Lenguaje y UI | Kotlin + Jetpack Compose |
+| SDK | compileSdk y targetSdk 36 (lo que pide Google Play), minSdk 26 (Android 8) |
 | Teléfono | Android físico con cámara trasera. El emulador no sirve para la cámara ni para medir velocidad |
 | Python (opcional) | 3.11, solo para regenerar pesos o comparar paridad |
 | Acceso | invitación al repo privado `Intelligence-Software-Consulting/isc_lisa_mx` |
@@ -30,7 +30,7 @@ El teléfono funciona como intérprete: una persona oyente apunta la **cámara t
    cd isc_lisa_mx
    git checkout -b android/arranque
    ```
-3. Crea el proyecto Android dentro de la carpeta `android/` (Android Studio → New Project → Empty Activity, ubicación `isc_lisa_mx/android`). Paquete sugerido: `mx.com.iscit.lisamx` (provisional; iOS usa `com.iscmx.lisamx`, confírmalo con Armando antes de publicar).
+3. En Android Studio: **File → Open** y elige la carpeta `isc_lisa_mx/android` (no la raíz del repo). Paquete actual `mx.com.iscit.lisamx`, provisional: confírmalo con Armando antes de publicar.
 4. **Modelos privados.** No están en Git a propósito (el `.gitignore` bloquea `*.task`, `*.weights.bin`, `*.h5`). Armando te los pasa por un canal privado (OneDrive de ISC o similar, nunca por GitHub ni correo abierto):
 
    | Archivo | Qué es | Dónde va |
@@ -41,6 +41,8 @@ El teléfono funciona como intérprete: una persona oyente apunta la **cámara t
 
    El `.task` también se puede bajar directo:
    `curl -fL https://huggingface.co/litert-community/MediaPipe-HolisticLandmarker/resolve/main/holistic_landmarker.task -o android/app/src/main/assets/model/holistic_landmarker.task`
+
+   Si ya tienes los de iOS en `ios/App/Model`, basta con `bash android/scripts/copy_models.sh`.
 
    Comprueba los SHA-256 con los que trae cada `.json` (`weights_sha256`). Si no coinciden, no sigas.
 5. Haz commit solo de código. Antes de cada `git push`, revisa con `git status` que no aparezca ningún archivo de `assets/model/`.
@@ -140,7 +142,7 @@ Son pruebas unitarias JVM, sin teléfono:
 
 Las pruebas Swift equivalentes están en `ios/LisaCore/Tests/LisaCoreTests/` (`NativeEngineTests`, `WindowNormalizationTests`, `ActivityGateTests`, `PipelineTests`). Tradúcelas una a una.
 
-## 7. Hitos sugeridos
+## 7. Hitos (los seis ya están escritos y compilan; falta probarlos en teléfonos reales)
 
 | Hito | Qué | Listo cuando |
 |---|---|---|
@@ -191,10 +193,62 @@ Ojo: el modelo aún reconoce mucho mejor a la persona con la que se entrenó que
 
 - Actualizar `model_contract.v1.json` para que describa v2norm como modelo por defecto (hoy eso vive en el `.json` de los pesos y en este manual).
 - La paridad entre el MediaPipe de entrenamiento (Python 0.9.2.1) y MediaPipe Tasks en el teléfono no se ha medido ni en iOS. Si en Android salen puntos raros, compáralos con `ml/scripts/compare_parity.py`.
-- Bundle/paquete definitivo y cuenta de Google Play Console de ISC.
+- Paquete definitivo y cuenta de Google Play Console de ISC (sección 14).
+- Medir con «Prueba con un video» (Configuración) que los puntos del teléfono coinciden con Python, en iOS y en Android.
 
 ## 12. Flujo de trabajo con Git
 
 - Trabaja en ramas `android/...` y abre pull requests hacia `main`.
 - No subas modelos, llaves (`*.jks`, `*.keystore`), `local.properties` ni `google-services.json`.
 - Si cambias algo de `contracts/`, `ml/` o `web/`, avisa a Armando: lo usa también la app iOS y el sitio.
+
+## 13. Instalar la app en un teléfono
+
+Para probar no hace falta Google Play: se instala por cable USB.
+
+1. En el teléfono: **Ajustes → Acerca del teléfono**, toca 7 veces **Número de compilación**. Luego **Ajustes → Sistema → Opciones de desarrollador → Depuración por USB**. Conéctalo y acepta el aviso.
+2. `android/local.properties` (no va a Git):
+   ```properties
+   sdk.dir=/Users/TU_USUARIO/Library/Android/sdk
+   # ID de cliente OAuth WEB de Google (el mismo que GOOGLE_ANDROID_CLIENT_ID en Azure)
+   lisa.googleServerClientId=XXXXXXXX.apps.googleusercontent.com
+   ```
+3. Compila e instala:
+   ```bash
+   cd android
+   ./gradlew -p lisacore test     # núcleo: pruebas de paridad
+   ./gradlew :app:installDebug    # compila e instala en el teléfono conectado
+   ```
+   También sirve el botón ▶ de Android Studio. El APK queda en `android/app/build/outputs/apk/debug/`.
+4. Login con Google en pruebas: `./gradlew :app:signingReport` da la SHA-1 de `debug`. En Google Cloud (`lisa-mx`) → Credenciales → Crear ID de cliente → **Android**, con el paquete y esa SHA-1. Una SHA-1 por cada computadora que compile.
+5. Si Acerca de dice «Simulado: faltan los pesos del modelo», no se copiaron los modelos: corre `copy_models.sh` e instala otra vez.
+
+## 14. Publicar en Google Play
+
+Orden: cuenta → paquete definitivo → llave y AAB → ficha y cuestionarios → prueba interna → prueba cerrada → producción. La primera vez lleva de días a un par de semanas.
+
+1. **Cuenta de Play Console** como **organización** a nombre de ISC (https://play.google.com/console/signup), pago único de 25 USD. Pide el **D-U-N-S** de ISC y verificación de identidad: empieza por aquí. (Con cuenta personal nueva Google exige 12 probadores durante 14 días antes de producción; las de organización no.)
+2. **Paquete definitivo** (`applicationId` en `android/app/build.gradle.kts`, hoy `mx.com.iscit.lisamx`). Una vez publicado no se puede cambiar.
+3. **Llave de subida y AAB**:
+   ```bash
+   keytool -genkeypair -v -keystore ~/llaves/lisa-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+   ```
+   Guárdala con su contraseña en un lugar seguro de ISC, fuera del repo. En `android/local.properties`:
+   ```properties
+   lisa.release.storeFile=/Users/TU_USUARIO/llaves/lisa-upload.jks
+   lisa.release.storePassword=…
+   lisa.release.keyAlias=upload
+   lisa.release.keyPassword=…
+   ```
+   Sube `versionCode` y `versionName` en cada versión. Luego `cd android && ./gradlew :app:bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`. Si faltan modelos, la compilación se detiene. El `.aab` lleva los modelos privados: súbelo solo a Play Console.
+4. **Crear la app** en Play Console: «LISA Mx», español (México), gratis. Acepta **Firma de apps de Google Play**. Copia la SHA-1 de la llave de firma de la app (Integridad de la app) y agrégala como otro cliente OAuth Android; si no, el login con Google falla en la versión de Play.
+5. **Ficha y cuestionarios**:
+   - Ficha: descripción corta y completa como en la landing (sin cifras de precisión ni «150 palabras»), icono 512×512, gráfico 1024×500, 2+ capturas.
+   - Política de privacidad: `https://lisa.iscit.com.mx/legal/privacidad.html`.
+   - Acceso a la app: todo sin cuenta salvo «Contribuir» (cuenta de Google + registro de mayor de edad).
+   - Anuncios: no. Clasificación de contenido: cuestionario. Público objetivo: 18+ para «Contribuir».
+   - Seguridad de los datos: la cámara se procesa en el teléfono y no se envía. Solo con «Contribuir» y consentimiento: nombre y correo de Google, datos del registro y puntos del cuerpo y manos (sin imagen), cifrados en tránsito y borrables. ✓/✗ anónimo. No se vende ni se comparte. Revísalo con quien lleve lo legal.
+   - Permisos: solo cámara e internet.
+6. **Pruebas y lanzamiento**: prueba interna (hasta 100 correos, llega en minutos) → prueba cerrada con la comunidad → producción con lanzamiento gradual.
+
+Cada versión de Android sale junto con la de iOS y con la misma funcionalidad.

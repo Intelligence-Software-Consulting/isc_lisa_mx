@@ -1,8 +1,8 @@
 # LISA Mx · Android
 
 App Android con las mismas funciones que la de iOS: Reconocer (cámara trasera, guía verde, top 3),
-Practica una seña, Vocabulario vivo (Reconoce / Aprendiendo), Configuración, Acerca de, Privacidad
-y «Contribuir con mis señas» (login con Google; se sube **solo** el CSV de puntos, nunca video).
+Practica una seña, calificación ✓/✗, Vocabulario vivo (Reconoce / Aprendiendo), Configuración (con «Prueba con un video»),
+Acerca de, Privacidad y «Contribuir con mis señas» (login con Google; se sube **solo** el CSV de puntos, nunca video).
 
 ## Estructura
 
@@ -39,7 +39,22 @@ cd android
 ./gradlew -p lisacore test        # núcleo: 71 pruebas (paridad con Keras/Python si están los pesos)
 ./gradlew :app:assembleDebug      # APK en app/build/outputs/apk/debug/
 ./gradlew :app:installDebug       # instala en el teléfono conectado por USB
+./gradlew :app:bundleRelease      # AAB firmado para Google Play (ver abajo)
 ```
+
+## Publicar
+
+Pasos completos en `docs/android_arranque.html` (sección «Publicar en Play»). La firma se lee de `local.properties`:
+
+```properties
+lisa.release.storeFile=/ruta/fuera/del/repo/lisa-upload.jks
+lisa.release.storePassword=…
+lisa.release.keyAlias=upload
+lisa.release.keyPassword=…
+```
+
+`bundleRelease` se detiene si faltan los modelos, para no publicar nunca una versión simulada.
+Sube `versionCode` en `app/build.gradle.kts` en cada versión.
 
 ## Probar en el teléfono
 
@@ -52,6 +67,6 @@ cd android
 
 ## Pendientes conocidos
 
-- Paridad de puntos MediaPipe Android vs Python sin medir (iOS tiene ParityView; aquí aún no hay «Prueba con un video»).
+- Paridad de puntos MediaPipe Android vs Python sin medir: usa Configuración → «Prueba con un video» y `ml/scripts/compare_parity.py`.
 - Paquete `mx.com.iscit.lisamx` provisional.
 - «Apoya el desarrollo» (Play Billing) apagado por interruptor, igual que en iOS.

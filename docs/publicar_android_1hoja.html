@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>LISA Mx · Publicar en Android (1 hoja)</title>
+<style>
+@page{size:Letter;margin:10mm 11mm}
+*{box-sizing:border-box}
+body{font:8.6pt/1.32 "Helvetica Neue",Arial,sans-serif;color:#111;margin:0}
+h1{font-size:15pt;margin:0;color:#111}h1 b{color:#D9121B}
+.sub{color:#555;margin:2px 0 6px;font-size:8.3pt}
+.top{border-top:4px solid #D9121B;padding-top:5px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.blk{border:1px solid #ddd;border-radius:6px;padding:5px 8px;break-inside:avoid}
+.blk h2{font-size:9.6pt;margin:0 0 3px;display:flex;gap:6px;align-items:center}
+.n{background:#D9121B;color:#fff;border-radius:50%;width:16px;height:16px;display:inline-grid;place-items:center;font-size:8pt;flex:none}
+.once{font-weight:400;color:#777;font-size:7.6pt;margin-left:auto}
+ul{margin:0;padding-left:0;list-style:none}li{padding-left:13px;position:relative;margin:1px 0}
+li::before{content:"☐";position:absolute;left:0;top:-0.5px;font-size:8.5pt}
+code,pre{font-family:Menlo,Consolas,monospace;font-size:7.4pt}
+code{background:#f2f2f2;padding:0 2px;border-radius:2px}
+pre{background:#f2f2f2;margin:3px 0;padding:4px 6px;border-radius:4px;white-space:pre-wrap}
+.full{grid-column:1/-1}
+.warn{background:#fff4e0;border-color:#e8c27a}
+.go{background:#eaf6ee;border-color:#9fd3ae}
+.foot{margin-top:6px;color:#666;font-size:7.4pt;display:flex;justify-content:space-between}
+</style></head><body>
+<div class="top"><div><h1><b>LISA Mx</b> · Publicar en Google Play en una hoja</h1>
+<div class="sub">Código en <code>main</code> (carpeta <code>android/</code>). Paquete <code>mx.com.iscit.lisamx</code>. Los pasos marcados «una vez» solo se hacen en la primera publicación.</div></div>
+<div class="sub" style="text-align:right">20 dic 2026<br>Detalle: <code>docs/android_arranque.md</code> §13–14</div></div>
+
+<div class="cols">
+<div class="blk"><h2><span class="n">1</span>Cuenta de Play Console <span class="once">una vez</span></h2><ul>
+<li>Alta como <b>organización</b> a nombre de ISC en play.google.com/console/signup (25 USD, pago único).</li>
+<li>Tener el <b>D-U-N-S</b> de ISC y completar la verificación de identidad. Es lo que más tarda: empieza hoy.</li>
+<li>Con cuenta de organización no aplica la regla de 12 probadores durante 14 días.</li></ul></div>
+
+<div class="blk"><h2><span class="n">2</span>Paquete definitivo <span class="once">una vez</span></h2><ul>
+<li>Confirmar <code>applicationId</code> en <code>android/app/build.gradle.kts</code> (hoy <code>mx.com.iscit.lisamx</code>).</li>
+<li><b>No se puede cambiar</b> después de la primera subida.</li></ul></div>
+
+<div class="blk"><h2><span class="n">3</span>Llave de subida <span class="once">una vez</span></h2>
+<pre>keytool -genkeypair -v -keystore ~/llaves/lisa-upload.jks \
+  -alias upload -keyalg RSA -keysize 2048 -validity 10000</pre><ul>
+<li>Guardar la llave y su contraseña en un lugar seguro de ISC, <b>fuera del repo</b>.</li>
+<li>En <code>android/local.properties</code>: <code>lisa.release.storeFile</code>, <code>storePassword</code>, <code>keyAlias=upload</code>, <code>keyPassword</code>, y <code>lisa.googleServerClientId</code> (ID web).</li></ul></div>
+
+<div class="blk"><h2><span class="n">4</span>Modelos y pruebas <span class="once">cada versión</span></h2>
+<pre>bash android/scripts/copy_models.sh
+cd android && ./gradlew -p lisacore test</pre><ul>
+<li>Las pruebas de paridad pasan.</li>
+<li>Probado en un teléfono real con <code>./gradlew :app:installDebug</code>. Acerca de <b>no</b> dice «Simulado».</li></ul></div>
+
+<div class="blk"><h2><span class="n">5</span>Generar el AAB <span class="once">cada versión</span></h2><ul>
+<li>Subir <code>versionCode</code> (+1) y <code>versionName</code> en <code>build.gradle.kts</code>.</li></ul>
+<pre>cd android && ./gradlew :app:bundleRelease</pre><ul>
+<li>Sale <code>app/build/outputs/bundle/release/app-release.aab</code>. Lleva los modelos privados: súbelo <b>solo</b> a Play Console.</li></ul></div>
+
+<div class="blk"><h2><span class="n">6</span>Crear la app en Play <span class="once">una vez</span></h2><ul>
+<li>«LISA Mx», español (México), app, gratis.</li>
+<li>Aceptar <b>Firma de apps de Google Play</b>.</li>
+<li>Copiar la SHA-1 de la llave de firma (Integridad de la app) y crear con ella otro <b>cliente OAuth Android</b> en Google Cloud <code>lisa-mx</code>. Sin esto, el login con Google falla en la versión de Play.</li></ul></div>
+
+<div class="blk full"><h2><span class="n">7</span>Ficha y cuestionarios <span class="once">una vez, luego solo si cambian</span></h2>
+<div class="cols" style="gap:0 14px"><ul>
+<li><b>Ficha</b>: descripción corta y larga como la landing. Sin cifras de precisión ni «150 palabras».</li>
+<li><b>Gráficos</b>: ícono 512×512, gráfico destacado 1024×500, 2 o más capturas de teléfono.</li>
+<li><b>Privacidad</b>: <code>https://lisa.iscit.com.mx/legal/privacidad.html</code></li>
+<li><b>Contacto</b>: contacto@iscit.com.mx</li>
+<li><b>Acceso a la app</b>: todo funciona sin cuenta, salvo «Contribuir» (cuenta de Google + registro de mayor de edad).</li></ul><ul>
+<li><b>Anuncios</b>: no. <b>Clasificación</b>: llenar el cuestionario. <b>Público</b>: adultos para «Contribuir».</li>
+<li><b>Seguridad de los datos</b>: la cámara se procesa en el teléfono y no se envía. Solo con «Contribuir» y consentimiento: nombre y correo de Google, datos del registro y puntos del cuerpo y las manos (sin imagen), cifrados en tránsito y borrables. Calificación ✓/✗ anónima. No se vende ni se comparte.</li>
+<li><b>Permisos</b>: solo cámara e internet.</li></ul></div></div>
+
+<div class="blk go full"><h2><span class="n">8</span>Lanzar <span class="once">cada versión</span></h2><ul>
+<li><b>Prueba interna</b>: subir el AAB, agregar hasta 100 correos. Llega en minutos. Probar login, reconocimiento y «Contribuir».</li>
+<li><b>Prueba cerrada</b> con la comunidad (signantes y maestros) → revisar fallas y calificaciones.</li>
+<li><b>Producción</b> con lanzamiento gradual (por ejemplo 20 % → 50 % → 100 %). La primera revisión de Google puede tardar de días a un par de semanas.</li>
+<li>Al publicar: cambiar la insignia «Próximamente» de la landing por la oficial de Google Play con el enlace a la ficha.</li></ul></div>
+
+<div class="blk warn full"><h2>Nunca</h2>
+Subir a Git la llave <code>.jks</code>, <code>local.properties</code>, los modelos (<code>assets/model/</code>) ni el <code>.aab</code>. Repetir un <code>versionCode</code>. Publicar Android sin la misma versión en iOS.</div>
+</div>
+<div class="foot"><span>Intelligence Software Consulting · LISA Mx</span><span>contacto@iscit.com.mx</span></div>
+</body></html>

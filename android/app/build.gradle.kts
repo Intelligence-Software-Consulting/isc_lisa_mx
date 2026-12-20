@@ -34,6 +34,7 @@ android {
         applicationId = "mx.com.iscit.lisamx"
         minSdk = 26
         targetSdk = 36
+        // Súbelo en cada versión que mandes a Google Play (Play rechaza un versionCode repetido).
         versionCode = 1
         versionName = "0.1.0"
         buildConfigField("String", "API_BASE_URL", "\"${localOrGradle("lisa.apiBaseUrl", "https://lisa.iscit.com.mx")}\"")
@@ -41,8 +42,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Firma de publicación (llave de subida de Google Play). Solo en local.properties, nunca en Git:
+    //   lisa.release.storeFile=/ruta/fuera/del/repo/lisa-upload.jks
+    //   lisa.release.storePassword=…   lisa.release.keyAlias=upload   lisa.release.keyPassword=…
+    val releaseStore = localOrGradle("lisa.release.storeFile")
+    signingConfigs {
+        if (releaseStore.isNotEmpty()) create("release") {
+            storeFile = file(releaseStore)
+            storePassword = localOrGradle("lisa.release.storePassword")
+            keyAlias = localOrGradle("lisa.release.keyAlias", "upload")
+            keyPassword = localOrGradle("lisa.release.keyPassword")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -71,6 +86,18 @@ kotlin {
 }
 
 tasks.named("preBuild") { dependsOn(copyContracts) }
+
+// Una versión de publicación sin modelos abriría en modo simulado: se detiene antes de empaquetar.
+val checkReleaseModels by tasks.registering {
+    val modelDir = layout.projectDirectory.dir("src/main/assets/model")
+    doLast {
+        val need = listOf("holistic_landmarker.task", "lstm_64_128_v2norm.weights.bin", "lstm_64_128_v2norm.weights.json")
+        val missing = need.filterNot { modelDir.file(it).asFile.isFile }
+        if (missing.isNotEmpty()) throw GradleException(
+            "Faltan modelos en app/src/main/assets/model: ${missing.joinToString()}. Corre: bash android/scripts/copy_models.sh")
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkReleaseModels) }
 
 dependencies {
     implementation(project(":lisacore"))

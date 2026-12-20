@@ -29,6 +29,7 @@ import mx.com.iscit.lisamx.ui.contribute.MyContributionScreen
 import mx.com.iscit.lisamx.ui.contribute.RecordTakeScreen
 import mx.com.iscit.lisamx.ui.contribute.SuggestWordScreen
 import mx.com.iscit.lisamx.ui.contribute.WordPickerScreen
+import mx.com.iscit.lisamx.ui.diagnostics.ParityScreen
 import mx.com.iscit.lisamx.ui.home.HomeDestination
 import mx.com.iscit.lisamx.ui.home.HomeScreen
 import mx.com.iscit.lisamx.ui.home.WelcomeSplash
@@ -63,6 +64,7 @@ private object Routes {
     const val PRIVACY = "privacy"
     const val SUPPORT = "support"
     const val SETTINGS = "settings"
+    const val PARITY = "parity"
     const val CONTRIBUTE = "contribute"
     const val RECORD = "record?label={label}&sid={sid}&word={word}"
     const val WORD_PICKER = "word-picker"
@@ -123,7 +125,8 @@ private fun LisaNavHost(nav: NavHostController) {
         composable(Routes.ABOUT) { AboutScreen(onBack = ::back) }
         composable(Routes.PRIVACY) { PrivacyScreen(onBack = ::back) }
         composable(Routes.SUPPORT) { SupportScreen(onBack = ::back) }
-        composable(Routes.SETTINGS) { SettingsScreen(onBack = ::back, onReplayOnboarding = {}) }
+        composable(Routes.SETTINGS) { SettingsScreen(onBack = ::back, onReplayOnboarding = {}, onOpenParity = { nav.navigate(Routes.PARITY) }) }
+        composable(Routes.PARITY) { ParityScreen(onBack = ::back) }
         composable(Routes.CONTRIBUTE) {
             ContributeScreen(
                 onBack = ::back,
