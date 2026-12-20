@@ -30,7 +30,7 @@ struct AboutView: View {
         InfoPage(title: "Acerca de") {
             LisaLogo(height: 140).frame(maxWidth: .infinity)
             Paragraph("LISA Mx es un producto de **Intelligence Software Consulting (ISC)**. Reconoce vocabulario aislado de Lengua de Señas Mexicana a partir de puntos del cuerpo y las manos.")
-            Paragraph("Se basa en la investigación doctoral MSL-150: un conjunto de 150 señas y modelos recurrentes publicados en [Sensors 2026, 26(1), 27](https://doi.org/10.3390/s26010027). Datos: [Zenodo 10.5281/zenodo.17783312](https://doi.org/10.5281/zenodo.17783312).")
+            Paragraph("Nació de la investigación doctoral MSL-150, con modelos recurrentes publicados en [Sensors 2026, 26(1), 27](https://doi.org/10.3390/s26010027). Datos: [Zenodo 10.5281/zenodo.17783312](https://doi.org/10.5281/zenodo.17783312). Hoy su vocabulario crece con las palabras que propone la comunidad.")
             Paragraph("Las métricas de laboratorio no garantizan el mismo desempeño con otras personas, luz o teléfonos.")
             VStack(alignment: .leading, spacing: 6) {
                 Text("Modelo").font(.headline)
@@ -52,12 +52,12 @@ struct AboutView: View {
 struct PrivacyView: View {
     var body: some View {
         InfoPage(title: "Privacidad") {
-            Paragraph("**Procesamiento local.** La cámara se analiza en tu dispositivo con MediaPipe y el modelo LSTM. No se envían imágenes ni puntos del cuerpo a ningún servidor.")
+            Paragraph("**Procesamiento local.** Al reconocer y practicar, la cámara se analiza en tu dispositivo con MediaPipe y el modelo LSTM. No se envían imágenes ni puntos del cuerpo a ningún servidor.")
             Paragraph("**Respeto a la persona que signa.** En modo intérprete apuntas la cámara a otra persona: pídele permiso antes de usarla.")
-            Paragraph("**Sin grabación.** LISA Mx no graba, no guarda video y no conserva fotos.")
+            Paragraph("**Sin grabación al reconocer.** Reconocer y Practicar no graban, no guardan video y no conservan fotos.")
             Paragraph("**Sin cuenta.** No pedimos nombre, correo ni datos personales.")
             Paragraph("**Retención cero.** Las palabras reconocidas solo viven en pantalla mientras usas la cámara.")
-            Paragraph("Si en el futuro se ofrece aportar grabaciones para mejorar el modelo, se pedirá un consentimiento aparte y explícito.")
+            Paragraph("**Contribuir es opcional.** Solo en «Contribuir con mis señas», con tu cuenta y tu consentimiento expreso, la app procesa tus tomas dentro del teléfono y guarda únicamente los puntos de cuerpo y manos. **Nunca se guarda ni se envía video ni fotos.** Revisas la figura de puntos antes de enviarla; viaja cifrada, con tu código de contribuyente y no con tu nombre, a un almacenamiento privado en México, y se borra del teléfono al confirmarse. Puedes borrar tus tomas o retirar tu participación desde «Mi contribución».")
         }
     }
 }
@@ -112,7 +112,7 @@ struct SettingsView: View {
             }
             Section("Acerca de esta versión") {
                 LabeledContent("App", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–")
-                LabeledContent("Modelo", value: modelChoice == .v46 ? contracts.model.model.id : "msl150-v2normaug-ep20")
+                LabeledContent("Modelo", value: modelChoice.bundledModelId() ?? (modelChoice == .v46 ? contracts.model.model.id : "msl150-v2normaug-ep20"))
                 LabeledContent("Motor", value: RecognitionBackend.status(choice: modelChoice).detail)
                 Toggle("Mostrar diagnóstico (FPS y latencia)", isOn: $showDiagnostics)
                 NavigationLink("Prueba con un video") { ParityView() }

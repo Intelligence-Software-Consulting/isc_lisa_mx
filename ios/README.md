@@ -24,8 +24,33 @@ cd ios
 xcodegen generate                      # vuelve a correrlo si agregas o quitas archivos
 open LisaMx.xcodeproj                  # Xcode resuelve MediaPipe (SwiftPM); elige tu Team y ejecuta en el iPhone
 
-cd LisaCore && swift test              # 42 pruebas del núcleo, incluida la paridad con Keras
+cd LisaCore && swift test              # 67 pruebas del núcleo (paridad con Keras, contribución)
 ```
+
+## Contribuir con mis señas (signantes)
+
+Pantalla nueva desde Inicio → **Contribuir con mis señas** (`Features/Contribute`, interruptor `FeatureFlags.contribute`).
+
+1. **Entrar.** Con Google (la misma cuenta del registro en lisa.iscit.com.mx: la API enlaza por correo verificado) o con Sign in with Apple (obligatorio en App Store si se ofrece Google). La app manda el ID token en `X-Lisa-Id-Token`.
+2. **Registro.** Si la persona ya se registró en la web, entra directo. Si no, o si cambió la versión del aviso, ve el mismo formulario y consentimientos que la web (`POST /api/app/register`). Los consentimientos de imagen y términos son obligatorios para grabar.
+3. **Mis palabras.** Lista que ordena el servidor (`GET /api/app/assignments`), con ●●○ tomas propias y «4 de 10 personas». También se puede buscar cualquier palabra del vocabulario.
+4. **Grabar.** Cámara frontal (la persona se graba a sí misma; botón para cambiar a la trasera si alguien más sostiene el teléfono). Misma guía de encuadre que Reconocer; «Grabar» solo se activa en verde. Cuenta 3-2-1, toma de hasta 3.75 s que se corta sola al bajar las manos. **No se graba video:** MediaPipe calcula en el teléfono los 226 valores por cuadro (mismo modo que Reconocer) y la imagen se descarta. Si la figura deja de estar en verde, la toma se corta y se repite.
+5. **Control de calidad en el teléfono** antes de pedir subida: figura en verde toda la toma, 0.8 a 4 s, ≥ 15 cuadros con puntos por segundo, ≥ 80 % de cuadros con pose y una mano. Si falla, dice por qué («No se vieron tus manos…»).
+6. **Revisar y enviar.** La persona ve en bucle la animación de su figura de puntos (`SkeletonReplay`, lo único que se envía) y elige Enviar o Repetir. Nada se sube sin ese paso.
+7. **Subida.** `POST /api/app/uploads` → `PUT` del CSV de puntos (formato de la tesis, 230 columnas, sin video) a Blob con SAS → `POST …/commit`. Si no hay red, la toma queda en una cola cifrada (`Application Support/ContribucionesPendientes`, protección completa) y se reintenta al volver a la app. Se borra del teléfono al confirmarse.
+8. **Proponer palabra**: palabra, significado y región → 3 tomas con `kind = suggestion`.
+9. **Mi contribución**: clips enviados (deslizar para borrar), propuestas, cerrar sesión y **Retirar mi participación** (`DELETE /api/app/me`).
+
+La lógica sin cámara vive en `LisaCore/Contribution` y tiene pruebas (`swift test`): reglas del contrato, cliente de la API con errores en español, cola de subida que sobrevive a reinicios, control de calidad, corte automático y formato del CSV de puntos.
+
+### Configuración pendiente (una sola vez)
+
+1. **Google Cloud** (proyecto lisa-mx) → APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth → tipo **iOS**, bundle id `com.iscmx.lisamx`. Copia el **ID de cliente** y el **esquema de URL de iOS**.
+2. En `ios/project.yml` pega `GOOGLE_IOS_CLIENT_ID` y `GOOGLE_REVERSED_CLIENT_ID`, y corre `xcodegen generate`. Sin esto la app solo muestra Apple.
+3. **Azure** → swa-lisa-mx → Variables de entorno: `GOOGLE_IOS_CLIENT_ID` con el mismo ID (la API rechaza tokens de otros clientes) y confirma que `APPLE_BUNDLE_ID` = `com.iscmx.lisamx`.
+4. **Xcode** → Signing & Capabilities: con firma automática, el archivo `App/LisaMx.entitlements` agrega **Sign in with Apple** solo. Si Xcode marca error, agrega la capacidad a mano en el App ID.
+
+**Límite conocido:** el token de Apple dura 10 minutos y Apple no lo renueva sin servidor. Si vence, la app pide confirmar con Apple otra vez (un toque con Face ID). Con Google no pasa. Si molesta, el siguiente paso es que la API entregue su propia sesión de 30 días.
 
 ## Motor del modelo (hito 5)
 

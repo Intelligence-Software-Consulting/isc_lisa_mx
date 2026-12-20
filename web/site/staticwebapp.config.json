@@ -58,7 +58,7 @@
       ]
     },
     {
-      "route": "/api/vocabulary/progress",
+      "route": "/api/vocabulary/*",
       "allowedRoles": [
         "anonymous",
         "authenticated"

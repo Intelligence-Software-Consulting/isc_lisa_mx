@@ -31,6 +31,7 @@ LSM_DATA*/
 ios/App/Model/
 __pycache__/
 ml/_cache_train/
+ml/_data/
 
 # Web / Azure
 node_modules/
@@ -45,3 +46,6 @@ __queuestorage__/
 *.task
 *.weights.bin
 ml/experimental/
+
+# Carga inicial de videos de personas (privada, nunca al repo)
+carga_inicial/

@@ -52,6 +52,27 @@
 
     <section class="kpis" aria-label="Resumen" id="kpis"></section>
 
+    <section class="blk" aria-labelledby="h-voc" id="voc">
+      <div class="blk-h"><h2 id="h-voc">Vocabulario propuesto por la comunidad</h2><p class="muted small">Palabras que proponen los signantes desde la app. El tamaño es el número de personas distintas que la propusieron. Al aceptarla aparece en el catálogo de la app, entra a las asignaciones para juntar tomas y se incluye en el siguiente entrenamiento.</p></div>
+      <div class="mini mini-row" id="voc-stats"></div>
+      <div class="card cloud-card">
+        <div class="cloud-h"><h3>Nube de palabras</h3>
+          <div class="seg" role="group" aria-label="Filtrar propuestas" id="voc-filter">
+            <button type="button" data-f="review" aria-pressed="true">Por revisar</button>
+            <button type="button" data-f="accepted">Aceptadas</button>
+            <button type="button" data-f="rejected">Descartadas</button>
+            <button type="button" data-f="all">Todas</button>
+          </div>
+        </div>
+        <div class="cloud" id="voc-cloud"></div>
+        <p class="small cloud-legend"><i class="dot-red"></i> Propuesta por <span id="voc-min">3</span> personas o más · <i class="dot-go"></i> Ya en el catálogo · <i class="dot-ink"></i> Por revisar</p>
+      </div>
+      <div class="card tw-card"><div class="tw"><table class="vt">
+        <thead><tr><th>Palabra</th><th>Personas</th><th>Tomas</th><th>Significado y región</th><th>Última propuesta</th><th><span class="sr">Acciones</span></th></tr></thead>
+        <tbody id="voc-rows"></tbody>
+      </table></div></div>
+    </section>
+
     <section class="blk" aria-labelledby="h-traf">
       <div class="blk-h"><h2 id="h-traf">Visitas</h2><p class="muted small">Visitantes únicos por día. Medición propia, sin cookies: el identificador cambia cada día.</p></div>
       <div class="chart" id="c-visitors"></div>
@@ -101,6 +122,16 @@
   </div>
 </main>
 <div class="tip" id="tip" role="status" hidden></div>
+<dialog class="dlg" id="voc-dlg" aria-labelledby="voc-dlg-t">
+  <form method="dialog" id="voc-form">
+    <h3 id="voc-dlg-t">Aceptar palabra</h3>
+    <p class="small" id="voc-dlg-p"></p>
+    <label class="fld" id="voc-word-l">Nombre visible en la app<input id="voc-word" maxlength="40" autocomplete="off"></label>
+    <label class="fld">Nota interna (opcional)<input id="voc-note" maxlength="200" autocomplete="off"></label>
+    <p class="err" id="voc-dlg-err" role="alert" hidden></p>
+    <div class="row-end"><button class="btn btn-ghost btn-s" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-light btn-s" id="voc-ok" value="ok">Aceptar</button></div>
+  </form>
+</dialog>
 <script src="/js/admin.js"></script>
 </body>
 </html>

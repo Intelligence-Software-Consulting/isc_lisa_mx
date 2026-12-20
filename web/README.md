@@ -77,6 +77,8 @@ El plan **Standard** (unos 9 USD al mes) es necesario porque Google se configura
 Entra con tu cuenta Microsoft de ISC (Entra ID). Solo los correos en `LISA_ADMIN_EMAILS` reciben el rol `admin`; Google nunca lo recibe.
 Vista previa local con datos inventados: `cd web/site && python3 -m http.server 8080` y abre `http://localhost:8080/admin/`.
 
+**Vocabulario propuesto por la comunidad.** Nube de palabras con lo que proponen los signantes desde la app (tamaño = personas distintas). Revísala cada cierto tiempo: el panel muestra la fecha de la última revisión y cuántas propuestas llegaron desde entonces. *Aceptar* la agrega al catálogo de la app (`GET /api/vocabulary/catalog`) y a las asignaciones, y mueve sus tomas a `vocabulario/{palabra}/` para que el pipeline las baje. *Descartar* la saca de la lista (vuelve si alguien más la propone). No requiere variables nuevas; la tabla `Vocabulary` se crea sola.
+
 **Qué muestra:** visitantes únicos y páginas vistas por día, páginas, referentes y dispositivo; clics en App Store y Google Play;
 embudo de signantes (clic en contribuir → registro → Google → avisos → registro completo), estado de la comunidad y estados del país;
 embudo de apoyo (clic en apoyar → Aportar → registro de apoyo → pago confirmado), monto de interés y recaudado; clips aceptados,

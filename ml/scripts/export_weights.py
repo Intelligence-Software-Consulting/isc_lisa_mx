@@ -56,13 +56,19 @@ def find(group, suffix):
     return hits
 
 
-def main(h5_path: str, out_dir: str) -> None:
+def main(h5_path: str, out_dir: str, model_id: str = None, out_name: str = None, preprocessing: str = None) -> dict:
+    """Sin model_id solo acepta los .h5 de KNOWN. El pipeline on-premise (ml/pipeline/export.py) pasa
+    model_id, out_name y preprocessing de modelos nuevos, registrados en su .meta.json."""
     h5_bytes = Path(h5_path).read_bytes()
     h5_sha = hashlib.sha256(h5_bytes).hexdigest()
-    match = [v for k, v in KNOWN.items() if h5_sha.startswith(k)]
-    if not match:
-        sys.exit(f"SHA-256 desconocido {h5_sha}; modelos aceptados: {list(KNOWN)}")
-    model_id, out_name, preprocessing = match[0]
+    if model_id:
+        if not (out_name and preprocessing):
+            sys.exit("Con model_id hay que indicar también out_name y preprocessing.")
+    else:
+        match = [v for k, v in KNOWN.items() if h5_sha.startswith(k)]
+        if not match:
+            sys.exit(f"SHA-256 desconocido {h5_sha}; modelos aceptados: {list(KNOWN)}")
+        model_id, out_name, preprocessing = match[0]
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -98,6 +104,7 @@ def main(h5_path: str, out_dir: str) -> None:
     }
     (out / f"{out_name}.weights.json").write_text(json.dumps(meta, indent=2))
     print(f"OK: {offset} floats ({len(blob)} bytes), sha256 {meta['weights_sha256']}")
+    return meta
 
 
 if __name__ == "__main__":

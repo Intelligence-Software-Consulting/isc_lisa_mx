@@ -295,7 +295,7 @@ private struct PracticePanel: View {
     private var outcome: (icon: String, text: String, color: Color)? {
         switch model.practiceOutcome {
         case .perfect: return ("checkmark.seal.fill", "¡Muy bien!", Brand.goStrong)
-        case .close(let rank, _): return ("hand.thumbsup.fill", "¡Casi! Lugar \(rank) de 150", Brand.goStrong.opacity(0.75))
+        case .close(let rank, _): return ("hand.thumbsup.fill", "¡Casi! Quedó en el lugar \(rank)", Brand.goStrong.opacity(0.75))
         case .tryAgain: return ("arrow.counterclockwise", "Intenta de nuevo", Brand.red)
         case .pending: return nil
         }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Claves de preferencias locales. No hay cuenta ni sincronización.
+/// Claves de preferencias locales. La única cuenta es la opcional de «Contribuir» (Google o Apple).
 enum SettingsKey {
     static let onboardingDone = "onboardingDone"
     static let mirrorPreview = "mirrorPreview"
@@ -22,6 +22,13 @@ enum RecognitionModelChoice: String, CaseIterable, Identifiable {
     case v46, v2norm
     var id: String { rawValue }
     var weightsName: String { self == .v46 ? "lstm_64_128_v46.weights" : "lstm_64_128_v2norm.weights" }
+    /// `model_id` del manifiesto empaquetado (cambia con cada modelo que publica el pipeline on-premise).
+    func bundledModelId(bundle: Bundle = .main) -> String? {
+        guard let url = bundle.url(forResource: weightsName, withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return obj["model_id"] as? String
+    }
     /// Predeterminado: v2 tolera distancia, orientación y personas distintas (17-dic-2026).
     static let defaultChoice: RecognitionModelChoice = .v2norm
     var title: String { self == .v46 ? "v46 · original (solo horizontal)" : "v2 · recomendado" }
@@ -39,4 +46,7 @@ enum FeatureFlags {
     /// Botón "Escuchar" (voz del resultado). Oculto por decisión del usuario (15-dic): no es prioritario
     /// y no funcionaba bien. El código se conserva; poner en `true` para reactivarlo.
     static let speech = false
+    /// «Contribuir con mis señas»: signantes registrados graban y suben tomas del vocabulario
+    /// y proponen palabras (API en lisa.iscit.com.mx). Google necesita GOOGLE_IOS_CLIENT_ID en project.yml.
+    static let contribute = true
 }

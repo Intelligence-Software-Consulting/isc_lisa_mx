@@ -73,3 +73,36 @@
 .dlc b{display:block;font:600 40px/1 var(--display);font-variant-numeric:tabular-nums}
 .foot{margin:48px 0 40px}
 @media(max-width:700px){.adm-title{display:none}.adm-right{margin-left:0;width:100%;justify-content:space-between}}
+/* Vocabulario propuesto */
+.cloud-card{margin-top:12px}
+.cloud-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.cloud-h h3{margin:0}
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;min-height:160px;padding:18px 4px;line-height:1.1}
+.cloud button{background:none;border:0;padding:2px 4px;font-family:var(--display);font-weight:600;color:var(--ink);cursor:pointer;border-radius:8px}
+.cloud button:hover{background:rgba(255,255,255,.06)}
+.cloud button.pop{color:var(--red-hi)}
+.cloud button.ok{color:var(--go)}
+.cloud button.no{color:var(--soft);text-decoration:line-through}
+.cloud .empty{color:var(--soft);font-size:15px}
+.cloud-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 10px;vertical-align:middle}
+.cloud-legend i:first-child{margin-left:0}
+.dot-red{background:var(--red-hi)}.dot-go{background:var(--go)}.dot-ink{background:var(--ink)}
+.tw-card{margin-top:12px;padding:8px 12px}
+.tw-card .tw{overflow-x:auto}
+.vt{width:100%;border-collapse:collapse;font-size:14px}
+.vt th{text-align:left;font-weight:500;color:var(--soft);padding:10px 8px;white-space:nowrap}
+.vt td{padding:10px 8px;border-top:1px solid rgba(255,255,255,.06);vertical-align:top}
+.vt td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.vt tr.hl td{background:rgba(255,74,82,.10)}
+.vt .w b{font-size:16px}
+.vt .w small,.vt .m small{display:block;color:var(--soft)}
+.vt .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.vt .st{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:6px;white-space:nowrap}
+.vt .st.ok{color:var(--go);border-color:rgba(52,199,89,.4)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dlg{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(440px,92vw)}
+.dlg::backdrop{background:rgba(0,0,0,.6)}
+.dlg h3{margin:0 0 6px}
+.fld{display:grid;gap:6px;font-size:14px;color:var(--muted);margin-top:14px}
+.fld input{font:16px var(--text);padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0b0b0c;color:var(--ink)}
+.row-end{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}

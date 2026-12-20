@@ -4,7 +4,7 @@ const { app } = require('@azure/functions');
 const crypto = require('node:crypto');
 const { handler, created, readJson } = require('../shared/http');
 const { appPrincipal, AuthError } = require('../shared/auth');
-const { RULES, InputError, slugify, LABELS } = require('../shared/logic');
+const { RULES, InputError, slugify, LABELS, buildCatalog } = require('../shared/logic');
 const S = require('../shared/store');
 
 // Público y agregado: no expone quién grabó qué.
@@ -15,6 +15,20 @@ app.http('vocabularyProgress', { route: 'vocabulary/progress', methods: ['GET'],
     const complete = rows.filter(r => r.signers >= r.target).length;
     return { target: RULES.targetSignersPerLabel, minTakes: RULES.minTakesPerLabel, labels: rows, complete, total: rows.length };
   }) });
+
+// Catálogo público: vocabulario base + palabras de la comunidad aceptadas en el panel.
+// La app y el sitio lo leen para mostrar el vocabulario sin fijar un número.
+app.http('vocabularyCatalog', { route: 'vocabulary/catalog', methods: ['GET'], authLevel: 'anonymous',
+  handler: async (req, context) => {
+    try {
+      const accepted = await S.acceptedWords();
+      const body = buildCatalog({ accepted, stats: await S.allStats(accepted) });
+      return { status: 200, jsonBody: body, headers: { 'cache-control': 'public, max-age=300' } };
+    } catch (e) {
+      context.error(e);
+      return { status: 500, jsonBody: { error: 'Algo salió mal de nuestro lado. Intenta más tarde.' } };
+    }
+  } });
 
 app.http('appSuggest', { route: 'app/suggestions', methods: ['POST', 'GET'], authLevel: 'anonymous',
   handler: handler(async req => {
@@ -31,6 +45,8 @@ app.http('appSuggest', { route: 'app/suggestions', methods: ['POST', 'GET'], aut
     if (word.length < 2) throw new InputError('Escribe la palabra que quieres proponer.');
     const slug = slugify(word);
     if (LABELS.has(slug)) throw new InputError('Esa palabra ya está en el vocabulario. ¡Puedes grabarla desde tus asignaciones!');
+    const decided = await S.get(S.T.vocabulary, 'v', slug);
+    if (decided?.status === 'accepted') throw new InputError(`«${decided.word}» ya está en el vocabulario gracias a la comunidad. ¡Búscala y grábala!`);
     const id = `${slug.replace(/_/g, '-')}-${crypto.randomUUID().slice(0, 6)}`.slice(0, 40);
     await S.create(S.T.suggestions, { partitionKey: 's', rowKey: id, word, slug, meaning, region, contributorId: c.rowKey, status: 'pending_takes', createdAt: new Date().toISOString() });
     // La app sube después 3 tomas con kind='suggestion' y suggestionId=id. Se guardan en sugerencias/{id}/{signante}/.

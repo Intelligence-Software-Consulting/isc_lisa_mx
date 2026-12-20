@@ -6,7 +6,8 @@ import LisaCore
 /// - Trasera (predeterminada, modo intérprete): quien sostiene el iPhone apunta a la persona que signa.
 /// - Frontal (práctica): la persona se ve a sí misma; solo la vista previa se espeja.
 /// - Los cuadros que analiza el detector NUNCA van espejados (`mirror_model_input = false`).
-/// - No se graba ni se guarda nada: cada cuadro se analiza y se descarta.
+/// - Reconocer y Practicar no graban nada: cada cuadro se analiza y se descarta.
+///   Solo la pantalla de contribución usa `onSampleBuffer`, para medir el tamaño de imagen y si el teléfono giró. Nunca se graba video.
 final class CameraController: NSObject, @unchecked Sendable {
     enum Failure: Error { case noCamera, cannotAddInput, cannotAddOutput }
 
@@ -17,6 +18,12 @@ final class CameraController: NSObject, @unchecked Sendable {
     var onAnalysis: (@Sendable (FrameAnalysis) -> Void)?
     /// FPS efectivos de análisis (media móvil). El contrato espera 30 ± 4.5.
     private(set) var effectiveFPS: Double = 0
+    /// Contribución: recibe TODOS los cuadros (antes del análisis) para escribir el video.
+    /// Se llama en la cola de video; debe ser rápido.
+    var onSampleBuffer: (@Sendable (CMSampleBuffer) -> Void)?
+    /// Si es `true`, el detector corre en otra cola y se salta cuadros cuando va lento.
+    /// Reconocer y Contribuir lo dejan en `false` (cada cuadro analizado es un cuadro de puntos).
+    var analyzeAsynchronously = false
     /// Se llama en la cola de sesión cuando la cámara se interrumpe o falla.
     var onInterruption: (@Sendable (Bool) -> Void)?
 
@@ -30,6 +37,9 @@ final class CameraController: NSObject, @unchecked Sendable {
     private var isConfigured = false
 
     private var lastAnalysis: CFTimeInterval = 0
+    private let analysisQueue = DispatchQueue(label: "mx.isc.lisa.analysis", qos: .userInitiated)
+    private let busyLock = NSLock()
+    private var analysisBusy = false
 
     let position: AVCaptureDevice.Position
 
@@ -158,6 +168,7 @@ final class CameraController: NSObject, @unchecked Sendable {
 
 extension CameraController: AVCaptureVideoDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        onSampleBuffer?(sampleBuffer)
         let now = CACurrentMediaTime()
         guard now - lastAnalysis >= analyzer.minimumInterval else { return }
         if lastAnalysis > 0 {
@@ -166,7 +177,21 @@ extension CameraController: AVCaptureVideoDataOutputSampleBufferDelegate {
         }
         lastAnalysis = now
         let t = CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds
-        guard let analysis = analyzer.analyze(sampleBuffer, timestamp: t.isFinite ? t : now) else { return }
-        onAnalysis?(analysis)
+        let timestamp = t.isFinite ? t : now
+        guard analyzeAsynchronously else {
+            guard let analysis = analyzer.analyze(sampleBuffer, timestamp: timestamp) else { return }
+            onAnalysis?(analysis)
+            return
+        }
+        busyLock.lock()
+        let busy = analysisBusy
+        if !busy { analysisBusy = true }
+        busyLock.unlock()
+        guard !busy else { return } // el detector sigue con el cuadro anterior: este solo va al video
+        analysisQueue.async { [self] in
+            defer { busyLock.lock(); analysisBusy = false; busyLock.unlock() }
+            guard let analysis = analyzer.analyze(sampleBuffer, timestamp: timestamp) else { return }
+            onAnalysis?(analysis)
+        }
     }
 }

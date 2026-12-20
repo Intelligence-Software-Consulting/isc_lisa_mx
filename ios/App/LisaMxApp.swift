@@ -5,11 +5,26 @@ import LisaCore
 struct LisaMxApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var contracts = ContractStore.loadOrCrashInDebug()
+    @State private var auth: AuthManager
+    @State private var contributions: ContributionStore
+    @State private var vocabulary = VocabularyCatalogStore()
+
+    init() {
+        let auth = AuthManager()
+        _auth = State(initialValue: auth)
+        _contributions = State(initialValue: ContributionStore(auth: auth))
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(contracts)
+                .environment(auth)
+                .environment(contributions)
+                .environment(vocabulary)
+                .onOpenURL { _ = AuthManager.handle(url: $0) }
+                .task { if FeatureFlags.contribute { await auth.restore() } }
+                .task { await vocabulary.refresh() }
                 .preferredColorScheme(.dark)
                 .tint(Brand.red)
         }

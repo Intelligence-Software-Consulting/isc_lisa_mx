@@ -23,7 +23,7 @@ App LISA Mx ── pestaña "Contribuir"
    ├─ Mis palabras: lista propuesta por el servidor (GET /api/app/assignments)
    ├─ Grabar palabra: ver seña de referencia → encuadre → 3 tomas → revisar → enviar
    ├─ Proponer vocabulario: palabra, significado, región → 3 tomas
-   └─ Mi contribución: clips enviados, borrar clips, retirar mi participación
+   └─ Mi contribución: tomas enviadas, borrar tomas, retirar mi participación
 ```
 
 ## 2. En la app
@@ -39,16 +39,16 @@ App LISA Mx ── pestaña "Contribuir"
 
 ### Grabar una palabra (3 tomas)
 1. **Referencia:** nombre de la palabra y, cuando exista, video de referencia del vocabulario. Botón "Ya la conozco".
-2. **Encuadre:** se reutiliza `FramingStateMachine` con la **cámara frontal** (la persona se graba a sí misma) o la trasera si alguien más le graba. El archivo se guarda **sin espejo**. No se graba hasta que el encuadre esté en verde.
-3. **Toma:** cuenta regresiva 3-2-1, graba hasta 4 s; se detiene sola cuando las manos bajan. Mientras graba, `HolisticExtractor` calcula los 226 valores por cuadro (mismo orden POSE100 | LH63 | RH63).
-4. **Control de calidad en el dispositivo** antes de pedir subida: duración 0.8 a 4 s, ≥ 24 FPS, ≥ 80 % de cuadros con pose y al menos una mano. Si falla, mensaje concreto ("No se vieron tus manos, súbelas un poco") y repetir.
-5. **Revisar:** reproduce la toma; "Enviar" o "Repetir". Nada se sube sin este paso.
+2. **Encuadre:** se reutiliza `FramingStateMachine` con la **cámara frontal** (la persona se graba a sí misma) o la trasera si alguien más le graba. Los puntos se calculan sobre la imagen **sin espejo**. No empieza hasta que la figura esté en verde.
+3. **Toma (sin video):** cuenta regresiva 3-2-1, hasta 4 s; se detiene sola cuando las manos bajan. `HolisticExtractor` calcula en el teléfono los 226 valores por cuadro y la imagen se descarta al momento: **la app nunca escribe ni sube video**. Si la figura deja de estar en verde, la toma se corta y se pide repetir.
+4. **Control de calidad en el dispositivo** antes de pedir subida: figura en verde toda la toma, duración 0.8 a 4 s, ≥ 15 cuadros con puntos por segundo, ≥ 80 % de cuadros con pose y al menos una mano. Si falla, mensaje concreto ("No se vieron tus manos, súbelas un poco") y repetir.
+5. **Revisar:** se repite la **animación de la figura de puntos** (lo único que se enviará); "Enviar" o "Repetir". Nada se sube sin este paso.
 6. Repetir hasta 3 tomas. Al completar: "¡hospital completa! Ya somos 4 de 10".
 
 ### Subida (resistente a mala conexión)
-- `POST /api/app/uploads` → `videoUrl` y `keypointsUrl` (SAS de 15 min, solo crear/escribir esa ruta).
-- `PUT` directo a Blob con `URLSession` en segundo plano; reintentos con espera creciente.
-- `POST /api/app/uploads/{id}/commit` → el servidor verifica tamaño y que existan ambos archivos, marca la toma como aceptada y actualiza el conteo.
+- `POST /api/app/uploads` (metadatos técnicos: duración, FPS, tamaño de imagen, cámara) → `keypointsUrl` (SAS de 15 min, solo crear/escribir esa ruta). No existe URL de video.
+- `PUT` directo a Blob del **CSV de puntos** (formato de la tesis: sin encabezado, 230 columnas `VIDEO_SAMPLE, CLASSIFICATION, FRAME, TIMESTAMP` + RH63 | LH63 | POSE100; ~250 KB).
+- `POST /api/app/uploads/{id}/commit` → el servidor descarga y valida el CSV (230 columnas numéricas, palabra correcta, cuadros en orden, ≥ 80 % válidos); si no cumple lo borra y rechaza. Si cumple, marca la toma como aceptada y actualiza el conteo.
 - Cola local cifrada (Data Protection Complete) para tomas pendientes; se borran del teléfono al confirmar.
 
 ### Proponer vocabulario
@@ -56,7 +56,7 @@ App LISA Mx ── pestaña "Contribuir"
 - 3 tomas con el mismo flujo, `kind = suggestion`. Estado visible: en revisión, aceptada, no aceptada.
 
 ### Mi contribución
-- Lista de clips con borrar uno a uno (`DELETE /api/app/clips/{id}`).
+- Lista de tomas con borrar una a una (`DELETE /api/app/clips/{id}`).
 - **Retirar mi participación** (`DELETE /api/app/me`): confirma con texto claro de lo que pasa (borrado en ≤ 30 días, modelos ya publicados).
 
 ## 3. Conteo frente a lo que ya tenemos
@@ -74,8 +74,7 @@ Contenedor privado `lisa-contrib` (Azure Blob, cifrado en reposo, región Méxic
 vocabulario/
   hospital/
     S-7K3Q9/
-      hospital__S-7K3Q9__t01__ab12cd34.mp4
-      hospital__S-7K3Q9__t01__ab12cd34.keypoints.json
+      hospital__S-7K3Q9__t01__ab12cd34.csv
       hospital__S-7K3Q9__t02__…
     S-M4P2X/…
   ambulancia/…
@@ -84,22 +83,33 @@ sugerencias/
 ```
 
 - Nunca hay nombre ni correo en rutas; el código `S-XXXXX` solo se relaciona con la persona en la tabla `Contributors`.
-- Para entrenar, un script descarga `vocabulario/` y arma `X (N,30,226)` desde los `.keypoints.json`, agrupando por signante para validar **dejando signantes fuera** (leave-signer-out).
-- Al aceptar una sugerencia se mueve a `vocabulario/{nueva_palabra}/` y se agrega a `labels.v2.json`.
+- Para entrenar, `ml/pipeline/sync_azure.py` descarga `vocabulario/` y `extract.py` reordena cada CSV a POSE | LH | RH y arma `X (N,30,226)`, agrupando por signante para validar **dejando signantes fuera** (leave-signer-out).
+- Al aceptar una propuesta en el panel (`/admin`, sección "Vocabulario propuesto por la comunidad"), sus tomas se mueven a `vocabulario/{slug}/` con la columna CLASSIFICATION ya en `{slug}`, cuentan para el avance y el pipeline (`sync_azure.py`, prefijo `vocabulario/`) las baja como cualquier palabra. La palabra aparece en el catálogo público (`GET /api/vocabulary/catalog`) y en las asignaciones de la app (a igual número de signantes, primero las nuevas). Cuando un modelo re-entrenado la incluya, se agrega a sus etiquetas (`labels.v2.json`) y la app la marca sola como "reconoce".
+
+### Vocabulario de la comunidad (desde 20-dic-2026)
+
+- No se fija un número de palabras en la app ni en el sitio: el vocabulario crece con cada revisión.
+- Panel: nube de palabras (tamaño = personas distintas que la propusieron; en rojo las que tienen 3 o más), tabla con significado, región, tomas y fecha, y botones Aceptar / Descartar / Retirar / Reabrir. Muestra la fecha de la última revisión y cuántas propuestas llegaron desde entonces, para revisar cada cierto tiempo.
+- Tabla `Vocabulary` (PK `v`, RK slug): word, status accepted|rejected|pending, decidedAt, decidedBy, note, proposersAtDecision, migratedClips.
+- Una palabra descartada vuelve a "por revisar" si alguien más la propone después. Una palabra aceptada ya no se puede proponer: la app la ofrece para grabar.
+- App: Vocabulario muestra "Reconoce" (modelo del teléfono) y "Aprendiendo" (aceptadas, con avance hacia 10 signantes); guarda copia local para verla sin conexión.
 
 ## 5. Privacidad (resumen operativo)
 
-- Video e imagen se tratan como **datos sensibles**: consentimiento expreso por escrito (casilla con firma electrónica), registro de versión, fecha y canal en la tabla `Consents`.
-- Consentimiento de difusión separado y opcional (`promoAllowed`).
+- **Desde el 20 dic 2026 no existe video de las contribuciones**: solo puntos del cuerpo y las manos (sin malla facial). Aun así los puntos se tratan como **datos sensibles**: consentimiento expreso por escrito (casilla con firma electrónica), registro de versión (2026-12-20), fecha y canal en la tabla `Consents`.
+- El consentimiento opcional de difusión (`image_promotion`) se retiró: no hay videos que difundir.
 - Solo mayores de 18 años. Sin reconocimiento facial ni identificación automática.
-- Revocación: borra clips y conteo de inmediato desde la API; un proceso nocturno verifica que no quede nada en ≤ 30 días.
+- Revocación: borra tomas y conteo de inmediato desde la API; un proceso nocturno verifica que no quede nada en ≤ 30 días.
 - Textos: `web/site/legal/privacidad.html`, `consentimiento.html`, `terminos.html` (campos en amarillo por completar).
 
 ## 6. Pendientes para implementar en iOS
 
-- [ ] Google Sign-In SDK y Sign in with Apple; guardar ID token en Keychain.
-- [ ] Pestaña Contribuir y asistente nativo de registro.
-- [ ] Grabación con `AVAssetWriter` (H.264, 1280 px, sin audio) + extracción de puntos en paralelo.
-- [ ] Cola de subida en segundo plano.
-- [ ] Pantalla Mi contribución con borrado y revocación.
-- [ ] Interruptor `FeatureFlags.contribute` hasta que la API esté en producción.
+- [x] Google Sign-In SDK (10.1) y Sign in with Apple. Google guarda su sesión en su llavero; de Apple se guarda el identificador en Keychain y el token solo en memoria (dura 10 min).
+- [x] Pantalla Contribuir (desde Inicio) y asistente nativo de registro.
+- [x] Grabación con `AVAssetWriter` (H.264, 1280 px, sin audio) + extracción de puntos en paralelo.
+- [x] Cola de subida persistente con reintentos al volver a la app (no en segundo plano del sistema).
+- [x] Pantalla Mi contribución con borrado y revocación.
+- [x] Interruptor `FeatureFlags.contribute` (encendido).
+- [ ] `GOOGLE_IOS_CLIENT_ID` en `ios/project.yml` y en Azure.
+- [ ] Video de referencia por palabra (hoy solo se muestra el nombre).
+- [ ] Sesión propia de la API para que Apple no pida confirmar cada 10 minutos.

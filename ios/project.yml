@@ -10,12 +10,21 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    MARKETING_VERSION: "0.2.0"
+    MARKETING_VERSION: "0.3.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""               # Escribe tu Team ID o elígelo en Xcode > Signing
+    # Inicio de sesión con Google para contribuir (Google Cloud > proyecto lisa-mx > Credenciales >
+    # ID de cliente de OAuth tipo iOS, con el bundle id de abajo). Pega aquí el ID y su versión invertida.
+    # El mismo ID va en Azure como GOOGLE_IOS_CLIENT_ID. Sin él, la app solo ofrece Sign in with Apple.
+    GOOGLE_IOS_CLIENT_ID: "561723535202-i5ahg0jijpdlk6e7si14aunlptg4g67k.apps.googleusercontent.com" # 1234567890-abc123.apps.googleusercontent.com
+    GOOGLE_REVERSED_CLIENT_ID: "com.googleusercontent.apps.561723535202-i5ahg0jijpdlk6e7si14aunlptg4g67k" # com.googleusercontent.apps.1234567890-abc123
 packages:
   LisaCore:
     path: LisaCore
+  GoogleSignIn:
+    # Inicio de sesión con Google (misma cuenta que el registro en lisa.iscit.com.mx).
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: 10.1.0
   MediaPipe:
     # Paquete oficial de MediaPipe Tasks (API Swift). Los binarios 1.3.0 y 1.4.0 se compilaron con Swift 6.4:
     # su .swiftinterface usa `Swift::Sendable`, que solo lee Xcode 27.1 o posterior (Xcode 26.x falla).
@@ -39,6 +48,13 @@ targets:
       - package: LisaCore
       - package: MediaPipe
         product: MediaPipeTasksVision
+      - package: GoogleSignIn
+        product: GoogleSignIn
+    entitlements:
+      path: App/LisaMx.entitlements
+      properties:
+        # Sign in with Apple (App Review 4.8: obligatorio si se ofrece Google).
+        com.apple.developer.applesignin: [Default]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.iscmx.lisamx
@@ -48,7 +64,7 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: LISA Mx
-        INFOPLIST_KEY_NSCameraUsageDescription: "LISA Mx usa la cámara frontal para reconocer señas de LSM en tu iPhone. El video no se graba ni se envía."
+        INFOPLIST_KEY_NSCameraUsageDescription: "LISA Mx usa la cámara para reconocer señas de LSM en tu dispositivo. Solo si decides contribuir con tus señas, graba tus tomas y las envía después de que las revises."
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UIRequiresFullScreen: YES
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
@@ -56,6 +72,12 @@ targets:
     info:
       path: App/Info.plist
       properties:
+        # API de contribución (web/api en Azure Static Web Apps).
+        LisaAPIBaseURL: https://lisa.iscit.com.mx
+        GIDClientID: $(GOOGLE_IOS_CLIENT_ID)
+        CFBundleURLTypes:
+          - CFBundleURLName: google-sign-in
+            CFBundleURLSchemes: [$(GOOGLE_REVERSED_CLIENT_ID)]
         UILaunchScreen:
           UIColorName: LaunchBackground
           UIImageName: LaunchLogo

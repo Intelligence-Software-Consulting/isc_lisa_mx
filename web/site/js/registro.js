@@ -6,7 +6,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const qs = new URLSearchParams(location.search);
   const KEY = 'lisa-registro';
-  const CONSENT_VERSION = '2026-12-18'; // Debe coincidir con la versión publicada en legal/*.html y en api/shared/consents.js
+  const CONSENT_VERSION = '2026-12-20'; // Debe coincidir con la versión publicada en legal/*.html y en api/shared/consents.js
 
   const ESTADOS = ['Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua', 'Ciudad de México', 'Coahuila', 'Colima', 'Durango', 'Estado de México', 'Guanajuato', 'Guerrero', 'Hidalgo', 'Jalisco', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla', 'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco', 'Tamaulipas', 'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas', 'Vivo fuera de México'];
   $('#estado').insertAdjacentHTML('beforeend', ESTADOS.map(e => `<option>${e}</option>`).join(''));
@@ -89,7 +89,7 @@
     const e = $('#err4'); e.textContent = '';
     need($('#c-priv').checked, e, 'Para continuar acepta el aviso de privacidad.');
     if (isSign()) {
-      need($('#c-img').checked, e, 'Para grabar señas necesitamos tu consentimiento de uso de imagen.');
+      need($('#c-img').checked, e, 'Para grabar señas necesitamos tu consentimiento de uso de tus señas.');
       need($('#c-terms').checked, e, 'Para grabar señas acepta los términos de contribución.');
     }
   }
@@ -106,7 +106,7 @@
   form.addEventListener('submit', async ev => {
     ev.preventDefault();
     try { check4(); } catch { return; }
-    const consents = [['privacy', '#c-priv'], ['image_training', '#c-img'], ['contribution_terms', '#c-terms'], ['image_promotion', '#c-promo'], ['public_credit', '#c-credit'], ['newsletter', '#c-news']]
+    const consents = [['privacy', '#c-priv'], ['image_training', '#c-img'], ['contribution_terms', '#c-terms'], ['public_credit', '#c-credit'], ['newsletter', '#c-news']]
       .map(([id, sel]) => ({ id, version: CONSENT_VERSION, granted: $(sel).checked }));
     const body = {
       ruta: state.ruta,

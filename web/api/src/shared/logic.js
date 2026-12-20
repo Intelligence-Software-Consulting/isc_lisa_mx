@@ -11,9 +11,12 @@ const RULES = Object.freeze({
   targetSignersPerLabel: 10,  // meta comunitaria por palabra
   minDurationMs: 800,
   maxDurationMs: 4000,
-  minFps: 24,
+  minFps: 15,                 // cuadros CON PUNTOS por segundo (ya no se sube video; ver keypoints)
   minValidFrameRatio: 0.8,    // cuadros con pose + al menos una mano (igual que el filtro de entrenamiento)
-  consentVersion: '2026-12-18',
+  maxKeypointsBytes: 1024 * 1024, // un CSV de 4 s a 30 FPS pesa ~250 KB
+  csvColumns: 230,            // VIDEO_SAMPLE, CLASSIFICATION, FRAME, TIMESTAMP + 226 (RH63 | LH63 | POSE100), como la tesis
+  consentVersion: '2026-12-20',
+  reviewMinProposers: 3,      // en el panel se resaltan las propuestas con al menos 3 personas distintas
 });
 
 const REQUIRED_CONSENTS = {
@@ -61,16 +64,49 @@ function validateRegistration(body) {
 }
 
 /** Valida los metadatos de un clip antes de emitir la URL de subida. */
-function validateClipRequest(req, { takesSoFar = 0 } = {}) {
+function validateClipRequest(req, { takesSoFar = 0, knownLabels = LABELS } = {}) {
   const kind = req?.kind === 'suggestion' ? 'suggestion' : 'vocabulary';
-  if (kind === 'vocabulary' && !LABELS.has(req.label)) fail('Palabra desconocida.');
+  if (kind === 'vocabulary' && !knownLabels.has(req.label)) fail('Palabra desconocida.');
   if (kind === 'suggestion' && !/^[a-z0-9-]{6,40}$/.test(req.suggestionId || '')) fail('Propuesta desconocida.');
   const d = Number(req.durationMs), fps = Number(req.fps), r = Number(req.validFrameRatio);
   if (!(d >= RULES.minDurationMs && d <= RULES.maxDurationMs)) fail('La toma debe durar entre 0.8 y 4 segundos.');
-  if (!(fps >= RULES.minFps)) fail('La cámara debe grabar al menos a 24 cuadros por segundo.');
+  if (!(fps >= RULES.minFps)) fail(`La toma necesita al menos ${RULES.minFps} cuadros con puntos por segundo.`);
   if (!(r >= RULES.minValidFrameRatio)) fail('No se vio bien el cuerpo o las manos en la toma.');
   if (takesSoFar >= RULES.maxTakesPerLabel) fail('Ya tienes suficientes tomas de esta palabra. ¡Gracias!');
-  return { kind, label: req.label, suggestionId: req.suggestionId, take: takesSoFar + 1, durationMs: d, fps, validFrameRatio: r };
+  const w = Math.round(Number(req.imageWidth)) || 0, h = Math.round(Number(req.imageHeight)) || 0;
+  const camera = ['front', 'back'].includes(req.camera) ? req.camera : '';
+  return { kind, label: req.label, suggestionId: req.suggestionId, take: takesSoFar + 1, durationMs: d, fps, validFrameRatio: r,
+    imageWidth: w > 0 && w <= 8192 ? w : 0, imageHeight: h > 0 && h <= 8192 ? h : 0, camera };
+}
+
+/**
+ * Revisa el CSV de puntos que subió la app ANTES de aceptarlo: nunca se guarda un archivo que no
+ * sea exactamente el formato de la tesis (LSM_DATA_02_TOTAL_CSV), así que un video u otra cosa
+ * se rechaza y se borra. Sin encabezado; una fila por cuadro con 230 columnas:
+ *   VIDEO_SAMPLE (número de toma), CLASSIFICATION (palabra), FRAME, TIMESTAMP (ms), RH63, LH63, POSE100.
+ * Devuelve { frames, validFrames, validRatio }.
+ */
+function validateKeypointsCsv(text, { classification } = {}) {
+  if (typeof text !== 'string' || !text.length) fail('El archivo de puntos está vacío.');
+  const rows = text.split(/\r?\n/).filter(l => l.length);
+  if (rows.length < 5 || rows.length > 600) fail('El archivo de puntos no tiene un número de cuadros válido.');
+  let valid = 0, lastFrame = -1;
+  for (const line of rows) {
+    const c = line.split(',');
+    if (c.length !== RULES.csvColumns) fail('El archivo de puntos no tiene el formato de 230 columnas.');
+    if (classification && c[1] !== classification) fail('El archivo de puntos no corresponde a la palabra.');
+    const frame = Number(c[2]);
+    if (!Number.isInteger(frame) || frame <= lastFrame || !Number.isFinite(Number(c[3]))) fail('El archivo de puntos tiene cuadros fuera de orden.');
+    lastFrame = frame;
+    let hands = false, pose = false;
+    for (let i = 4; i < c.length; i++) {
+      const v = Number(c[i]);
+      if (!Number.isFinite(v) || Math.abs(v) > 100) fail('El archivo de puntos tiene valores inválidos.');
+      if (v !== 0) { if (i < 4 + 126) hands = true; else pose = true; }
+    }
+    if (hands && pose) valid++;
+  }
+  return { frames: rows.length, validFrames: valid, validRatio: valid / rows.length };
 }
 
 /** Ruta del clip en Blob Storage: organizado en la carpeta de su palabra. */
@@ -79,7 +115,7 @@ function clipPath({ kind, label, suggestionId, signerCode, take, uploadId }) {
   const base = kind === 'suggestion'
     ? `sugerencias/${suggestionId}/${signerCode}/${suggestionId}__${signerCode}__t${t}__${uploadId}`
     : `vocabulario/${label}/${signerCode}/${label}__${signerCode}__t${t}__${uploadId}`;
-  return { video: base + '.mp4', keypoints: base + '.keypoints.json' };
+  return { keypoints: base + '.csv' };
 }
 
 /**
@@ -99,11 +135,13 @@ function labelProgress({ baselineSigners = 0, takesBySigner = {} }) {
 }
 
 /** Palabras que la app propone a un signante: primero las que menos signantes tienen. */
-function nextAssignments({ stats, mine = {}, limit = 10 }) {
-  return labels
+/** `vocabulary` = palabras base + palabras de la comunidad aceptadas; las nuevas tienen 0 signantes y salen primero. */
+function nextAssignments({ stats, mine = {}, limit = 10, vocabulary = labels }) {
+  const order = new Map(vocabulary.map((id, i) => [id, i]));
+  return vocabulary
     .filter(id => (mine[id] || 0) < RULES.minTakesPerLabel)
     .map(id => ({ label: id, signers: stats[id]?.signers ?? 0, myTakes: mine[id] || 0 }))
-    .sort((a, b) => (b.myTakes > 0) - (a.myTakes > 0) || a.signers - b.signers || labels.indexOf(a.label) - labels.indexOf(b.label))
+    .sort((a, b) => (b.myTakes > 0) - (a.myTakes > 0) || a.signers - b.signers || order.get(a.label) - order.get(b.label))
     .slice(0, limit)
     .map(a => ({ ...a, takesNeeded: RULES.minTakesPerLabel - a.myTakes }));
 }
@@ -120,4 +158,78 @@ function slugify(word) {
   return word.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30);
 }
 
-module.exports = { RULES, LABELS, labels, InputError, validateRegistration, validateClipRequest, clipPath, labelProgress, nextAssignments, newSignerCode, slugify };
+// --- Vocabulario de la comunidad ---
+
+/**
+ * Agrupa las propuestas por palabra (slug) para el panel: cuántas personas distintas la
+ * propusieron, cuántas tomas hay y si ya se decidió. `clips` son las tomas aceptadas con
+ * kind='suggestion'; `decisions` es { slug: { status, word, decidedAt } } de la tabla Vocabulary.
+ */
+function aggregateProposals({ suggestions = [], clips = [], decisions = {} }) {
+  const bySuggestion = {};
+  for (const c of clips) {
+    const k = c.suggestionId; if (!k) continue;
+    (bySuggestion[k] ||= {})[c.partitionKey] = (bySuggestion[k][c.partitionKey] || 0) + 1;
+  }
+  const groups = {};
+  for (const s of suggestions) {
+    if (!s.slug || LABELS.has(s.slug)) continue;
+    const g = groups[s.slug] ||= { slug: s.slug, spellings: {}, proposers: new Set(), proposals: 0, takesBy: {}, meanings: [], regions: [], firstAt: s.createdAt, lastAt: s.createdAt, createdAts: [], suggestionIds: [] };
+    g.spellings[s.word] = (g.spellings[s.word] || 0) + 1;
+    g.proposers.add(s.contributorId);
+    g.proposals++;
+    g.suggestionIds.push(s.rowKey);
+    g.createdAts.push(s.createdAt || '');
+    for (const [who, n] of Object.entries(bySuggestion[s.rowKey] || {})) g.takesBy[who] = (g.takesBy[who] || 0) + n;
+    if (s.meaning && !g.meanings.includes(s.meaning) && g.meanings.length < 3) g.meanings.push(s.meaning);
+    if (s.region && !g.regions.includes(s.region) && g.regions.length < 3) g.regions.push(s.region);
+    if (s.createdAt && (!g.firstAt || s.createdAt < g.firstAt)) g.firstAt = s.createdAt;
+    if (s.createdAt && (!g.lastAt || s.createdAt > g.lastAt)) g.lastAt = s.createdAt;
+  }
+  // Palabras aceptadas o descartadas aunque ya no tengan propuestas (p. ej. alguien retiró su participación).
+  for (const slug of Object.keys(decisions)) groups[slug] ||= { slug, spellings: {}, proposers: new Set(), proposals: 0, takesBy: {}, meanings: [], regions: [], createdAts: [], suggestionIds: [] };
+  return Object.values(groups).map(g => {
+    const d = decisions[g.slug];
+    const word = d?.word || Object.entries(g.spellings).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] || g.slug.replace(/_/g, ' ');
+    const newSinceDecision = d?.decidedAt ? g.createdAts.filter(t => t > d.decidedAt).length : g.proposals;
+    const status = d?.status === 'accepted' ? 'accepted' : d?.status === 'rejected' ? 'rejected' : 'pending';
+    return {
+      slug: g.slug, word, spellings: Object.keys(g.spellings), status, decidedAt: d?.decidedAt || null,
+      proposers: g.proposers.size, proposals: g.proposals,
+      takes: Object.values(g.takesBy).reduce((a, b) => a + b, 0),
+      signersReady: Object.values(g.takesBy).filter(n => n >= RULES.minTakesPerLabel).length,
+      meanings: g.meanings, regions: g.regions, firstAt: g.firstAt || null, lastAt: g.lastAt || null,
+      newSinceDecision, needsReview: status === 'pending' || (status === 'rejected' && newSinceDecision > 0),
+      popular: g.proposers.size >= RULES.reviewMinProposers, suggestionIds: g.suggestionIds,
+    };
+  }).sort((a, b) => b.proposers - a.proposers || b.signersReady - a.signersReady || b.takes - a.takes || String(b.lastAt).localeCompare(String(a.lastAt)));
+}
+
+/** Valida la decisión del panel sobre una palabra propuesta. */
+function validateDecision(slug, body) {
+  if (!/^[a-z0-9_]{1,30}$/.test(slug || '')) fail('Palabra desconocida.');
+  if (LABELS.has(slug)) fail('Esa palabra ya es parte del vocabulario base.');
+  const action = body?.action;
+  if (!['accept', 'reject', 'reopen'].includes(action)) fail('Acción desconocida.');
+  const word = str(body?.word, 40);
+  if (word && slugify(word) !== slug) fail('El nombre visible debe ser la misma palabra (puede cambiar acentos o mayúsculas).');
+  return { slug, action, word: word || null, note: str(body?.note, 200) || null };
+}
+
+/**
+ * Catálogo público: vocabulario base (lo que reconoce el modelo publicado) + palabras de la
+ * comunidad aceptadas (en aprendizaje hasta que un modelo nuevo las incluya). La app decide qué
+ * reconoce con las etiquetas de SU modelo; aquí solo se informa el origen y el avance.
+ */
+function buildCatalog({ accepted = [], stats = {} }) {
+  const row = (id, word, source, extra = {}) => ({ id, word, source, signers: stats[id]?.signers ?? 0, target: RULES.targetSignersPerLabel, ...extra });
+  const words = [
+    ...labels.map(id => row(id, id.replace(/_/g, ' '), 'base')),
+    ...accepted.filter(a => !LABELS.has(a.rowKey)).map(a => row(a.rowKey, a.word || a.rowKey.replace(/_/g, ' '), 'community', { addedAt: a.decidedAt || null })),
+  ];
+  const community = words.length - labels.length;
+  const updatedAt = accepted.map(a => a.decidedAt).filter(Boolean).sort().at(-1) || null;
+  return { updatedAt, total: words.length, base: labels.length, community, target: RULES.targetSignersPerLabel, words };
+}
+
+module.exports = { RULES, LABELS, labels, InputError, aggregateProposals, validateDecision, buildCatalog, validateRegistration, validateClipRequest, validateKeypointsCsv, clipPath, labelProgress, nextAssignments, newSignerCode, slugify };

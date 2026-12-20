@@ -1,57 +1,101 @@
 {
-  "contract_version": "1.0.0-draft",
-  "description": "Reglas compartidas (iOS, Android, API) para que signantes contribuyan clips de vocabulario. La API las devuelve en GET /api/app/session -> rules y las aplica en el servidor.",
-  "consent_version": "2026-12-18",
+  "contract_version": "1.1.0-draft",
+  "description": "Reglas compartidas (iOS, Android, API) para que signantes contribuyan tomas de vocabulario. La API las devuelve en GET /api/app/session -> rules y las aplica en el servidor. Desde 1.1.0 la app NUNCA graba ni sube video: procesa la toma en el teléfono y sube solo un CSV de puntos.",
+  "consent_version": "2026-12-20",
   "auth": {
     "web": "Azure Static Web Apps, proveedor Google (/.auth/login/google)",
     "app": "ID token de Google (iOS/Android) o Sign in with Apple (iOS) en el encabezado X-Lisa-Id-Token",
     "identity_key": "Google: correo verificado en minúsculas (enlaza web y app). Apple: sub.",
     "required_consents": {
-      "signante": ["privacy", "image_training", "contribution_terms"],
-      "apoyo": ["privacy"],
-      "ambos": ["privacy", "image_training", "contribution_terms"]
+      "signante": [
+        "privacy",
+        "image_training",
+        "contribution_terms"
+      ],
+      "apoyo": [
+        "privacy"
+      ],
+      "ambos": [
+        "privacy",
+        "image_training",
+        "contribution_terms"
+      ]
     },
-    "optional_consents": ["image_promotion", "public_credit", "newsletter"]
+    "optional_consents": [
+      "public_credit",
+      "newsletter"
+    ],
+    "retired_consents": {
+      "image_promotion": "Retirado el 2026-12-20: ya no existen videos que difundir."
+    }
   },
   "takes": {
     "min_per_label": 3,
     "max_per_label": 6,
-    "duration_ms": { "min": 800, "max": 4000 },
-    "min_fps": 24,
+    "duration_ms": {
+      "min": 800,
+      "max": 4000
+    },
+    "min_fps": 15,
     "min_valid_frame_ratio": 0.8,
     "valid_frame": "pose presente y al menos una mano (mismo filtro que el entrenamiento)",
-    "camera": "La persona que contribuye se graba a sí misma: cámara FRONTAL, sin espejo en el archivo guardado, horizontal 16:9 preferido",
-    "video": { "container": "mp4", "codec": "h264 o hevc", "max_bytes": 26214400, "max_long_side_px": 1280, "audio": false },
+    "camera": "La persona que contribuye se graba a sí misma: cámara FRONTAL por defecto (trasera si alguien le sostiene el teléfono); los puntos se calculan sobre la imagen SIN espejo; horizontal 16:9 preferido",
     "keypoints": {
-      "file": ".keypoints.json",
-      "frame_layout": "226 valores por cuadro: POSE100 | LH63 | RH63 (ver model_contract.v1.json)",
-      "fields": ["fps", "image_aspect", "frames[][226]", "valid[]", "device", "app_version", "mediapipe_version"]
-    }
+      "file": ".csv (text/csv), formato de la tesis LSM_DATA_02_TOTAL_CSV",
+      "header": false,
+      "columns": 230,
+      "row": "VIDEO_SAMPLE (número de toma), CLASSIFICATION (id de palabra o de propuesta), FRAME (índice desde 0, creciente), TIMESTAMP (ms desde el primer cuadro), luego 226 valores",
+      "value_order": "RH63 | LH63 | POSE100 (orden de COLUMNAS de la tesis). El modelo usa POSE100 | LH63 | RH63: convertir como extract_keypoints_lsm_from_csv",
+      "values": "coordenadas crudas de MediaPipe sobre la imagen sin espejo; bloque ausente = 0.0; hasta 6 decimales",
+      "max_bytes": 1048576,
+      "metadata_in_upload_request": [
+        "durationMs",
+        "fps",
+        "validFrameRatio",
+        "device",
+        "appVersion",
+        "imageWidth",
+        "imageHeight",
+        "camera"
+      ],
+      "image_aspect_definition": "imageHeight / imageWidth (0.5625 en horizontal), igual que ModelInput.imageAspect; el servidor la guarda en la tabla Clips",
+      "server_validation": "al confirmar, la API descarga el CSV (<= 1 MB), exige 230 columnas numéricas, CLASSIFICATION = palabra, FRAME creciente y >= min_valid_frame_ratio cuadros con pose y mano; si no, lo borra y rechaza la toma"
+    },
+    "fps_definition": "cuadros CON PUNTOS por segundo (filas del CSV / duración); el detector corre en el mismo modo que Reconocer",
+    "framing_green_required": "La figura de la guía de encuadre debe estar en verde (ready) durante TODA la toma; si sale, la app corta y pide repetir. La guía ya tolera salidas de un instante (leave_ready_after_seconds).",
+    "privacy": "Nunca se escribe video ni imagen a disco ni a la red. MediaPipe procesa cada cuadro en el dispositivo y la imagen se descarta."
   },
   "counting": {
     "label_counts_when": "un signante tiene >= min_per_label tomas aceptadas de la palabra",
     "signers": "baseline (data/vocab_baseline.v1.json) + signantes de la comunidad que completaron la palabra",
     "target_signers_per_label": 10,
-    "assignment_order": ["palabras que el signante ya empezó", "menos signantes", "orden del vocabulario"]
+    "assignment_order": [
+      "palabras que el signante ya empezó",
+      "menos signantes",
+      "orden del vocabulario"
+    ]
   },
   "storage": {
     "container": "lisa-contrib (Azure Blob, cifrado en reposo, acceso privado, región México Central)",
-    "vocabulary_path": "vocabulario/{label}/{signer_code}/{label}__{signer_code}__t{NN}__{upload_id}.mp4",
-    "suggestion_path": "sugerencias/{suggestion_id}/{signer_code}/{suggestion_id}__{signer_code}__t{NN}__{upload_id}.mp4",
-    "keypoints_path": "misma ruta con extensión .keypoints.json",
-    "signer_code": "S- + 5 caracteres Crockford base32; nunca nombre ni correo en rutas"
+    "vocabulary_path": "vocabulario/{label}/{signer_code}/{label}__{signer_code}__t{NN}__{upload_id}.csv",
+    "suggestion_path": "sugerencias/{suggestion_id}/{signer_code}/{suggestion_id}__{signer_code}__t{NN}__{upload_id}.csv",
+    "signer_code": "S- + 5 caracteres Crockford base32; nunca nombre ni correo en rutas",
+    "legacy": "Tomas anteriores al 2026-12-20 pueden tener .mp4 y .keypoints.json; el borrado y la revocación los eliminan también."
   },
   "endpoints": {
     "GET /api/app/session": "perfil del contribuyente y reglas",
     "POST /api/app/register": "registro desde la app (mismo cuerpo que la web)",
     "GET /api/app/assignments?limit=10": "palabras propuestas con tomas faltantes",
-    "POST /api/app/uploads": "{kind, label|suggestionId, durationMs, fps, validFrameRatio, device, appVersion} -> {uploadId, take, videoUrl, keypointsUrl}",
-    "PUT {videoUrl} y {keypointsUrl}": "subida directa a Blob (x-ms-blob-type: BlockBlob), 15 min",
-    "POST /api/app/uploads/{id}/commit": "confirma; devuelve myTakes, labelComplete y progreso de la palabra",
+    "POST /api/app/uploads": "{kind, label|suggestionId, durationMs, fps, validFrameRatio, device, appVersion, imageWidth, imageHeight, camera} -> {uploadId, take, keypointsUrl}",
+    "PUT {keypointsUrl}": "subida directa del CSV a Blob (x-ms-blob-type: BlockBlob, Content-Type: text/csv), 15 min",
+    "POST /api/app/uploads/{id}/commit": "valida el CSV; confirma y devuelve myTakes, labelComplete y progreso de la palabra",
     "GET /api/app/clips": "mis clips aceptados",
     "DELETE /api/app/clips/{id}": "borra un clip y descuenta",
     "POST /api/app/suggestions": "{word, meaning, region} -> {suggestionId}; luego 3 tomas con kind=suggestion",
     "DELETE /api/app/me": "revoca consentimiento, borra clips y cuenta",
-    "GET /api/vocabulary/progress": "avance público agregado"
+    "GET /api/vocabulary/progress": "avance público agregado (base + palabras de la comunidad aceptadas)",
+    "GET /api/vocabulary/catalog": "catálogo público {updatedAt, total, base, community, target, words:[{id, word, source: base|community, signers, target, addedAt?}]}; la app marca como 'reconoce' solo lo que trae su modelo y el resto como 'aprendiendo'",
+    "GET /api/admin/proposals": "solo panel (Entra ID + LISA_ADMIN_EMAILS): propuestas agrupadas por palabra para la nube y la revisión",
+    "POST /api/admin/proposals/{slug}/decision": "solo panel: {action: accept|reject|reopen, word?, note?}. accept mueve las tomas de sugerencias/ a vocabulario/{slug}/ con CLASSIFICATION={slug} y las cuenta"
   }
 }

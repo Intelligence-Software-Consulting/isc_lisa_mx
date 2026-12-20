@@ -14,7 +14,7 @@ struct HomeView: View {
                         Text("Reconocimiento de vocabulario LSM")
                             .font(.title2.bold())
                             .multilineTextAlignment(.center)
-                        Text("150 señas aisladas · procesado en tu dispositivo")
+                        Text("Señas aisladas · procesado en tu dispositivo")
                             .font(.subheadline).foregroundStyle(Brand.muted)
                     }
 
@@ -33,6 +33,16 @@ struct HomeView: View {
                     }
                     .buttonStyle(SecondaryButtonStyle())
                     .accessibilityHint("Elige una palabra, sígnala y LISA te dice si la reconoció")
+
+                    if FeatureFlags.contribute {
+                        NavigationLink {
+                            ContributeView()
+                        } label: {
+                            Label("Contribuir con mis señas", systemImage: "hands.and.sparkles")
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .accessibilityHint("Graba tomas del vocabulario para que LISA entienda a más personas")
+                    }
 
                     VStack(spacing: 0) {
                         NavRow(title: "Vocabulario", icon: "text.book.closed") { VocabularyView() }

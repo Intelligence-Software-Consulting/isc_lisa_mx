@@ -142,7 +142,7 @@
 
   async function load() {
     $('#err').hidden = true;
-    $$('.seg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.days === days)));
+    $$('.seg button[data-days]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.days === days)));
     if (demo) return render(sample(days));
     try {
       const r = await fetch(`/api/admin/summary?days=${days}`, { headers: { accept: 'application/json' }, redirect: 'manual' });
@@ -159,7 +159,7 @@
     }
   }
 
-  $$('.seg button').forEach(b => b.addEventListener('click', () => { days = +b.dataset.days; load(); }));
+  $$('.seg button[data-days]').forEach(b => b.addEventListener('click', () => { days = +b.dataset.days; load(); }));
 
   (async () => {
     let p = null;
@@ -171,7 +171,7 @@
     if (qs.get('demo') === '1') demo = true;
     if (demo) {
       $('#demo-note').hidden = false; $('#who').hidden = false; $('#who-e').textContent = 'vista de ejemplo';
-      show('dash'); return load();
+      show('dash'); loadVoc(); return load();
     }
     if (!p) return show('gate-login');
     if (p.identityProvider !== 'aad') {
@@ -179,8 +179,126 @@
       return show('gate-denied');
     }
     $('#who').hidden = false; $('#who-e').textContent = p.userDetails || '';
-    show('dash'); load();
+    show('dash'); load(); loadVoc();
   })();
+
+  // ---------- Vocabulario propuesto por la comunidad ----------
+  let voc = null, vocFilter = 'review', vocTarget = null, vocDemoRows = null;
+  const dfull = iso => (iso ? new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+  const vocVisible = r => vocFilter === 'all' || (vocFilter === 'review' ? r.needsReview : r.status === vocFilter);
+
+  function renderVoc() {
+    const d = voc, rows = d.rows.filter(vocVisible);
+    const review = d.rows.filter(r => r.needsReview).length;
+    $('#voc-min').textContent = d.reviewMinProposers;
+    $('#voc-stats').innerHTML = mini('Por revisar', n(review)) + mini('Aceptadas por la comunidad', n(d.accepted))
+      + mini('Propuestas nuevas desde la última revisión', n(d.newSinceReview)) + mini('Última revisión', dfull(d.lastReviewAt));
+    const max = Math.max(1, ...rows.map(r => r.proposers));
+    const size = r => Math.round(15 + 31 * Math.sqrt((r.proposers || 1) / max));
+    $('#voc-cloud').innerHTML = rows.length
+      ? [...rows].sort((a, b) => a.word.localeCompare(b.word, 'es')).map(r => {
+        const cls = r.status === 'accepted' ? 'ok' : r.status === 'rejected' && !r.needsReview ? 'no' : r.popular ? 'pop' : '';
+        return `<button type="button" class="${cls}" data-slug="${esc(r.slug)}" style="font-size:${size(r)}px" aria-label="${esc(r.word)}: ${r.proposers} ${r.proposers === 1 ? 'persona' : 'personas'}">${esc(r.word)}</button>`;
+      }).join('')
+      : `<span class="empty">${vocFilter === 'review' ? 'No hay palabras por revisar. ¡Todo al día!' : 'Sin palabras en esta vista.'}</span>`;
+    $('#voc-rows').innerHTML = rows.length ? rows.map(r => {
+      const st = r.status === 'accepted' ? '<span class="st ok">En el catálogo</span>' : r.status === 'rejected' ? `<span class="st">Descartada${r.newSinceDecision ? ` · ${r.newSinceDecision} nuevas` : ''}</span>` : '';
+      const acts = r.status === 'accepted'
+        ? `<button class="btn btn-ghost btn-s" data-act="reject" data-slug="${esc(r.slug)}">Retirar</button>`
+        : `<button class="btn btn-light btn-s" data-act="accept" data-slug="${esc(r.slug)}">Aceptar</button>`
+          + (r.status === 'rejected' ? `<button class="btn btn-ghost btn-s" data-act="reopen" data-slug="${esc(r.slug)}">Reabrir</button>` : `<button class="btn btn-ghost btn-s" data-act="reject" data-slug="${esc(r.slug)}">Descartar</button>`);
+      const other = r.spellings.filter(w => w !== r.word);
+      return `<tr id="voc-${esc(r.slug)}" class="${r.slug === vocTarget ? 'hl' : ''}">
+        <td class="w"><b>${esc(r.word)}</b>${st}${other.length ? `<small>También: ${esc(other.join(', '))}</small>` : ''}</td>
+        <td class="n">${n(r.proposers)}${r.proposals > r.proposers ? `<small class="muted"> (${n(r.proposals)} propuestas)</small>` : ''}</td>
+        <td class="n">${n(r.takes)}<small class="muted"> · ${n(r.signersReady)} con ${d.minTakes} tomas</small></td>
+        <td class="m">${r.meanings.length ? esc(r.meanings.join(' · ')) : '<span class="muted">—</span>'}${r.regions.length ? `<small>${esc(r.regions.join(' · '))}</small>` : ''}</td>
+        <td class="n">${esc(dfull(r.lastAt))}</td>
+        <td><div class="acts">${acts}</div></td></tr>`;
+    }).join('') : '<tr><td colspan="6" class="muted">Sin palabras en esta vista.</td></tr>';
+  }
+
+  async function loadVoc() {
+    try {
+      if (demo) { voc = sampleVoc(); return renderVoc(); }
+      const r = await fetch('/api/admin/proposals', { headers: { accept: 'application/json' } });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Error ${r.status}`);
+      voc = await r.json(); renderVoc();
+    } catch (e) {
+      $('#voc-cloud').innerHTML = `<span class="empty">No pudimos cargar las propuestas: ${esc(e.message)}</span>`;
+    }
+  }
+
+  $$('#voc-filter button').forEach(b => b.addEventListener('click', () => {
+    vocFilter = b.dataset.f;
+    $$('#voc-filter button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    if (voc) renderVoc();
+  }));
+  $('#voc-cloud').addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-slug]'); if (!b) return;
+    vocTarget = b.dataset.slug; renderVoc();
+    $('#voc-' + CSS.escape(vocTarget))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  const dlg = $('#voc-dlg');
+  let pending = null;
+  $('#voc-rows').addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-act]'); if (!b) return;
+    const r = voc.rows.find(x => x.slug === b.dataset.slug); if (!r) return;
+    pending = { slug: r.slug, action: b.dataset.act };
+    const t = { accept: ['Aceptar palabra', `«${r.word}» aparecerá en el catálogo de la app y en las asignaciones de los signantes. Sus ${r.takes} tomas grabadas pasan a su carpeta y cuentan para el avance.`, 'Aceptar'],
+      reject: r.status === 'accepted'
+        ? ['Retirar del catálogo', `«${r.word}» dejará de aparecer en la app. Las tomas ya grabadas se conservan.`, 'Retirar']
+        : ['Descartar propuesta', `«${r.word}» saldrá de la lista por revisar. Si alguien más la propone, volverá a aparecer.`, 'Descartar'],
+      reopen: ['Reabrir propuesta', `«${r.word}» vuelve a la lista por revisar.`, 'Reabrir'] }[pending.action];
+    $('#voc-dlg-t').textContent = t[0]; $('#voc-dlg-p').textContent = t[1]; $('#voc-ok').textContent = t[2];
+    $('#voc-word-l').hidden = pending.action !== 'accept';
+    $('#voc-word').value = r.word; $('#voc-note').value = ''; $('#voc-dlg-err').hidden = true;
+    dlg.showModal();
+  });
+  $('#voc-form').addEventListener('submit', async ev => {
+    if (ev.submitter?.value !== 'ok' || !pending) return;
+    ev.preventDefault();
+    const btn = $('#voc-ok'); btn.disabled = true;
+    try {
+      const body = { action: pending.action, note: $('#voc-note').value };
+      if (pending.action === 'accept') body.word = $('#voc-word').value.trim();
+      if (demo) {
+        const r = voc.rows.find(x => x.slug === pending.slug), now = new Date().toISOString();
+        Object.assign(r, { status: { accept: 'accepted', reject: 'rejected', reopen: 'pending' }[pending.action], decidedAt: now, newSinceDecision: 0, word: body.word || r.word });
+        r.needsReview = r.status === 'pending';
+        voc.accepted = voc.rows.filter(x => x.status === 'accepted').length; voc.lastReviewAt = now; voc.newSinceReview = 0;
+      } else {
+        const res = await fetch(`/api/admin/proposals/${encodeURIComponent(pending.slug)}/decision`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Error ${res.status}`);
+        await loadVoc();
+      }
+      if (demo) renderVoc();
+      dlg.close(); pending = null;
+    } catch (e) {
+      $('#voc-dlg-err').textContent = e.message; $('#voc-dlg-err').hidden = false;
+    } finally { btn.disabled = false; }
+  });
+
+  function sampleVoc() {
+    const mk = (word, proposers, takes, ready, extra = {}) => ({ slug: word.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_'), word, spellings: [word], status: 'pending', decidedAt: null,
+      proposers, proposals: proposers + (proposers > 4 ? 2 : 0), takes, signersReady: ready, meanings: [], regions: [], firstAt: '2026-12-02T10:00:00Z', lastAt: `2026-12-${String(10 + (proposers % 9)).padStart(2, '0')}T10:00:00Z`,
+      newSinceDecision: proposers, needsReview: true, popular: proposers >= 3, ...extra });
+    vocDemoRows ||= [
+      mk('Tamal', 9, 27, 8, { meanings: ['Comida de maíz envuelta en hoja'], regions: ['Ciudad de México', 'Puebla'], spellings: ['Tamal', 'tamales'] }),
+      mk('Metro', 7, 18, 5, { meanings: ['Transporte subterráneo'], regions: ['Ciudad de México'] }),
+      mk('Vacuna', 6, 15, 5, { meanings: ['Inyección para prevenir enfermedades'] }),
+      mk('Abuela', 5, 15, 5, { meanings: ['Mamá de mi mamá o de mi papá'] }),
+      mk('Celular', 5, 12, 4), mk('Escuela', 4, 12, 4), mk('Urgencias', 4, 9, 3, { meanings: ['Área del hospital para emergencias'] }),
+      mk('Taco', 3, 9, 3), mk('Farmacia', 3, 6, 2), mk('Policía', 2, 6, 2), mk('Cumpleaños', 2, 3, 1), mk('Mole', 1, 3, 1, { regions: ['Oaxaca'] }),
+      mk('Camión', 1, 3, 1), mk('Internet', 1, 0, 0),
+      mk('Cine', 6, 18, 6, { status: 'accepted', needsReview: false, decidedAt: '2026-12-15T18:00:00Z', newSinceDecision: 0 }),
+      mk('Pozole', 4, 12, 4, { status: 'accepted', needsReview: false, decidedAt: '2026-12-15T18:00:00Z', newSinceDecision: 0 }),
+      mk('Xd', 1, 0, 0, { status: 'rejected', needsReview: false, decidedAt: '2026-12-15T18:00:00Z', newSinceDecision: 0 }),
+    ];
+    const rows = vocDemoRows;
+    return { rows, lastReviewAt: '2026-12-15T18:00:00Z', newSinceReview: 23, accepted: rows.filter(r => r.status === 'accepted').length, reviewMinProposers: 3, minTakes: 3 };
+  }
 
   // ---------- Datos de ejemplo (solo vista previa) ----------
   function sample(days) {

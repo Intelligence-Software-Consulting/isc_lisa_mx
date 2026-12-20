@@ -2,7 +2,7 @@
 'use strict';
 const { TableClient, odata } = require('@azure/data-tables');
 const { BlobServiceClient, BlobSASPermissions, generateBlobSASQueryParameters, StorageSharedKeyCredential } = require('@azure/storage-blob');
-const { labelProgress, RULES } = require('./logic');
+const { labelProgress, RULES, LABELS, labels } = require('./logic');
 const baseline = require('../../data/vocab_baseline.v1.json').labels;
 
 const conn = () => process.env.LISA_STORAGE_CONNECTION;
@@ -16,7 +16,9 @@ async function table(name) {
   }
   return cache[name];
 }
-const T = { identities: 'Identities', contributors: 'Contributors', consents: 'Consents', clips: 'Clips', takes: 'LabelTakes', stats: 'LabelStats', suggestions: 'Suggestions', events: 'Events', donations: 'Donations' };
+const T = { identities: 'Identities', contributors: 'Contributors', consents: 'Consents', clips: 'Clips', takes: 'LabelTakes', stats: 'LabelStats', suggestions: 'Suggestions', events: 'Events', donations: 'Donations', vocabulary: 'Vocabulary' };
+// Vocabulary: PK 'v', RK slug. Decisión del panel sobre palabras propuestas por la comunidad:
+// word (nombre visible), status accepted|rejected, decidedAt, decidedBy, note, proposersAtDecision, migratedClips.
 // Donations (futuro): PK 'd', RK id del pago; channel web|ios|android, amountMxn, status paid|refunded, provider, contributorId?, createdAt.
 // La escribirá el webhook de la pasarela web o la verificación de StoreKit/Play Billing; hoy los pagos son simulados.
 
@@ -65,8 +67,20 @@ function uploadUrl(blobName) {
 async function blobSize(blobName) {
   try { return (await container().getBlockBlobClient(blobName).getProperties()).contentLength; } catch (e) { if (e.statusCode === 404) return null; throw e; }
 }
+/** Lee un blob pequeño como texto (el CSV de puntos, ≤ 1 MB) para validarlo antes de aceptarlo. */
+async function readBlobText(blobName, maxBytes) {
+  const b = container().getBlockBlobClient(blobName);
+  const props = await b.getProperties().catch(e => { if (e.statusCode === 404) return null; throw e; });
+  if (!props || !props.contentLength || props.contentLength > maxBytes) return { size: props?.contentLength || 0, text: null };
+  return { size: props.contentLength, text: (await b.downloadToBuffer()).toString('utf8') };
+}
+async function writeBlobText(blobName, text) {
+  const data = Buffer.from(text, 'utf8');
+  await container().getBlockBlobClient(blobName).uploadData(data, { blobHTTPHeaders: { blobContentType: 'text/csv' } });
+  return data.length;
+}
 async function deleteBlob(blobName) { await container().getBlockBlobClient(blobName).deleteIfExists(); }
-/** Espacio real ocupado en el contenedor de clips (video + puntos corporales), recorriendo hasta 200 mil blobs. */
+/** Espacio real ocupado en el contenedor de clips (CSV de puntos corporales; ya no hay video), recorriendo hasta 200 mil blobs. */
 async function containerBytes(limit = 200000) {
   let bytes = 0, n = 0;
   for await (const b of container().listBlobsFlat()) { bytes += b.properties.contentLength || 0; if (++n >= limit) break; }
@@ -97,12 +111,27 @@ async function refreshStats(label) {
   await upsert(T.stats, { partitionKey: 'label', rowKey: label, ...p });
   return p;
 }
-async function allStats() {
+async function allStats(accepted) {
+  accepted ||= await acceptedWords();
   const rows = await list(T.stats, odata`PartitionKey eq 'label'`);
   const out = {};
   for (const [id, b] of Object.entries(baseline)) out[id] = { signers: b.signers, baselineSigners: b.signers, communitySigners: 0, target: RULES.targetSignersPerLabel, totalTakes: 0 };
-  for (const r of rows) out[r.rowKey] = { signers: r.signers, baselineSigners: r.baselineSigners, communitySigners: r.communitySigners, target: r.target, totalTakes: r.totalTakes };
+  for (const a of accepted) out[a.rowKey] ||= { signers: 0, baselineSigners: 0, communitySigners: 0, target: RULES.targetSignersPerLabel, totalTakes: 0 };
+  // Solo palabras vigentes: base + aceptadas (una palabra descartada después no se cuenta).
+  for (const r of rows) if (out[r.rowKey]) out[r.rowKey] = { signers: r.signers, baselineSigners: r.baselineSigners, communitySigners: r.communitySigners, target: r.target, totalTakes: r.totalTakes };
   return out;
 }
 
-module.exports = { T, get, upsert, create, list, odata, contributorFor, recordConsents, uploadUrl, blobSize, deleteBlob, containerBytes, myTakes, addTake, allStats };
+// --- Vocabulario de la comunidad ---
+async function vocabularyDecisions() { return list(T.vocabulary, odata`PartitionKey eq 'v'`); }
+async function acceptedWords() { return (await vocabularyDecisions()).filter(r => r.status === 'accepted'); }
+/** Palabras que se pueden grabar: las del modelo base + las aceptadas, en ese orden. */
+async function vocabulary(accepted) {
+  accepted ||= await acceptedWords();
+  const community = accepted.map(a => a.rowKey).filter(id => !LABELS.has(id));
+  const ids = [...labels, ...community];
+  // En las asignaciones, a igual número de signantes, primero las palabras nuevas de la comunidad.
+  return { ids, set: new Set(ids), accepted, assignmentOrder: [...community, ...labels] };
+}
+
+module.exports = { T, get, upsert, create, list, odata, contributorFor, recordConsents, uploadUrl, blobSize, readBlobText, writeBlobText, deleteBlob, containerBytes, myTakes, addTake, allStats, vocabularyDecisions, acceptedWords, vocabulary };

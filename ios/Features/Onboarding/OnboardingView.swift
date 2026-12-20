@@ -97,7 +97,7 @@ private struct PurposePage: View {
                     .accessibilityAddTraits(.isHeader)
                 VStack(alignment: .leading, spacing: 14) {
                     Bullet(icon: "hand.raised", text: "Apunta la cámara de tu dispositivo a una persona que signa y LISA Mx muestra en pantalla las señas aisladas de Lengua de Señas Mexicana que reconoce.")
-                    Bullet(icon: "text.book.closed", text: "Conoce un vocabulario de 150 señas del conjunto de investigación MSL-150.")
+                    Bullet(icon: "text.book.closed", text: "Su vocabulario nació de una investigación doctoral y crece con las palabras que propone la comunidad.")
                     Bullet(icon: "exclamationmark.bubble", text: "No traduce conversaciones ni frases, y no sustituye a una persona intérprete ni la atención médica.")
                 }
             }
@@ -112,7 +112,7 @@ private struct PrivacyPage: View {
         OnboardingPage(systemImage: "lock.shield", title: "Tu privacidad") {
             VStack(alignment: .leading, spacing: 14) {
                 Bullet(icon: "iphone", text: "La cámara se procesa en tu dispositivo.")
-                Bullet(icon: "video.slash", text: "No grabamos ni guardamos video.")
+                Bullet(icon: "video.slash", text: "Al reconocer no grabamos ni guardamos video.")
                 Bullet(icon: "person.crop.circle.badge.xmark", text: "No necesitas cuenta ni datos personales.")
                 Bullet(icon: "icloud.slash", text: "Nada sale de tu teléfono para reconocer una seña.")
             }
