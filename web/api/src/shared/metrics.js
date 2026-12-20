@@ -193,8 +193,15 @@ const CLAIM_EMAIL = ['preferred_username', 'email', 'upn', 'emails',
   'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'];
 const CLAIM_TENANT = ['tid', 'http://schemas.microsoft.com/identity/claims/tenantid'];
 
+/** ¿Este usuario de la API puede ver el panel? Solo cuentas Microsoft (Entra ID de ISC) en LISA_ADMIN_EMAILS. */
+function isAdmin(principal, { adminEmails = '' } = {}) {
+  if (!principal || principal.identityProvider !== 'aad') return false;
+  const allowed = new Set(String(adminEmails).split(/[,;\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean));
+  return allowed.has(String(principal.userDetails || '').trim().toLowerCase());
+}
+
 /**
- * Roles para Static Web Apps (rolesSource). Solo cuentas Microsoft del tenant de ISC
+ * Roles para Static Web Apps (rolesSource). Hoy no se usa: el inicio de sesión fallaba con rolesSource activo. Solo cuentas Microsoft del tenant de ISC
  * que estén en LISA_ADMIN_EMAILS reciben el rol "admin". Google nunca lo recibe.
  */
 function rolesFor(payload, { adminEmails = '', tenantId = '' } = {}) {
@@ -211,4 +218,4 @@ function rolesFor(payload, { adminEmails = '', tenantId = '' } = {}) {
   return [...emails].some(e => allowed.has(e)) ? ['admin'] : [];
 }
 
-module.exports = { EVENTS, sanitizeEvent, visitorHash, dayRange, summarize, cumulativeBy, rolesFor, day };
+module.exports = { EVENTS, sanitizeEvent, visitorHash, dayRange, summarize, cumulativeBy, rolesFor, isAdmin, day };

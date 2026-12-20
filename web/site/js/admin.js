@@ -146,7 +146,11 @@
     if (demo) return render(sample(days));
     try {
       const r = await fetch(`/api/admin/summary?days=${days}`, { headers: { accept: 'application/json' }, redirect: 'manual' });
-      if (r.status === 403 || r.type === 'opaqueredirect' || r.status === 401) { show('gate-denied'); return; }
+      if (r.status === 403 || r.type === 'opaqueredirect' || r.status === 401) {
+        const msg = (await r.json().catch(() => ({}))).error;
+        if (msg) $('#denied-t').textContent = msg + ' Pide a ISC que agregue tu correo en LISA_ADMIN_EMAILS.';
+        show('gate-denied'); return;
+      }
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Error ${r.status}`);
       render(await r.json());
     } catch (e) {
@@ -174,7 +178,6 @@
       $('#denied-t').textContent = 'Entraste con una cuenta de Google. El panel solo acepta cuentas Microsoft de ISC.';
       return show('gate-denied');
     }
-    if (!p.userRoles?.includes('admin')) return show('gate-denied');
     $('#who').hidden = false; $('#who-e').textContent = p.userDetails || '';
     show('dash'); load();
   })();

@@ -41,6 +41,14 @@ test('solo cuentas Microsoft del tenant y en la lista reciben admin', () => {
   assert.deepEqual(M.rolesFor(byClaim, env), ['admin']);
 });
 
+test('isAdmin: solo Microsoft y correo en la lista', () => {
+  const env = { adminEmails: 'Admin@iscit.com.mx' };
+  assert.equal(M.isAdmin({ identityProvider: 'aad', userDetails: 'admin@iscit.com.mx' }, env), true);
+  assert.equal(M.isAdmin({ identityProvider: 'google', userDetails: 'admin@iscit.com.mx' }, env), false);
+  assert.equal(M.isAdmin({ identityProvider: 'aad', userDetails: 'otro@iscit.com.mx' }, env), false);
+  assert.equal(M.isAdmin(null, env), false);
+});
+
 test('resumen: tráfico, embudos, apoyo y clips', () => {
   const now = new Date('2026-12-18T12:00:00Z');
   const ev = (d, name, v, extra = {}) => ({ partitionKey: d, name, v, ...extra });

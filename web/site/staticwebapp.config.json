@@ -1,7 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/staticwebapp.config.json",
   "auth": {
-    "rolesSource": "/api/roles",
     "identityProviders": {
       "google": {
         "registration": {
@@ -30,7 +29,7 @@
     {
       "route": "/api/admin/*",
       "allowedRoles": [
-        "admin"
+        "authenticated"
       ]
     },
     {

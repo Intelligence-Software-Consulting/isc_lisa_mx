@@ -1,26 +1,17 @@
-// Panel de administración: roles (Entra ID de ISC) y métricas agregadas. Solo rol "admin".
+// Panel de administración: métricas agregadas. Solo cuentas Microsoft de ISC listadas en LISA_ADMIN_EMAILS.
+// El tenant lo fija openIdIssuer en staticwebapp.config.json (solo cuentas de ISC pueden iniciar sesión con Microsoft).
 'use strict';
 const { app } = require('@azure/functions');
-const { handler, readJson } = require('../shared/http');
-const { rolesFor, summarize } = require('../shared/metrics');
+const { handler } = require('../shared/http');
+const { isAdmin, summarize } = require('../shared/metrics');
 const S = require('../shared/store');
 
-// Static Web Apps llama a esta función en cada inicio de sesión (auth.rolesSource) con los claims del usuario.
-// Si falla, nadie podría entrar (tampoco con Google), por eso siempre responde.
-app.http('roles', { route: 'roles', methods: ['POST'], authLevel: 'anonymous',
-  handler: async (req, context) => {
-    try {
-      const roles = rolesFor(await readJson(req), { adminEmails: process.env.LISA_ADMIN_EMAILS, tenantId: process.env.LISA_ADMIN_TENANT_ID });
-      return { jsonBody: { roles } };
-    } catch (e) { context.error(e); return { jsonBody: { roles: [] } }; }
-  } });
-
-class Forbidden extends Error { constructor() { super('Solo el equipo de ISC puede ver este panel.'); this.status = 403; } }
+class Forbidden extends Error { constructor(who) { super(`Esta cuenta (${who || 'sin sesión'}) no está en la lista de administradores de ISC.`); this.status = 403; } }
 function requireAdmin(req) {
-  // staticwebapp.config.json ya bloquea /api/admin/* sin el rol; esto es una segunda barrera.
+  // staticwebapp.config.json exige sesión en /api/admin/*; aquí se decide quién es administrador.
   const raw = req.headers.get('x-ms-client-principal');
   const p = raw ? JSON.parse(Buffer.from(raw, 'base64').toString('utf8')) : null;
-  if (!p?.userRoles?.includes('admin') || p.identityProvider !== 'aad') throw new Forbidden();
+  if (!isAdmin(p, { adminEmails: process.env.LISA_ADMIN_EMAILS })) throw new Forbidden(p?.userDetails);
   return p;
 }
 
