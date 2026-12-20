@@ -1,0 +1,13 @@
+# Finales de línea fijos para que el proyecto funcione igual en Mac y en Windows.
+* text=auto
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.bin binary
+*.task binary
+*.jar binary
