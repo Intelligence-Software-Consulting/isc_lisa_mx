@@ -16,7 +16,7 @@
     }, 2400);
   }
 
-  // Diálogo "muy pronto" (tiendas y pagos simulados).
+  // Diálogo de tiendas y pagos.
   const dlg = $('#soon');
   const open = (title, text, cta, href) => {
     $('#soon-t').textContent = title;
@@ -26,10 +26,19 @@
     if (dlg?.showModal) dlg.showModal(); else location.href = href;
   };
   $('#soon-x')?.addEventListener('click', () => dlg.close());
-  $$('.store').forEach(b => b.addEventListener('click', () =>
-    open('Muy pronto en ' + b.dataset.store,
-      'LISA Mx todavía no está publicada en las tiendas. Regístrate y te avisamos el día del lanzamiento.',
-      'Avísenme', 'registro.html?ruta=apoyo')));
+  // Enlaces de las tiendas: pega aquí la URL pública de cada ficha cuando la tengas.
+  // Con URL, la insignia abre la tienda; sin URL, abre el registro para enviar el enlace después.
+  const STORES = {
+    'App Store': '',   // p. ej. https://apps.apple.com/mx/app/lisa-mx/id0000000000
+    'Google Play': '', // p. ej. https://play.google.com/store/apps/details?id=com.iscmx.lisamx
+  };
+  $$('.store').forEach(b => b.addEventListener('click', () => {
+    const url = STORES[b.dataset.store];
+    if (url) { location.href = url; return; }
+    open('Descarga LISA Mx en ' + b.dataset.store,
+      'Regístrate y te enviamos el enlace de descarga a tu correo.',
+      'Enviarme el enlace', 'registro.html?ruta=apoyo');
+  }));
 
   // Selector de aportación.
   let amount = '50';
