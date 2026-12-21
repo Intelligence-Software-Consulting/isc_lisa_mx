@@ -39,7 +39,7 @@ App LISA Mx ── pestaña "Contribuir"
 
 ### Grabar una palabra (3 tomas)
 1. **Referencia:** nombre de la palabra y, cuando exista, video de referencia del vocabulario. Botón "Ya la conozco".
-2. **Encuadre:** se reutiliza `FramingStateMachine` con la **cámara frontal** (la persona se graba a sí misma) o la trasera si alguien más le graba. Los puntos se calculan sobre la imagen **sin espejo**. No empieza hasta que la figura esté en verde.
+2. **Encuadre:** se reutiliza `FramingStateMachine` con la **cámara trasera**: otra persona graba a quien signa (desde el 21 dic no hay opción frontal al contribuir; los mensajes van a quien graba). Los puntos se calculan sobre la imagen **sin espejo**. No empieza hasta que la figura esté en verde.
 3. **Toma (sin video):** cuenta regresiva 3-2-1, hasta 4 s; se detiene sola cuando las manos bajan. `HolisticExtractor` calcula en el teléfono los 226 valores por cuadro y la imagen se descarta al momento: **la app nunca escribe ni sube video**. Si la figura deja de estar en verde, la toma se corta y se pide repetir.
 4. **Control de calidad en el dispositivo** antes de pedir subida: figura en verde toda la toma, duración 0.8 a 4 s, ≥ 15 cuadros con puntos por segundo, ≥ 80 % de cuadros con pose y al menos una mano. Si falla, mensaje concreto ("No se vieron tus manos, súbelas un poco") y repetir.
 5. **Revisar:** se repite la **animación de la figura de puntos** (lo único que se enviará); "Enviar" o "Repetir". Nada se sube sin este paso.

@@ -48,6 +48,21 @@ public enum TakeProblem: Equatable, Sendable {
         case .leftFrame: return "La figura dejó de estar en verde durante la seña. Quédate dentro de la silueta y vuelve a intentarlo."
         }
     }
+
+    /// Mensaje según quién sostiene el teléfono. Trasera (predeterminada): habla a quien graba.
+    /// Frontal: habla a quien signa y se graba sola.
+    public func message(for camera: CameraPosition) -> String {
+        guard camera == .back else { return message }
+        switch self {
+        case .tooShort: return "La toma fue muy corta. Pide a la persona que haga la seña completa, sin prisa."
+        case .tooLong: return "La toma pasó de 4 segundos. La seña debe empezar en cuanto termine la cuenta."
+        case .lowFrameRate: return message
+        case .bodyNotVisible: return "No se vio bien el cuerpo. Aléjate un poco para que se vean la cabeza, los hombros y la cintura de quien signa."
+        case .handsNotVisible: return "No se vieron las manos durante la seña. Pide que las suba un poco y que no salgan del cuadro."
+        case .rotated: return "El teléfono giró durante la toma. Sostenlo fijo y vuelve a grabar."
+        case .leftFrame: return "La figura dejó de estar en verde durante la seña. Mantén a la persona dentro de la silueta y vuelve a intentarlo."
+        }
+    }
 }
 
 public enum TakeQuality {

@@ -29,7 +29,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cameraswitch
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.FiberManualRecord
@@ -182,7 +181,7 @@ fun RecordTakeScreen(target: ContributionTarget, onClose: () -> Unit) {
             }
             Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                TopBar(m, onClose, onSwitch = { m.switchCamera() })
+                TopBar(m, onClose)
                 Spacer(Modifier.weight(1f))
                 when (val p = m.phase) {
                     RecordPhase.Intro -> IntroCard(m)
@@ -202,7 +201,7 @@ fun RecordTakeScreen(target: ContributionTarget, onClose: () -> Unit) {
 }
 
 @Composable
-private fun TopBar(m: RecordTakeController, onClose: () -> Unit, onSwitch: () -> Unit) {
+private fun TopBar(m: RecordTakeController, onClose: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         RoundIconButton(Icons.Filled.Close, "Cerrar", onClose)
         Spacer(Modifier.weight(1f))
@@ -215,9 +214,8 @@ private fun TopBar(m: RecordTakeController, onClose: () -> Unit, onSwitch: () ->
             TakeDots(m.takesTotal, m.minTakes)
         }
         Spacer(Modifier.weight(1f))
-        RoundIconButton(Icons.Filled.Cameraswitch,
-            if (m.position == CameraPosition.FRONT) "Usar la cámara trasera (alguien más te graba)" else "Usar la cámara frontal",
-            onSwitch, enabled = m.phase == RecordPhase.Framing || m.phase == RecordPhase.Intro)
+        // Sin botón de cámara: contribuir siempre es con la trasera y alguien más graba (decisión del 21-dic).
+        Spacer(Modifier.size(48.dp))
     }
 }
 
@@ -238,10 +236,10 @@ private fun IntroCard(m: RecordTakeController) = Card {
     Text("Vas a grabar «${m.target.title}»", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center, color = Brand.white)
     Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        CardLine(Icons.Filled.WavingHand, "Haz la seña como la haces todos los días.")
-        CardLine(Icons.Filled.Repeat, "Graba ${m.minTakes} tomas. Entre una y otra baja las manos.")
-        CardLine(Icons.Filled.ScreenRotation, "Coloca el teléfono fijo, de preferencia horizontal.")
-        CardLine(Icons.Filled.Visibility, "Antes de enviar podrás ver cada toma.")
+        CardLine(Icons.Filled.Repeat, "Para contribuir, otra persona te graba con la cámara de atrás. Así la toma sale bien encuadrada.")
+        CardLine(Icons.Filled.ScreenRotation, "Quien graba: sostén el teléfono fijo, de preferencia horizontal, con la persona dentro de la silueta.")
+        CardLine(Icons.Filled.WavingHand, "Quien signa: haz la seña como todos los días y entre una toma y otra baja las manos.")
+        CardLine(Icons.Filled.Visibility, "Son ${m.minTakes} tomas. Antes de enviar podrán ver cada una.")
     }
     PrimaryButton("Ya la conozco, empezar", { m.beginFraming() })
 }
@@ -254,7 +252,7 @@ private fun FramingPanel(m: RecordTakeController) {
                 modifier = Modifier.clip(CircleShape).background(Brand.goStrong).padding(horizontal = 14.dp, vertical = 8.dp))
         }
         Text(
-            if (m.framing.isReady) "Listo. Pulsa grabar y haz la seña al terminar la cuenta." else m.framingMessage,
+            if (m.framing.isReady) "Listo. Pulsa grabar; la seña empieza al terminar la cuenta." else m.framingMessage,
             style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, color = Brand.white,
             modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = 0.65f))
                 .padding(horizontal = 16.dp, vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite },

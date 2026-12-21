@@ -101,12 +101,8 @@ struct RecordTakeView: View {
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .accessibilityElement(children: .combine)
             Spacer()
-            Button { Task { await m.switchCamera() } } label: {
-                Image(systemName: "arrow.triangle.2.circlepath.camera").font(.headline).frame(width: 44, height: 44)
-                    .background(.ultraThinMaterial, in: Circle())
-            }
-            .disabled(!(m.phase == .framing || m.phase == .intro))
-            .accessibilityLabel(m.position == .front ? "Usar la cámara trasera (alguien más te graba)" : "Usar la cámara frontal")
+            // Sin botón de cámara: contribuir siempre es con la trasera y alguien más graba (decisión del 21-dic).
+            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
         }
         .foregroundStyle(Brand.white)
     }
@@ -146,10 +142,10 @@ private struct IntroCard: View {
         Card {
             Text("Vas a grabar «\(m.target.title)»").font(.title3.bold()).multilineTextAlignment(.center)
             VStack(alignment: .leading, spacing: 8) {
-                Label("Haz la seña como la haces todos los días.", systemImage: "hand.wave")
-                Label("Graba \(m.minTakes) tomas. Entre una y otra baja las manos.", systemImage: "repeat")
-                Label("Coloca el teléfono fijo, de preferencia horizontal.", systemImage: "rectangle.landscape.rotate")
-                Label("Antes de enviar podrás ver cada toma.", systemImage: "eye")
+                Label("Para contribuir, otra persona te graba con la cámara de atrás. Así la toma sale bien encuadrada.", systemImage: "person.2")
+                Label("Quien graba: sostén el teléfono fijo, de preferencia horizontal, con la persona dentro de la silueta.", systemImage: "rectangle.landscape.rotate")
+                Label("Quien signa: haz la seña como todos los días y entre una toma y otra baja las manos.", systemImage: "hand.wave")
+                Label("Son \(m.minTakes) tomas. Antes de enviar podrán ver cada una.", systemImage: "eye")
             }
             .font(.subheadline)
             Button("Ya la conozco, empezar") { m.beginFraming() }.buttonStyle(PrimaryButtonStyle())
@@ -169,7 +165,7 @@ private struct FramingPanel: View {
                     .foregroundStyle(Brand.white)
                     .accessibilityAddTraits(.isStaticText)
             }
-            Text(m.framing.isReady ? "Listo. Pulsa grabar y haz la seña al terminar la cuenta." : m.framingMessage)
+            Text(m.framing.isReady ? "Listo. Pulsa grabar; la seña empieza al terminar la cuenta." : m.framingMessage)
                 .font(.headline).multilineTextAlignment(.center)
                 .padding(.horizontal, 16).padding(.vertical, 10)
                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))

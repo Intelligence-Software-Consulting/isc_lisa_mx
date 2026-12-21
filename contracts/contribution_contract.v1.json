@@ -39,7 +39,7 @@
     "min_fps": 15,
     "min_valid_frame_ratio": 0.8,
     "valid_frame": "pose presente y al menos una mano (mismo filtro que el entrenamiento)",
-    "camera": "La persona que contribuye se graba a sí misma: cámara FRONTAL por defecto (trasera si alguien le sostiene el teléfono); los puntos se calculan sobre la imagen SIN espejo; horizontal 16:9 preferido",
+    "camera": "Siempre la cámara TRASERA: otra persona graba a quien signa (decisión del 21-dic-2026; no hay opción frontal al contribuir). Los puntos se calculan sobre la imagen SIN espejo; horizontal 16:9 preferido. Los mensajes de la guía van dirigidos a quien graba (message_back_es).",
     "keypoints": {
       "file": ".csv (text/csv), formato de la tesis LSM_DATA_02_TOTAL_CSV",
       "header": false,

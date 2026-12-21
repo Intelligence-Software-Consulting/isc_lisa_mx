@@ -1,5 +1,7 @@
 package mx.com.iscit.lisamx.core.contribution
 
+import mx.com.iscit.lisamx.core.framing.CameraPosition
+
 import mx.com.iscit.lisamx.core.inference.KeypointLayout
 import kotlin.math.abs
 
@@ -28,7 +30,18 @@ enum class TakeProblem(val message: String) {
     BODY_NOT_VISIBLE("No se vio bien tu cuerpo. Aléjate un poco para que se vean tu cabeza, hombros y cintura."),
     HANDS_NOT_VISIBLE("No se vieron tus manos durante la seña. Súbelas un poco y mantenlas dentro del cuadro."),
     ROTATED("El teléfono giró durante la toma. Déjalo fijo y vuelve a grabar."),
-    LEFT_FRAME("La figura dejó de estar en verde durante la seña. Quédate dentro de la silueta y vuelve a intentarlo."),
+    LEFT_FRAME("La figura dejó de estar en verde durante la seña. Quédate dentro de la silueta y vuelve a intentarlo.");
+
+    /** Mensaje según quién sostiene el teléfono. Trasera (predeterminada): habla a quien graba. Frontal: a quien signa. */
+    fun messageFor(camera: CameraPosition): String = if (camera != CameraPosition.BACK) message else when (this) {
+        TOO_SHORT -> "La toma fue muy corta. Pide a la persona que haga la seña completa, sin prisa."
+        TOO_LONG -> "La toma pasó de 4 segundos. La seña debe empezar en cuanto termine la cuenta."
+        LOW_FRAME_RATE -> message
+        BODY_NOT_VISIBLE -> "No se vio bien el cuerpo. Aléjate un poco para que se vean la cabeza, los hombros y la cintura de quien signa."
+        HANDS_NOT_VISIBLE -> "No se vieron las manos durante la seña. Pide que las suba un poco y que no salgan del cuadro."
+        ROTATED -> "El teléfono giró durante la toma. Sostenlo fijo y vuelve a grabar."
+        LEFT_FRAME -> "La figura dejó de estar en verde durante la seña. Mantén a la persona dentro de la silueta y vuelve a intentarlo."
+    }
 }
 
 object TakeQuality {

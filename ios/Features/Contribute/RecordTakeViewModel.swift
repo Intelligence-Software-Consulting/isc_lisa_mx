@@ -74,7 +74,8 @@ final class RecordTakeViewModel {
     private(set) var lastProgress: LabelProgress?
     /// Aviso breve tras enviar una toma.
     private(set) var notice: String?
-    private(set) var position: CameraPosition = .front
+    /// Siempre la trasera: para contribuir, otra persona graba a quien signa (decisión del 21-dic).
+    private(set) var position: CameraPosition = .back
     private(set) var camera: CameraController?
     var isLandscape = false
 
@@ -114,7 +115,7 @@ final class RecordTakeViewModel {
         self.rules = store.rules
         self.autoStop = Self.makeAutoStop(store.rules)
         var fm = FramingStateMachine(guidance: contracts.framing)
-        fm.camera = .front
+        fm.camera = .back
         self.framingMachine = fm
         switch target {
         case .word(let l): takesAccepted = store.myTakes(label: l)
@@ -157,17 +158,6 @@ final class RecordTakeViewModel {
         camera?.onAnalysis = nil
         camera?.onSampleBuffer = nil
         camera?.stop()
-    }
-
-    /// Frontal: la persona se graba a sí misma. Trasera: alguien más le sostiene el teléfono.
-    func switchCamera() async {
-        guard phase == .framing || phase == .intro else { return }
-        stopCamera()
-        position = position == .front ? .back : .front
-        framingMachine.camera = position
-        framingMachine.reset()
-        framing = framingMachine.state
-        await startCamera()
     }
 
     private func permissionDenied() {
@@ -258,7 +248,7 @@ final class RecordTakeViewModel {
         frames = []
         guard let capture, let first = kept.first, let last = kept.last else {
             haptics.notificationOccurred(.warning)
-            phase = .problem(offFrameFrames > 0 ? TakeProblem.leftFrame.message : "No se detectó a nadie durante la toma. Intenta de nuevo.")
+            phase = .problem(offFrameFrames > 0 ? TakeProblem.leftFrame.message(for: position) : "No se detectó a nadie durante la toma. Intenta de nuevo.")
             return
         }
         let metrics = TakeMetrics(durationMs: Int(((last.timestamp - first.timestamp) * 1000).rounded()),
@@ -268,7 +258,7 @@ final class RecordTakeViewModel {
         if capture.rotated { problems.insert(.rotated, at: 0) }
         if let problem = problems.first {
             haptics.notificationOccurred(.warning)
-            phase = .problem(problem.message)
+            phase = .problem(problem.message(for: position))
             return
         }
         let recording = KeypointRecording(frames: kept, startTime: first.timestamp, take: takesTotal + 1,

@@ -124,13 +124,14 @@ class RecordTakeController(
     var takesQueued by mutableStateOf(0); private set
     var lastProgress by mutableStateOf<LabelProgress?>(null); private set
     var notice by mutableStateOf<String?>(null); private set
-    var position by mutableStateOf(CameraPosition.FRONT); private set
+    /** Siempre la trasera: para contribuir, otra persona graba a quien signa (decisión del 21-dic). */
+    val position = CameraPosition.BACK
     var isLandscape by mutableStateOf(false); private set
 
     /** Vibración: true = éxito, false = aviso, null = tic de la cuenta regresiva. */
     var onHaptic: ((Boolean?) -> Unit)? = null
 
-    private val framingMachine = FramingStateMachine(contracts.framing).apply { camera = CameraPosition.FRONT }
+    private val framingMachine = FramingStateMachine(contracts.framing).apply { camera = CameraPosition.BACK }
     private var autoStop = makeAutoStop()
     private var frames = mutableListOf<KeypointFrame>()
     private var recordingStart: Double? = null
@@ -157,18 +158,6 @@ class RecordTakeController(
     private fun makeAutoStop() = TakeAutoStop(rules.minDurationMs / 1000.0 + 0.1, rules.maxDurationMs / 1000.0 - 0.25)
 
     fun fail(message: String) { phase = RecordPhase.Error(message) }
-
-    /** Frontal: la persona se graba a sí misma. Trasera: alguien más le sostiene el teléfono. */
-    fun switchCamera(): Boolean {
-        if (phase != RecordPhase.Framing && phase != RecordPhase.Intro) return false
-        stopTimers()
-        position = if (position == CameraPosition.FRONT) CameraPosition.BACK else CameraPosition.FRONT
-        framingMachine.camera = position
-        framingMachine.reset()
-        framing = framingMachine.state
-        framingMessage = framingMachine.message
-        return true
-    }
 
     fun beginFraming() {
         if (phase != RecordPhase.Intro && phase !is RecordPhase.Problem) return
@@ -246,7 +235,7 @@ class RecordTakeController(
         val first = kept.firstOrNull(); val last = kept.lastOrNull()
         if (capture == null || first == null || last == null) {
             onHaptic?.invoke(false)
-            phase = RecordPhase.Problem(if (offFrameFrames > 0) TakeProblem.LEFT_FRAME.message else "No se detectó a nadie durante la toma. Intenta de nuevo.")
+            phase = RecordPhase.Problem(if (offFrameFrames > 0) TakeProblem.LEFT_FRAME.messageFor(position) else "No se detectó a nadie durante la toma. Intenta de nuevo.")
             return
         }
         val metrics = TakeMetrics(
@@ -258,7 +247,7 @@ class RecordTakeController(
         if (capture.rotated) problems.add(0, TakeProblem.ROTATED)
         problems.firstOrNull()?.let {
             onHaptic?.invoke(false)
-            phase = RecordPhase.Problem(it.message)
+            phase = RecordPhase.Problem(it.messageFor(position))
             return
         }
         val recording = KeypointRecording(kept, first.timestamp, takesTotal + 1, target.label ?: target.suggestionId ?: "")
