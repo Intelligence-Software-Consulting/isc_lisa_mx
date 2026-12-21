@@ -7,7 +7,7 @@ const LABELS = new Set(labels);
 
 const RULES = Object.freeze({
   minTakesPerLabel: 3,        // tomas válidas por signante y palabra
-  maxTakesPerLabel: 6,        // tope para no sesgar el conjunto hacia una sola persona
+  maxTakesPerLabel: 3,        // exactamente 3 tomas por persona y palabra, sin extras
   targetSignersPerLabel: 10,  // meta comunitaria por palabra
   minDurationMs: 800,
   maxDurationMs: 4000,

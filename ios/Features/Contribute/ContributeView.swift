@@ -150,6 +150,12 @@ private struct ContributorDashboard: View {
     @Environment(VocabularyCatalogStore.self) private var vocabulary
     @State private var recording: ContributionTarget?
 
+    /// Solo el avance propio; la cobertura por palabra (signantes) vive en /admin.
+    private func myProgress(_ label: String) -> String {
+        let done = store.myTakes(label: label), needed = store.rules.minTakesPerLabel
+        return done >= needed ? "Completa ✓" : "\(done) de \(needed) tomas"
+    }
+
     var body: some View {
         List {
             Section {
@@ -157,7 +163,7 @@ private struct ContributorDashboard: View {
                     Text(store.session?.contributor?.contributorCode ?? "").font(.caption.monospaced()).foregroundStyle(Brand.muted)
                     Text("\(store.summary.completeLabels) palabras completas · \(store.summary.totalTakes) tomas")
                         .font(.headline)
-                    Text("Cada palabra necesita \(store.rules.minTakesPerLabel) tomas tuyas. La meta es \(store.rules.targetSignersPerLabel) personas por palabra.")
+                    Text("Cada palabra necesita \(store.rules.minTakesPerLabel) tomas tuyas.")
                         .font(.footnote).foregroundStyle(Brand.muted)
                 }
                 .padding(.vertical, 4)
@@ -185,7 +191,7 @@ private struct ContributorDashboard: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(vocabulary.displayName(a.label)).font(.body).foregroundStyle(Brand.white)
-                                Text("\(a.signers) de \(store.rules.targetSignersPerLabel) personas")
+                                Text(myProgress(a.label))
                                     .font(.caption).foregroundStyle(Brand.muted)
                             }
                             Spacer()
@@ -200,7 +206,7 @@ private struct ContributorDashboard: View {
             } header: {
                 Text("Mis palabras")
             } footer: {
-                Text("Primero las que dejaste a medias y luego las que menos personas han grabado.")
+                Text("Primero las que dejaste a medias y luego las que más le hacen falta a LISA.")
             }
 
             Section {

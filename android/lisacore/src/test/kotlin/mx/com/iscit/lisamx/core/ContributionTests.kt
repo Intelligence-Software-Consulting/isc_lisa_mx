@@ -87,7 +87,7 @@ class ContributionTests {
     @Test fun sessionDecodingAndStatus() {
         val s = LisaJson.decodeFromString(AppSession.serializer(), """
             {"contributor":{"contributorCode":"S-7K3Q9","ruta":"signante","status":"active","consentVersion":"2026-12-20","needsConsent":false,"promoAllowed":false},
-             "rules":{"minTakesPerLabel":3,"maxTakesPerLabel":6,"targetSignersPerLabel":10,"minDurationMs":800,"maxDurationMs":4000,"minFps":15,"minValidFrameRatio":0.8,"consentVersion":"2026-12-20"}}
+             "rules":{"minTakesPerLabel":3,"maxTakesPerLabel":3,"targetSignersPerLabel":10,"minDurationMs":800,"maxDurationMs":4000,"minFps":15,"minValidFrameRatio":0.8,"consentVersion":"2026-12-20"}}
         """)
         assertEquals("S-7K3Q9", s.contributor?.contributorCode)
         assertEquals(ContributorStatus.ACTIVE, ContributorStatus.of(s.contributor, s.rules))

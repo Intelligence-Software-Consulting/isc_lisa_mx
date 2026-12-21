@@ -336,16 +336,11 @@ private struct CompleteCard: View {
         Card {
             Image(systemName: "checkmark.seal.fill").font(.largeTitle).foregroundStyle(Brand.go).accessibilityHidden(true)
             Text("¡«\(m.target.title)» completa!").font(.title3.bold()).multilineTextAlignment(.center)
-            if let s = m.lastProgress?.signers, let t = m.lastProgress?.target {
-                Text("Ya somos \(s) de \(t) personas para esta palabra.").font(.subheadline).multilineTextAlignment(.center)
-            }
+            Text("Gracias, tus tomas ya ayudan a LISA con esta palabra.").font(.subheadline).multilineTextAlignment(.center)
             if m.takesQueued > 0 {
                 Text("\(m.takesQueued) toma(s) se enviarán cuando haya conexión.").font(.footnote).foregroundStyle(Brand.muted)
             }
             Button("Listo", action: done).buttonStyle(PrimaryButtonStyle())
-            if m.canRecordMore {
-                Button("Grabar otra toma (opcional)") { m.recordExtra() }.buttonStyle(SecondaryButtonStyle())
-            }
         }
     }
 }

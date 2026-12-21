@@ -67,7 +67,7 @@ final class ContributionTests: XCTestCase {
     func testSessionDecodingAndStatus() throws {
         let json = """
         {"contributor":{"contributorCode":"S-7K3Q9","ruta":"signante","status":"active","consentVersion":"2026-12-20","needsConsent":false,"promoAllowed":false},
-         "rules":{"minTakesPerLabel":3,"maxTakesPerLabel":6,"targetSignersPerLabel":10,"minDurationMs":800,"maxDurationMs":4000,"minFps":15,"minValidFrameRatio":0.8,"consentVersion":"2026-12-20"}}
+         "rules":{"minTakesPerLabel":3,"maxTakesPerLabel":3,"targetSignersPerLabel":10,"minDurationMs":800,"maxDurationMs":4000,"minFps":15,"minValidFrameRatio":0.8,"consentVersion":"2026-12-20"}}
         """
         let s = try JSONDecoder().decode(AppSession.self, from: Data(json.utf8))
         XCTAssertEqual(s.contributor?.contributorCode, "S-7K3Q9")

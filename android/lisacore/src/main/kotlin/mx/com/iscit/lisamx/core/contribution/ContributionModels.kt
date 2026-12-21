@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ContributionRules(
     val minTakesPerLabel: Int = 3,
-    val maxTakesPerLabel: Int = 6,
+    val maxTakesPerLabel: Int = 3,
     val targetSignersPerLabel: Int = 10,
     val minDurationMs: Int = 800,
     val maxDurationMs: Int = 4000,

@@ -62,7 +62,7 @@ App LISA Mx ── pestaña "Contribuir"
 ## 3. Conteo frente a lo que ya tenemos
 
 - `api/data/vocab_baseline.v1.json` guarda los signantes que ya teníamos por palabra (hoy 1: el signante del conjunto MSL-150 v46).
-- Un signante **cuenta** para una palabra cuando tiene ≥ 3 tomas aceptadas. Tomas extra (hasta 6) se guardan, pero no suman otro signante.
+- Un signante **cuenta** para una palabra cuando tiene ≥ 3 tomas aceptadas. Son exactamente 3 tomas por persona y palabra; no hay tomas extra (DECIDIDO 21 dic).
 - `signers = baseline + signantes de la comunidad`. Meta: 10 por palabra. El avance público (`GET /api/vocabulary/progress`) solo muestra números agregados.
 - Si una revisión humana rechaza una toma o el signante la borra, el conteo se descuenta.
 

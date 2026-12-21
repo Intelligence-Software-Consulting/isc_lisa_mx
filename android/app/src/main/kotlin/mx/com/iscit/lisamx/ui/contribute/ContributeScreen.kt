@@ -204,7 +204,7 @@ private fun ContributorDashboard(
                         style = MaterialTheme.typography.bodySmall, color = Brand.muted)
                     Text("${summary.completeLabels} palabras completas · ${summary.totalTakes} tomas",
                         style = MaterialTheme.typography.titleMedium, color = Brand.white)
-                    Text("Cada palabra necesita ${rules.minTakesPerLabel} tomas tuyas. La meta es ${rules.targetSignersPerLabel} personas por palabra.",
+                    Text("Cada palabra necesita ${rules.minTakesPerLabel} tomas tuyas.",
                         style = MaterialTheme.typography.bodySmall, color = Brand.muted)
                 }
             }
@@ -227,7 +227,9 @@ private fun ContributorDashboard(
                 Row56({ onRecord(ContributionTarget.Word(a.label)) }) {
                     Column(Modifier.weight(1f)) {
                         Text(vocabulary.displayName(a.label), color = Brand.white)
-                        Text("${a.signers} de ${rules.targetSignersPerLabel} personas", style = MaterialTheme.typography.bodySmall, color = Brand.muted)
+                        // Solo el avance propio; la cobertura por palabra (signantes) vive en /admin.
+                        val done = store.myTakes(a.label)
+                        Text(if (done >= rules.minTakesPerLabel) "Completa ✓" else "$done de ${rules.minTakesPerLabel} tomas", style = MaterialTheme.typography.bodySmall, color = Brand.muted)
                     }
                     TakeDots(store.myTakes(a.label), rules.minTakesPerLabel)
                 }
@@ -238,7 +240,7 @@ private fun ContributorDashboard(
                     Text("Buscar otra palabra", color = Brand.white, modifier = Modifier.weight(1f))
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Brand.muted)
                 }
-                SectionFooter("Primero las que dejaste a medias y luego las que menos personas han grabado.")
+                SectionFooter("Primero las que dejaste a medias y luego las que más le hacen falta a LISA.")
             }
 
             item { SectionHeader("Vocabulario nuevo") }

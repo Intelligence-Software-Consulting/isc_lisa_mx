@@ -358,9 +358,7 @@ private fun CompleteCard(m: RecordTakeController, done: () -> Unit) = Card {
     Icon(Icons.Filled.Verified, contentDescription = null, tint = Brand.go, modifier = Modifier.size(44.dp))
     Text("¡«${m.target.title}» completa!", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center, color = Brand.white)
-    val s = m.lastProgress?.signers; val t = m.lastProgress?.target
-    if (s != null && t != null) Text("Ya somos $s de $t personas para esta palabra.", textAlign = TextAlign.Center, color = Brand.white)
+    Text("Gracias, tus tomas ya ayudan a LISA con esta palabra.", textAlign = TextAlign.Center, color = Brand.white)
     if (m.takesQueued > 0) Text("${m.takesQueued} toma(s) se enviarán cuando haya conexión.", style = MaterialTheme.typography.bodySmall, color = Brand.muted)
     PrimaryButton("Listo", done)
-    if (m.canRecordMore) SecondaryButton("Grabar otra toma (opcional)", { m.recordExtra() })
 }

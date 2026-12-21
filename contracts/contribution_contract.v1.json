@@ -31,7 +31,7 @@
   },
   "takes": {
     "min_per_label": 3,
-    "max_per_label": 6,
+    "max_per_label": 3,
     "duration_ms": {
       "min": 800,
       "max": 4000
