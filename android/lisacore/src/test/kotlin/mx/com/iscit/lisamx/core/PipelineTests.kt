@@ -114,37 +114,61 @@ class PipelineTests {
 class DecisionPolicyTests {
     private fun out(i: Int, p: Float, n: Int = 150) = ModelOutput(FloatArray(n) { if (it == i) p else (1 - p) / (n - 1) }, 0.0)
 
-    @Test fun acceptsWhenConfidentAndMajority() {
+    /** 7 ventanas seguidas (0.47 s) con p ≥ 0.9 → se acepta una vez. */
+    @Test fun acceptsAfterStableRun() {
         val d = DecisionPolicy()
-        assertEquals(DecisionPolicy.Outcome.Accepted(7, 0.95f), d.ingest(out(7, 0.95f)))
-        assertEquals("no repite consecutivas", DecisionPolicy.Outcome.Repeated(7), d.ingest(out(7, 0.95f)))
+        for (k in 0 until 6) assertEquals(DecisionPolicy.Outcome.Pending, d.ingest(out(7, 0.95f), k / 15.0))
+        assertEquals(DecisionPolicy.Outcome.Accepted(7, 0.95f), d.ingest(out(7, 0.95f), 6 / 15.0))
+        assertEquals("una sola vez por racha", DecisionPolicy.Outcome.Pending, d.ingest(out(7, 0.95f), 7 / 15.0))
         assertEquals(listOf(7), d.tokens)
+    }
+
+    /** Una transición segura pero corta (≤0.35 s) no se acepta: era la causa de las palabras «previas». */
+    @Test fun shortConfidentRunIsIgnored() {
+        val d = DecisionPolicy()
+        for (k in 0 until 5) assertEquals(DecisionPolicy.Outcome.Pending, d.ingest(out(3, 0.99f), k / 15.0))
+        for (k in 5 until 15) d.ingest(out(9, 0.99f), k / 15.0)
+        assertEquals(listOf(9), d.tokens)
     }
 
     @Test fun rejectsLowConfidence() {
         val d = DecisionPolicy()
-        repeat(10) { assertEquals(DecisionPolicy.Outcome.Pending, d.ingest(out(3, 0.79f))) }
+        for (k in 0 until 20) assertEquals(DecisionPolicy.Outcome.Pending, d.ingest(out(3, 0.85f), k / 15.0))
+        assertTrue(d.tokens.isEmpty())
+        assertEquals("hubo intento pero nada seguro", DecisionPolicy.Outcome.Uncertain, d.endEpisode())
+    }
+
+    @Test fun runMustBeConsecutive() {
+        val d = DecisionPolicy()
+        for (k in 0 until 12) d.ingest(out(2, if (k % 4 == 3) 0.5f else 0.95f), k / 15.0)
         assertTrue(d.tokens.isEmpty())
     }
 
-    @Test fun requiresModeOfLastTen() {
+    @Test fun episodeEndPicksClearWinner() {
         val d = DecisionPolicy()
-        repeat(6) { d.ingest(out(1, 0.6f)) }
-        assertEquals(DecisionPolicy.Outcome.Pending, d.ingest(out(2, 0.9f)))
-        repeat(3) { assertEquals(DecisionPolicy.Outcome.Pending, d.ingest(out(2, 0.9f))) }
-        // 1×5, 2×5 → empate; gana la más reciente (2) y además es la actual.
-        assertEquals(DecisionPolicy.Outcome.Accepted(2, 0.9f), d.ingest(out(2, 0.9f)))
+        listOf(4, 4, 4, 1, 4, 4, 1, 4).forEachIndexed { k, c -> d.ingest(out(c, 0.95f), k / 15.0) }
+        assertEquals(4, (d.endEpisode() as DecisionPolicy.Outcome.Accepted).index)
+        assertEquals("el episodio ya se cerró", DecisionPolicy.Outcome.Pending, d.endEpisode())
     }
 
-    @Test fun keepsAtMostFiveTokens() {
+    @Test fun episodeEndWithoutClearWinnerIsUncertain() {
         val d = DecisionPolicy()
-        for (i in 0 until 7) { d.reset(); d.ingest(out(i, 0.95f)) }
+        listOf(4, 1, 4, 1, 4, 1).forEachIndexed { k, c -> d.ingest(out(c, 0.95f), k / 15.0) }
+        assertEquals(DecisionPolicy.Outcome.Uncertain, d.endEpisode())
+    }
+
+    @Test fun doesNotRepeatConsecutiveWordsAndKeepsFive() {
+        val d = DecisionPolicy()
+        for (i in listOf(0, 0, 1, 2, 3, 4, 5, 6)) {
+            for (k in 0 until 8) d.ingest(out(i, 0.95f), k / 15.0)
+            d.reset()
+        }
         assertEquals(listOf(2, 3, 4, 5, 6), d.tokens)
     }
 
     @Test fun contractThresholdIsNinety() {
         val d = DecisionPolicy(Fixtures.contract())
-        assertEquals(DecisionPolicy.Outcome.Pending, d.ingest(out(4, 0.85f)))
+        for (k in 0 until 10) assertEquals(DecisionPolicy.Outcome.Pending, d.ingest(out(4, 0.85f), k / 15.0))
     }
 
     @Test fun simulatedEngineIsFlaggedAndScripted() = runTest {

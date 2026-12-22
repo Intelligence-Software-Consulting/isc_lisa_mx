@@ -1,8 +1,9 @@
 import Foundation
 
 /// Flujo continuo del contrato, sin cámara ni UI:
-/// cuadro admisible → ventana de 30 (oldest_first) → inferencia cada 2 cuadros →
-/// votación de 10 con p > umbral (0.9) → palabra aceptada, o "no pude reconocer" si no hay consenso.
+/// cuadro admisible → ventana de 30 (oldest_first) → ¿hay seña? → inferencia cada 2 cuadros →
+/// racha estable de ≥0.45 s con p ≥ 0.9 → palabra aceptada. Al bajar las manos se cierra el
+/// episodio: si no se aceptó nada, gana la palabra con más evidencia o «no pude reconocer».
 public struct RecognitionPipeline: Sendable {
     public private(set) var window: SequenceWindow
     public private(set) var policy: DecisionPolicy
@@ -14,10 +15,12 @@ public struct RecognitionPipeline: Sendable {
     public var imageAspect: Float = 9.0 / 16.0
     /// `true` mientras las ventanas no tienen manos en el espacio de signado (no se infiere).
     public private(set) var isIdle = false
+    /// Reloj (s) del último cuadro de la última ventana enviada al motor.
+    public private(set) var lastWindowTime: TimeInterval?
     private var predictionsWithoutAcceptance = 0
     private var uncertainReported = false
 
-    public init(contract: ModelContract, uncertainAfterPredictions: Int = 20) {
+    public init(contract: ModelContract, uncertainAfterPredictions: Int = 45) {
         self.window = SequenceWindow(contract: contract)
         self.policy = DecisionPolicy(contract: contract)
         self.uncertainAfterPredictions = uncertainAfterPredictions
@@ -28,7 +31,10 @@ public struct RecognitionPipeline: Sendable {
         /// Hay una ventana nueva lista para el motor.
         case infer(ModelInput)
         /// Se perdió la persona o las manos demasiado tiempo: se vació la ventana.
-        case reset
+        /// Si el episodio dejó una decisión pendiente, viene aquí.
+        case reset(Decision)
+        /// Se bajaron las manos: se cerró el episodio con esta decisión (`.pending` si no había nada).
+        case episodeEnded(Decision)
     }
 
     public enum Decision: Equatable, Sendable {
@@ -45,22 +51,37 @@ public struct RecognitionPipeline: Sendable {
         case .readyForInference:
             guard let values = window.tensor(), let input = try? ModelInput(frames: window.capacity, values: values) else { return .none }
             if let gate = activityGate, !gate.isSigning(values: values, frames: window.capacity, imageAspect: imageAspect) {
-                // Manos en reposo: no se infiere y se olvidan los votos para no arrastrar palabras viejas.
-                if !isIdle { isIdle = true; policy.reset(keepTokens: true); resetDecision() }
-                return .none
+                // Manos en reposo: no se infiere y se cierra el episodio (una sola decisión por seña).
+                guard !isIdle else { return .none }
+                isIdle = true
+                let d = closeEpisode()
+                return .episodeEnded(d)
             }
             isIdle = false
+            lastWindowTime = frame.timestamp
             return .infer(input.with(imageAspect: imageAspect))
         case .reset:
-            resetDecision()
-            return .reset
+            let d = closeEpisode()
+            return .reset(d)
         case .accepted, .rejected:
             return .none
         }
     }
 
     public mutating func handle(_ output: ModelOutput) -> Decision {
-        switch policy.ingest(output) {
+        map(policy.ingest(output, at: lastWindowTime))
+    }
+
+    private mutating func closeEpisode() -> Decision {
+        let d = map(policy.endEpisode(), countPending: false)
+        resetDecision()
+        return d
+    }
+
+    private mutating func map(_ outcome: DecisionPolicy.Outcome, countPending: Bool = true) -> Decision {
+        switch outcome {
+        case .uncertain:
+            return .uncertain
         case .accepted(let i, let p):
             predictionsWithoutAcceptance = 0; uncertainReported = false
             return .accepted(index: i, probability: p)
@@ -68,6 +89,7 @@ public struct RecognitionPipeline: Sendable {
             predictionsWithoutAcceptance = 0
             return .repeated(index: i)
         case .pending:
+            guard countPending else { return .pending }
             predictionsWithoutAcceptance += 1
             if predictionsWithoutAcceptance >= uncertainAfterPredictions, !uncertainReported {
                 uncertainReported = true
@@ -81,6 +103,7 @@ public struct RecognitionPipeline: Sendable {
     public mutating func reset(keepTokens: Bool = true) {
         window.reset()
         isIdle = false
+        lastWindowTime = nil
         policy.reset(keepTokens: keepTokens)
         resetDecision()
     }

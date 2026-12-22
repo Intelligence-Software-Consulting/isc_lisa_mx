@@ -312,7 +312,8 @@ private fun Overlays(
         }
         if (practice) PracticePanel(c, Modifier.align(Alignment.CenterHorizontally))
         else {
-            if (c.candidates.isNotEmpty()) CandidatesRow(c.candidates)
+            // 22-dic: las candidatas en vivo mostraban palabras «previas»; solo con el diagnóstico activado.
+            if (showDiagnostics && c.candidates.isNotEmpty()) CandidatesRow(c.candidates)
             ResultPanel(c, onFinishPhrase)
         }
     }

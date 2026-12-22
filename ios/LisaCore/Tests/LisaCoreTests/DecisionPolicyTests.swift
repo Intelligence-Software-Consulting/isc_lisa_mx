@@ -8,33 +8,59 @@ final class DecisionPolicyTests: XCTestCase {
         return ModelOutput(probabilities: probs, latency: 0)
     }
 
-    func testAcceptsWhenConfidentAndMajority() {
+    /// 7 ventanas seguidas (0.47 s a 30 FPS con paso 2) con p ≥ 0.9 → se acepta una vez.
+    func testAcceptsAfterStableRun() {
         var d = DecisionPolicy()
-        XCTAssertEqual(d.ingest(out(7, 0.95)), .accepted(index: 7, probability: 0.95))
-        XCTAssertEqual(d.ingest(out(7, 0.95)), .repeated(index: 7), "no repite consecutivas")
+        for k in 0..<6 { XCTAssertEqual(d.ingest(out(7, 0.95), at: Double(k) / 15), .pending) }
+        XCTAssertEqual(d.ingest(out(7, 0.95), at: 6.0 / 15), .accepted(index: 7, probability: 0.95))
+        XCTAssertEqual(d.ingest(out(7, 0.95), at: 7.0 / 15), .pending, "una sola vez por racha")
         XCTAssertEqual(d.tokens, [7])
+    }
+
+    /// Una transición segura pero corta (≤0.35 s) no se acepta: era la causa de las palabras «previas».
+    func testShortConfidentRunIsIgnored() {
+        var d = DecisionPolicy()
+        for k in 0..<5 { XCTAssertEqual(d.ingest(out(3, 0.99), at: Double(k) / 15), .pending) }
+        for k in 5..<15 { _ = d.ingest(out(9, 0.99), at: Double(k) / 15) }
+        XCTAssertEqual(d.tokens, [9])
     }
 
     func testRejectsLowConfidence() {
         var d = DecisionPolicy()
-        for _ in 0..<10 { XCTAssertEqual(d.ingest(out(3, 0.79)), .pending) }
+        for k in 0..<20 { XCTAssertEqual(d.ingest(out(3, 0.85), at: Double(k) / 15), .pending) }
+        XCTAssertTrue(d.tokens.isEmpty)
+        XCTAssertEqual(d.endEpisode(), .uncertain, "hubo intento pero nada seguro")
+    }
+
+    /// Una caída de confianza corta la racha.
+    func testRunMustBeConsecutive() {
+        var d = DecisionPolicy()
+        for k in 0..<12 { _ = d.ingest(out(2, k % 4 == 3 ? 0.5 : 0.95), at: Double(k) / 15) }
         XCTAssertTrue(d.tokens.isEmpty)
     }
 
-    func testRequiresModeOfLastTen() {
+    /// Al bajar las manos sin palabra aceptada, gana la de más evidencia si es clara.
+    func testEpisodeEndPicksClearWinner() {
         var d = DecisionPolicy()
-        for _ in 0..<6 { _ = d.ingest(out(1, 0.6)) }
-        XCTAssertEqual(d.ingest(out(2, 0.9)), .pending, "2 no es la moda")
-        for _ in 0..<3 { XCTAssertEqual(d.ingest(out(2, 0.9)), .pending) }
-        // Ventana: 1×5, 2×5 → empate; gana la más reciente (2) y además es la actual.
-        XCTAssertEqual(d.ingest(out(2, 0.9)), .accepted(index: 2, probability: 0.9))
+        var t = 0.0
+        for c in [4, 4, 4, 1, 4, 4, 1, 4] { _ = d.ingest(out(c, 0.95), at: t); t += 1.0 / 15 }
+        guard case .accepted(let i, _) = d.endEpisode() else { return XCTFail() }
+        XCTAssertEqual(i, 4)
+        XCTAssertEqual(d.endEpisode(), .pending, "el episodio ya se cerró")
     }
 
-    func testKeepsAtMostFiveTokens() {
+    func testEpisodeEndWithoutClearWinnerIsUncertain() {
         var d = DecisionPolicy()
-        for i in 0..<7 {
+        var t = 0.0
+        for c in [4, 1, 4, 1, 4, 1] { _ = d.ingest(out(c, 0.95), at: t); t += 1.0 / 15 }
+        XCTAssertEqual(d.endEpisode(), .uncertain)
+    }
+
+    func testDoesNotRepeatConsecutiveWordsAndKeepsFive() {
+        var d = DecisionPolicy()
+        for i in [0, 0, 1, 2, 3, 4, 5, 6] {
+            for k in 0..<8 { _ = d.ingest(out(i, 0.95), at: Double(k) / 15) }
             d.reset()
-            _ = d.ingest(out(i, 0.95))
         }
         XCTAssertEqual(d.tokens, [2, 3, 4, 5, 6])
     }

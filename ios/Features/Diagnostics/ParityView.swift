@@ -248,13 +248,17 @@ enum ParityRunner {
                 if kp.hasLeftHand || kp.hasRightHand { handFrames += 1 }
                 pipeline.imageAspect = analysis.observation.isLandscape ? 9.0 / 16.0 : 16.0 / 9.0
                 let wasIdle = pipeline.isIdle
-                if case .infer(let input) = pipeline.ingest(kp) {
+                switch pipeline.ingest(kp) {
+                case .infer(let input):
                     let out = try await engine.predict(input)
                     summary.inferences += 1
                     if let top = out.top { topCounts[top.index, default: 0] += 1 }
                     if case .accepted(let i, _) = pipeline.handle(out) { summary.words.append(i) }
-                } else if pipeline.isIdle && !wasIdle {
-                    summary.idleWindows += 1
+                case .episodeEnded(let d), .reset(let d):
+                    if case .accepted(let i, _) = d { summary.words.append(i) }
+                    if pipeline.isIdle && !wasIdle { summary.idleWindows += 1 }
+                case .none:
+                    break
                 }
             }
             if frames.count % 15 == 0, duration > 0 { progress(min(1, t / duration)) }

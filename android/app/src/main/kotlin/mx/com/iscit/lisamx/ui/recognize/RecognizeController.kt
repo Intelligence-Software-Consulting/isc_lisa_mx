@@ -168,9 +168,15 @@ class RecognizeController(
                     apply(RecognitionEvent.CaptureProgress(captureProgress))
                 }
             }
-            RecognitionPipeline.FrameAction.Reset -> {
+            is RecognitionPipeline.FrameAction.EpisodeEnded -> {
+                // Se bajaron las manos: una sola decisión por seña (22-dic).
+                resetCandidates()
+                if (practice == null) handleDecision(action.decision)
+            }
+            is RecognitionPipeline.FrameAction.Reset -> {
                 captureProgress = 0.0
                 resetCandidates()
+                if (practice == null) handleDecision(action.decision)
                 if (practiceResultJob == null) { practice?.reset(); practiceProgress = 0.0 }
             }
             is RecognitionPipeline.FrameAction.Infer -> {

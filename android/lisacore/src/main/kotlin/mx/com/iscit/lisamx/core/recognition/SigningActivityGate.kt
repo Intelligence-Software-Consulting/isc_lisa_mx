@@ -8,7 +8,7 @@ import kotlin.math.abs
  * menos `minRaisedFraction` de sus cuadros, alguna muñeca está a menos de `maxWristDepth` anchos de
  * hombros por debajo de la línea de hombros. Calibración en `SigningActivityGate.swift`.
  */
-data class SigningActivityGate(val maxWristDepth: Float = 0.8f, val minRaisedFraction: Float = 0.25f) {
+data class SigningActivityGate(val maxWristDepth: Float = 0.8f, val minRaisedFraction: Float = 0.4f) {
     /** @param values ventana plana [cuadros × 226] en coordenadas de imagen (antes de normalizar). */
     fun isSigning(values: FloatArray, frames: Int, imageAspect: Float): Boolean {
         val n = KeypointLayout.FEATURES_PER_FRAME

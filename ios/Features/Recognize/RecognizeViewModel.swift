@@ -209,9 +209,14 @@ final class RecognizeViewModel {
             captureProgress = pipeline.captureProgress
             if case .ready = phase, captureProgress > 0 { apply(.captureProgress(captureProgress)) }
             else if case .capture = phase { apply(.captureProgress(captureProgress)) }
-        case .reset:
+        case .episodeEnded(let decision):
+            // Se bajaron las manos: una sola decisión por seña (22-dic).
+            resetCandidates()
+            if practice == nil { handleDecision(decision) }
+        case .reset(let decision):
             captureProgress = 0
             resetCandidates()
+            if practice == nil { handleDecision(decision) }
             // Se bajaron las manos: el intento de práctica empieza de nuevo (si no se está mostrando un resultado).
             if practiceResultTask == nil { practice?.reset(); practiceProgress = 0 }
         case .infer(let input):

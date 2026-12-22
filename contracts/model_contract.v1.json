@@ -248,9 +248,13 @@
     "accept_threshold_note": "16-dic-2026: 0.8 -> 0.9. En LSM_DATA_07 la precisión con el señante del entrenamiento sube de 0.68 a 0.84 sin perder aciertos (41/42). Ver evaluations/calibracion_2026-12-16.md.",
     "log_threshold": 0.5,
     "vote_window": 10,
-    "vote_rule": "Se acepta la clase c en t si c es la moda de las últimas 10 predicciones argmax, c es también la predicción actual y p(c) > accept_threshold (0.9).",
+    "vote_rule": "22-dic-2026 (racha estable): se acepta la clase c cuando es la primera con p >= accept_threshold en ventanas consecutivas durante al menos min_run_seconds. Al bajar las manos (fin del episodio), si no se aceptó nada, gana la clase con mayor suma de p entre las ventanas donde fue primera con p >= umbral, si tiene al menos min_episode_votes ventanas y supera a la segunda por episode_margin; si no, 'no pude reconocer'. vote_window queda solo para promediar candidatas.",
     "dedupe_consecutive": true,
-    "max_visible_tokens": 5
+    "max_visible_tokens": 5,
+    "min_run_seconds": 0.45,
+    "min_episode_votes": 3,
+    "episode_margin": 1.5,
+    "rule_note": "Validado 22-dic-2026 con los 16 videos narrativos de LSM_DATA_07 (modelo v2, puntos de MediaPipe Python): con el señante del entrenamiento la precisión sube de 0.61 a 0.95 (palabras extra de 26 a 2) y el recall pasa de 98 % a 95 %. Con otros señantes el modelo sigue débil (recall 27 % -> 13 %, precisión 0.21 -> 0.26): eso se corrige con más señantes, no con la regla. Se probaron también la regla de la tesis (moda de 10 con >=10 predicciones) y rachas de 0.35/0.40/0.60 s. Ver evaluations/decision_racha_2026-12-22.md."
   },
   "open_issues": [
     "RESUELTO 14-dic-2026: se fija LSTM 64-128 v46. La 128-128 queda como alternativa documentada. 15-dic: motor nativo verificado contra Keras (máx. 1.2e-6).",

@@ -140,7 +140,9 @@ struct RecognizeView: View {
             if m.practiceTarget != nil {
                 PracticePanel(model: m)
             } else {
-                if !m.candidates.isEmpty { CandidatesRow(candidates: m.candidates) }
+                // 22-dic: las candidatas en vivo mostraban palabras «previas» mientras la seña aún no terminaba.
+                // Ahora solo se ven con el diagnóstico activado (Configuración).
+                if showDiagnostics && !m.candidates.isEmpty { CandidatesRow(candidates: m.candidates) }
                 ResultPanel(model: m, speechEnabled: speechEnabled) {
                     let d = m.finishPhrase()
                     if askFeedback { feedback = d }

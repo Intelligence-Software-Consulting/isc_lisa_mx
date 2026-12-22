@@ -128,6 +128,10 @@ data class ModelContract(
         @SerialName("vote_window") val voteWindow: Int,
         @SerialName("dedupe_consecutive") val dedupeConsecutive: Boolean,
         @SerialName("max_visible_tokens") val maxVisibleTokens: Int,
+        /** 22-dic-2026: regla de racha estable y cierre de episodio. */
+        @SerialName("min_run_seconds") val minRunSeconds: Double? = null,
+        @SerialName("min_episode_votes") val minEpisodeVotes: Int? = null,
+        @SerialName("episode_margin") val episodeMargin: Double? = null,
     )
 
     @Serializable

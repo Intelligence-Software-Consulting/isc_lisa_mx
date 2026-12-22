@@ -423,6 +423,21 @@
         },
         "max_visible_tokens": {
           "type": "integer"
+        },
+        "min_run_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "min_episode_votes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "episode_margin": {
+          "type": "number",
+          "minimum": 1
+        },
+        "rule_note": {
+          "type": "string"
         }
       }
     },

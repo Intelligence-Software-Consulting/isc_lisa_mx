@@ -102,12 +102,21 @@ object ParityRunner {
                         pipeline.imageAspect = if (analysis.observation.isLandscape) 9f / 16f else 16f / 9f
                         val wasIdle = pipeline.isIdle
                         val action = pipeline.ingest(kp)
-                        if (action is RecognitionPipeline.FrameAction.Infer) {
-                            val out = engine.predict(action.input)
-                            inferences++
-                            out.top?.let { topCounts[it.index] = (topCounts[it.index] ?: 0) + 1 }
-                            (pipeline.handle(out) as? RecognitionPipeline.Decision.Accepted)?.let { words += it.index }
-                        } else if (pipeline.isIdle && !wasIdle) idle++
+                        when (action) {
+                            is RecognitionPipeline.FrameAction.Infer -> {
+                                val out = engine.predict(action.input)
+                                inferences++
+                                out.top?.let { topCounts[it.index] = (topCounts[it.index] ?: 0) + 1 }
+                                (pipeline.handle(out) as? RecognitionPipeline.Decision.Accepted)?.let { words += it.index }
+                            }
+                            is RecognitionPipeline.FrameAction.EpisodeEnded -> {
+                                (action.decision as? RecognitionPipeline.Decision.Accepted)?.let { words += it.index }
+                                if (pipeline.isIdle && !wasIdle) idle++
+                            }
+                            is RecognitionPipeline.FrameAction.Reset ->
+                                (action.decision as? RecognitionPipeline.Decision.Accepted)?.let { words += it.index }
+                            RecognitionPipeline.FrameAction.None -> Unit
+                        }
                     }
                     if (i % 15 == 0) progress(i.toDouble() / total)
                 }

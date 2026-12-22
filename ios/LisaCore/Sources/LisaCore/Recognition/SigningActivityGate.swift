@@ -14,7 +14,9 @@ public struct SigningActivityGate: Sendable, Equatable {
     public var maxWristDepth: Float
     public var minRaisedFraction: Float
 
-    public init(maxWristDepth: Float = 0.8, minRaisedFraction: Float = 0.25) {
+    /// 22-dic-2026: `minRaisedFraction` 0.25 → 0.4. Corta antes las ventanas de transición (manos subiendo
+    /// o bajando), que el modelo confundía con otras palabras; las ventanas del entrenamiento siguen pasando (≥0.5).
+    public init(maxWristDepth: Float = 0.8, minRaisedFraction: Float = 0.4) {
         self.maxWristDepth = maxWristDepth
         self.minRaisedFraction = minRaisedFraction
     }

@@ -165,8 +165,15 @@ public struct ModelContract: Decodable, Sendable, Equatable {
         public let voteWindow: Int
         public let dedupeConsecutive: Bool
         public let maxVisibleTokens: Int
+        /// 22-dic-2026: regla de racha estable y cierre de episodio (ver `DecisionPolicy`).
+        public let minRunSeconds: Double?
+        public let minEpisodeVotes: Int?
+        public let episodeMargin: Double?
 
         enum CodingKeys: String, CodingKey {
+            case minRunSeconds = "min_run_seconds"
+            case minEpisodeVotes = "min_episode_votes"
+            case episodeMargin = "episode_margin"
             case acceptThreshold = "accept_threshold"
             case logThreshold = "log_threshold"
             case voteWindow = "vote_window"
