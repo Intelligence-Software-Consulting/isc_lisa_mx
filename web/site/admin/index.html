@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#050505">
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="stylesheet" href="/css/site.css">
-<link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="/css/admin.css?v=20261223">
 </head>
 <body class="adm">
 <header class="adm-top">
@@ -33,7 +33,7 @@
 
   <section class="gate" id="gate-login" hidden>
     <h1>Panel de LISA Mx</h1>
-    <p class="lead">Entra con tu cuenta Microsoft de ISC para ver visitas, registros, apoyos y el crecimiento de la base de clips.</p>
+    <p class="lead">Entra con tu cuenta Microsoft de ISC para ver visitas, registros, apoyos y las señas que envía la comunidad.</p>
     <a class="btn btn-light" href="/.auth/login/aad?post_login_redirect_uri=/admin/">
       <svg width="20" height="20" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
       Entrar con Microsoft
@@ -53,7 +53,7 @@
     <section class="kpis" aria-label="Resumen" id="kpis"></section>
 
     <section class="blk" aria-labelledby="h-voc" id="voc">
-      <div class="blk-h"><h2 id="h-voc">Vocabulario propuesto por la comunidad</h2><p class="muted small">Palabras que proponen los signantes desde la app. El tamaño es el número de personas distintas que la propusieron. Al aceptarla aparece en el catálogo de la app, entra a las asignaciones para juntar tomas y se incluye en el siguiente entrenamiento.</p></div>
+      <div class="blk-h"><h2 id="h-voc">Vocabulario propuesto por la comunidad</h2><p class="muted small">Palabras que proponen los signantes desde la app y la web. El tamaño es el número de personas distintas que la propusieron. Al aceptarla aparece en el catálogo de la app, entra a las asignaciones para juntar tomas y se incluye en el siguiente entrenamiento.</p></div>
       <div class="mini mini-row" id="voc-stats"></div>
       <div class="card cloud-card">
         <div class="cloud-h"><h3>Nube de palabras</h3>
@@ -71,6 +71,28 @@
         <thead><tr><th>Palabra</th><th>Personas</th><th>Tomas</th><th>Significado y región</th><th>Última propuesta</th><th><span class="sr">Acciones</span></th></tr></thead>
         <tbody id="voc-rows"></tbody>
       </table></div></div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-con" id="con">
+      <div class="blk-h"><h2 id="h-con">Contribuciones de señas</h2><p class="muted small">Archivos de puntos de MediaPipe que llegan de la app y de la web. No hay video. Las tomas rechazadas dejan de contar y el entrenamiento las omite.</p></div>
+      <div class="mini mini-row" id="con-stats"></div>
+      <div class="card tw-card">
+        <div class="cloud-h con-h">
+          <input id="con-q" type="text" placeholder="Buscar palabra o código S-…" aria-label="Buscar palabra o código" autocomplete="off">
+          <div class="seg" role="group" aria-label="Origen" id="con-filter">
+            <button type="button" data-f="" aria-pressed="true">Todo</button>
+            <button type="button" data-f="web">Web</button>
+            <button type="button" data-f="ios">iPhone</button>
+            <button type="button" data-f="android">Android</button>
+          </div>
+          <button class="btn btn-ghost btn-s" type="button" id="con-csv">Descargar índice</button>
+        </div>
+        <div class="tw"><table class="vt">
+          <thead><tr><th>Palabra</th><th>Persona</th><th>Tomas</th><th>Origen</th><th>Última toma</th><th><span class="sr">Acciones</span></th></tr></thead>
+          <tbody id="con-rows"></tbody>
+        </table></div>
+        <button class="btn btn-ghost btn-s" type="button" id="con-more" hidden>Ver más</button>
+      </div>
     </section>
 
     <section class="blk" aria-labelledby="h-traf">
@@ -106,7 +128,7 @@
     </section>
 
     <section class="blk" aria-labelledby="h-clips">
-      <div class="blk-h"><h2 id="h-clips">Base de clips</h2><p class="muted small">Clips aceptados en la nube (respaldo). El paso de clip a datos de entrenamiento ocurre en el equipo local de ISC.</p></div>
+      <div class="blk-h"><h2 id="h-clips">Base de tomas</h2><p class="muted small">Archivos de puntos aceptados. El entrenamiento ocurre en el equipo local de ISC, sobre la base inicial de 150 videos más estos archivos.</p></div>
       <div class="mini mini-row" id="clip-stats"></div>
       <div class="cols2">
         <div class="chart" id="c-clips"></div>
@@ -132,6 +154,13 @@
     <div class="row-end"><button class="btn btn-ghost btn-s" value="cancel" formnovalidate>Cancelar</button><button class="btn btn-light btn-s" id="voc-ok" value="ok">Aceptar</button></div>
   </form>
 </dialog>
-<script src="/js/admin.js"></script>
+<dialog class="dlg con-dlg" id="con-dlg" aria-labelledby="con-dlg-t">
+  <h3 id="con-dlg-t"></h3>
+  <p class="small" id="con-dlg-p"></p>
+  <div class="con-takes" id="con-takes"></div>
+  <p class="err" id="con-err" role="alert" hidden></p>
+  <div class="row-end"><button class="btn btn-ghost btn-s" type="button" id="con-close">Cerrar</button></div>
+</dialog>
+<script src="/js/admin.js?v=20261223"></script>
 </body>
 </html>

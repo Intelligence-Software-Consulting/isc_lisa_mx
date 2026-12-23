@@ -59,6 +59,14 @@ App LISA Mx ── pestaña "Contribuir"
 - Lista de tomas con borrar una a una (`DELETE /api/app/clips/{id}`).
 - **Retirar mi participación** (`DELETE /api/app/me`): confirma con texto claro de lo que pasa (borrado en ≤ 30 días, modelos ya publicados).
 
+## 2b. En la web (`contribuir.html`, 23 dic 2026)
+
+- Misma cuenta de Google, mismo código S-XXXXX, mismas reglas y mismo avance que en la app: exactamente 3 tomas por palabra.
+- MediaPipe Tasks corre en el navegador (`site/assets/mediapipe/1.5.0/`, servido desde nuestro dominio). El video no se guarda ni sale del equipo; la política de seguridad de la página solo permite conectarse a lisa.iscit.com.mx.
+- **Solo desde el celular** (decisión de ISC, 22 dic 2026): cámara trasera y otra persona graba, igual que en la app. El servidor rechaza tomas de otra cámara. En computadora o tableta la página muestra un código QR para abrirla en el celular; ahí se puede hacer el registro, ver el avance, proponer palabras y borrar tomas.
+- Antes de enviar se revisan las animaciones de puntos y se puede repetir cada una.
+- Lógica en `site/js/contribuir-core.js` (sin DOM, con pruebas); pantalla en `site/js/contribuir.js`.
+
 ## 3. Conteo frente a lo que ya tenemos
 
 - `api/data/vocab_baseline.v1.json` guarda los signantes que ya teníamos por palabra (hoy 1: el signante del conjunto MSL-150 v46).

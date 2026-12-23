@@ -43,7 +43,7 @@ import mx.com.iscit.lisamx.ui.components.Paragraph
 import mx.com.iscit.lisamx.ui.theme.Brand
 
 @Composable
-private fun InfoPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun InfoPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     LisaScaffold(title, onBack) { mod ->
         Column(mod.verticalScroll(rememberScrollState()).padding(24.dp).widthIn(max = 640.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)) { content() }
@@ -84,13 +84,8 @@ fun PrivacyScreen(onBack: () -> Unit) = InfoPage("Privacidad", onBack) {
     Paragraph("**Sin cuenta.** No pedimos nombre, correo ni datos personales.")
     Paragraph("**Retención cero.** Las palabras reconocidas solo viven en pantalla mientras usas la cámara.")
     Paragraph("**Contribuir es opcional.** Solo en «Contribuir con mis señas», con tu cuenta y tu consentimiento expreso, la app procesa tus tomas dentro del teléfono y guarda únicamente los puntos de cuerpo y manos. **Nunca se guarda ni se envía video ni fotos.** Revisas la figura de puntos antes de enviarla; viaja cifrada, con tu código de contribuyente y no con tu nombre, a un almacenamiento privado en México, y se borra del teléfono al confirmarse. Puedes borrar tus tomas o retirar tu participación desde «Mi contribución».")
+    Paragraph("**Apoyos.** Si dejas un apoyo económico, Google Play hace el cobro. ISC no recibe tu nombre, tu correo ni los datos de tu tarjeta.")
     Paragraph("[Aviso de privacidad completo](${AppConfig.legal("privacidad")})")
-}
-
-@Composable
-fun SupportScreen(onBack: () -> Unit) = InfoPage("Apoya el desarrollo", onBack) {
-    Paragraph("Próximamente podrás dejar una propina voluntaria a Intelligence Software Consulting para apoyar el desarrollo de LISA Mx. La app es y seguirá siendo gratuita para todas las personas.")
-    Paragraph("No es un donativo deducible ni genera recibo fiscal.")
 }
 
 @Composable

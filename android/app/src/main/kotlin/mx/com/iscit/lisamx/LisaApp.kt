@@ -15,6 +15,7 @@ import mx.com.iscit.lisamx.data.FeatureFlags
 import mx.com.iscit.lisamx.data.Settings
 import mx.com.iscit.lisamx.data.VocabularyCatalogStore
 import mx.com.iscit.lisamx.platform.auth.AuthManager
+import mx.com.iscit.lisamx.platform.support.TipStore
 import java.lang.ref.WeakReference
 
 /** Aplicación: crea una sola vez los contratos, ajustes, sesión y almacenes (como `LisaMxApp.swift`). */
@@ -30,6 +31,7 @@ class LisaApp : Application() {
             if (FeatureFlags.CONTRIBUTE) container.auth.restore()
             container.vocabulary.refresh()
         }
+        if (FeatureFlags.SUPPORT_TIPS) container.tips.refresh()
     }
 }
 
@@ -43,6 +45,7 @@ class AppContainer(app: Application) {
     val auth = AuthManager(app, activityTracker)
     val contributions = ContributionStore(app, auth)
     val vocabulary = VocabularyCatalogStore(app)
+    val tips by lazy { TipStore(app, appScope) }
 }
 
 /** La actividad visible, para abrir el selector de cuentas de Google desde fuera de la UI. */

@@ -1,7 +1,7 @@
 {
-  "contract_version": "1.1.0-draft",
+  "contract_version": "1.2.0-draft",
   "description": "Reglas compartidas (iOS, Android, API) para que signantes contribuyan tomas de vocabulario. La API las devuelve en GET /api/app/session -> rules y las aplica en el servidor. Desde 1.1.0 la app NUNCA graba ni sube video: procesa la toma en el teléfono y sube solo un CSV de puntos.",
-  "consent_version": "2026-12-20",
+  "consent_version": "2026-12-23",
   "auth": {
     "web": "Azure Static Web Apps, proveedor Google (/.auth/login/google)",
     "app": "ID token de Google (iOS/Android) o Sign in with Apple (iOS) en el encabezado X-Lisa-Id-Token",
@@ -39,7 +39,7 @@
     "min_fps": 15,
     "min_valid_frame_ratio": 0.8,
     "valid_frame": "pose presente y al menos una mano (mismo filtro que el entrenamiento)",
-    "camera": "Siempre la cámara TRASERA: otra persona graba a quien signa (decisión del 21-dic-2026; no hay opción frontal al contribuir). Los puntos se calculan sobre la imagen SIN espejo; horizontal 16:9 preferido. Los mensajes de la guía van dirigidos a quien graba (message_back_es).",
+    "camera": "Siempre la cámara TRASERA: otra persona graba a quien signa (decisión del 21-dic-2026; no hay opción frontal al contribuir). Los puntos se calculan sobre la imagen SIN espejo; horizontal 16:9 preferido. Los mensajes de la guía van dirigidos a quien graba (message_back_es). En el SITIO (contribuir.html) también se graba solo desde el celular; POST /api/web/takes rechaza camera distinta de \"back\".",
     "keypoints": {
       "file": ".csv (text/csv), formato de la tesis LSM_DATA_02_TOTAL_CSV",
       "header": false,
@@ -62,6 +62,7 @@
       "server_validation": "al confirmar, la API descarga el CSV (<= 1 MB), exige 230 columnas numéricas, CLASSIFICATION = palabra, FRAME creciente y >= min_valid_frame_ratio cuadros con pose y mano; si no, lo borra y rechaza la toma"
     },
     "fps_definition": "cuadros CON PUNTOS por segundo (filas del CSV / duración); el detector corre en el mismo modo que Reconocer",
+    "web_start_and_end": "En el sitio la figura también debe estar en verde toda la toma, pero se permite empezar y terminar con las manos abajo: la toma guarda desde la primera hasta la última mano visible.",
     "framing_green_required": "La figura de la guía de encuadre debe estar en verde (ready) durante TODA la toma; si sale, la app corta y pide repetir. La guía ya tolera salidas de un instante (leave_ready_after_seconds).",
     "privacy": "Nunca se escribe video ni imagen a disco ni a la red. MediaPipe procesa cada cuadro en el dispositivo y la imagen se descarta."
   },
@@ -93,6 +94,12 @@
     "DELETE /api/app/clips/{id}": "borra un clip y descuenta",
     "POST /api/app/suggestions": "{word, meaning, region} -> {suggestionId}; luego 3 tomas con kind=suggestion",
     "DELETE /api/app/me": "revoca consentimiento, borra clips y cuenta",
+    "GET /api/web/session, /assignments, /clips, /suggestions": "lo mismo que /api/app/*, con la sesión de Google del sitio (Static Web Apps)",
+    "POST /api/web/takes": "toma grabada en el sitio: los metadatos de /api/app/uploads + csv en el mismo cuerpo. Se valida antes de guardar y queda igual que las de la app, con source = web",
+    "POST /api/web/suggestions, DELETE /api/web/clips/{id}": "como en la app; todas las escrituras del sitio exigen el encabezado X-Lisa-Web: 1",
+    "GET /api/admin/contributions": "solo panel: tomas aceptadas y rechazadas en revisión, con source web|ios|android; sin nombre ni correo",
+    "GET /api/admin/contributions/{signer}/{id}/points": "solo panel: CSV de puntos de la toma, para ver su animación",
+    "POST /api/admin/contributions/{signer}/{id}/review": "solo panel: {action: reject|restore}. Una toma rechazada deja de contar y el pipeline la omite",
     "GET /api/vocabulary/progress": "avance público agregado (base + palabras de la comunidad aceptadas)",
     "GET /api/vocabulary/catalog": "catálogo público {updatedAt, total, base, community, target, words:[{id, word, source: base|community, signers, target, addedAt?}]}; la app marca como 'reconoce' solo lo que trae su modelo y el resto como 'aprendiendo'",
     "GET /api/admin/proposals": "solo panel (Entra ID + LISA_ADMIN_EMAILS): propuestas agrupadas por palabra para la nube y la revisión",

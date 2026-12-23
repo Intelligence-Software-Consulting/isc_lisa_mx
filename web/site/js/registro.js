@@ -6,7 +6,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const qs = new URLSearchParams(location.search);
   const KEY = 'lisa-registro';
-  const CONSENT_VERSION = '2026-12-20'; // Debe coincidir con la versión publicada en legal/*.html y en api/shared/consents.js
+  const CONSENT_VERSION = '2026-12-23'; // Debe coincidir con la versión publicada en legal/*.html y en api/src/shared/logic.js
 
   const ESTADOS = ['Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua', 'Ciudad de México', 'Coahuila', 'Colima', 'Durango', 'Estado de México', 'Guanajuato', 'Guerrero', 'Hidalgo', 'Jalisco', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla', 'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco', 'Tamaulipas', 'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas', 'Vivo fuera de México'];
   $('#estado').insertAdjacentHTML('beforeend', ESTADOS.map(e => `<option>${e}</option>`).join(''));
@@ -62,6 +62,10 @@
     $('#who-n').textContent = user?.name || 'Cuenta de Google';
     $('#who-e').textContent = user?.userDetails || '';
     if (user?.name && !$('#nombre').value) $('#nombre').value = user.name;
+  }
+
+  function fillProfile(p) {
+    for (const k of ['nombre', 'estado', 'edad', 'relacion', 'anios', 'mano', 'comunidad', 'monto']) if (p[k]) $('#' + k).value = p[k];
   }
 
   async function whoAmI() {
@@ -144,7 +148,20 @@
       fillUser();
       try {
         const r = await fetch('/api/contributors/me');
-        if (r.ok) { const me = await r.json(); if (me?.contributorCode) { $('#code').textContent = me.contributorCode; state.ruta = me.ruta || state.ruta; state.step = 5; } }
+        if (r.ok) {
+          const me = await r.json();
+          if (me?.contributorCode) {
+            $('#code').textContent = me.contributorCode;
+            const wantsSign = me.ruta === 'apoyo' && ['signante', 'ambos'].includes(qs.get('ruta'));
+            if (me.needsConsent || wantsSign) {
+              // Ya tiene cuenta: solo confirma sus datos y acepta la versión vigente del consentimiento.
+              state.ruta = wantsSign ? 'ambos' : me.ruta;
+              fillProfile(me.perfil || {});
+              $('#renew').hidden = false;
+              if (state.step !== 4) state.step = 3;
+            } else { state.ruta = me.ruta || state.ruta; state.step = 5; }
+          }
+        }
       } catch {}
       if (state.step < 3) state.step = 3;
       if (state.step === 3) track('register_step', { step: '3', ruta: state.ruta });

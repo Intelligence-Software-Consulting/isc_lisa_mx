@@ -40,16 +40,64 @@
       'Enviarme el enlace', 'registro.html?ruta=apoyo');
   }));
 
-  // Selector de aportación.
-  let amount = '50';
+  // Aportaciones. Si la API dice que ya se cobra, el botón abre la página de pago de Stripe; si no, ofrece el registro.
+  // Con llaves de prueba en Azure, el pago simulado solo aparece en /?pagos=prueba#apoya.
   const pay = $('#pay');
-  $$('.tier').forEach(t => t.addEventListener('click', () => {
-    $$('.tier').forEach(x => x.setAttribute('aria-pressed', String(x === t)));
-    amount = t.dataset.amt;
-    pay.textContent = amount === 'otro' ? 'Elegir otro monto' : `Aportar $${amount} MXN`;
-  }));
-  pay?.addEventListener('click', () =>
-    open('Los pagos en línea abren pronto',
-      'Estamos preparando un pago seguro a nombre de Intelligence Software Consulting. Regístrate para apoyar y te avisamos en cuanto esté listo; guardaremos el monto que elegiste.',
-      'Registrarme para apoyar', 'registro.html?ruta=apoyo&monto=' + encodeURIComponent(amount)));
+  if (pay) {
+    const qs = new URLSearchParams(location.search);
+    const other = $('#otro'), input = $('#otro-monto'), msg = $('#pay-msg');
+    let choice = '50', online = false, test = false;
+    const say = text => { msg.textContent = text; msg.hidden = !text; };
+    const amount = () => choice === 'otro' ? Number(input.value) : Number(choice);
+    const label = () => {
+      const n = amount();
+      pay.textContent = n > 0 ? `Aportar $${n.toLocaleString('es-MX')} MXN` : 'Aportar';
+    };
+    $$('.tier').forEach(t => t.addEventListener('click', () => {
+      $$('.tier').forEach(x => x.setAttribute('aria-pressed', String(x === t)));
+      choice = t.dataset.amt;
+      other.hidden = choice !== 'otro';
+      say(''); label();
+      if (choice === 'otro') input.focus();
+    }));
+    input.addEventListener('input', () => { say(''); label(); });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') pay.click(); });
+
+    const ready = fetch('/api/donations/status').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(s => {
+      test = s.test === true && qs.get('pagos') === 'prueba';
+      online = s.live === true || test;
+      $$('.pay-on').forEach(e => { e.hidden = !online; });
+      $$('.pay-off').forEach(e => { e.hidden = online; });
+    });
+
+    pay.addEventListener('click', async () => {
+      const n = amount();
+      if (!Number.isInteger(n) || n < 10 || n > 50000) { say('Escribe un monto entre $10 y $50,000 MXN, sin centavos.'); input.focus(); return; }
+      pay.disabled = true; say('');
+      await ready;
+      if (!online) {
+        pay.disabled = false;
+        open('Los pagos en línea abren pronto',
+          'Estamos preparando un pago seguro a nombre de Intelligence Software Consulting. Regístrate para apoyar y te avisamos en cuanto esté listo; guardaremos el monto que elegiste.',
+          'Registrarme para apoyar', 'registro.html?ruta=apoyo&monto=' + encodeURIComponent(choice));
+        return;
+      }
+      pay.textContent = 'Abriendo el pago…';
+      try {
+        const r = await fetch('/api/donations/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ amount: n, test }) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error);
+        location.href = d.url;
+      } catch (e) {
+        say(e instanceof TypeError || !e.message ? 'No pudimos abrir el pago. Revisa tu conexión e intenta de nuevo.' : e.message);
+        pay.disabled = false; label();
+      }
+    });
+    // Al volver con «atrás» desde Stripe el navegador puede restaurar la página con el botón desactivado.
+    addEventListener('pageshow', e => { if (e.persisted) { pay.disabled = false; label(); } });
+
+    const back = qs.get('apoyo');
+    if (back === 'gracias') say('¡Gracias por apoyar a LISA Mx! Si elegiste efectivo o transferencia, tu apoyo se registra cuando completes el pago.');
+    if (back === 'cancelado') say('No se hizo ningún cobro. Puedes intentarlo de nuevo cuando quieras.');
+  }
 }

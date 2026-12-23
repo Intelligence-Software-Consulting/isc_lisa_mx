@@ -104,7 +104,7 @@ ios/
 
 - **Bienvenida y launch screen:** el launch screen es estático y nativo (fondo negro + logo). Después aparece una animación breve que no bloquea y se omite con Reduce Motion.
 - **Onboarding:** 4 páginas: propósito y alcance (no traduce conversaciones ni sustituye a intérpretes o atención médica), privacidad, permiso de cámara en contexto (con salida a Configuración si se negó) y tutorial opcional.
-- **Inicio:** «Comenzar a reconocer», Vocabulario (las 150 etiquetas reales con búsqueda), Acerca de, Privacidad y Configuración. «Apoya el desarrollo» está detrás de `FeatureFlags.supportTips = false`.
+- **Inicio:** «Comenzar a reconocer», Vocabulario (las 150 etiquetas reales con búsqueda), Acerca de, Privacidad y Configuración. «Apoya el desarrollo» cobra apoyos voluntarios con StoreKit (`Platform/Support/TipStore.swift`); al correr desde Xcode usa la tienda simulada `StoreKit/LisaMx.storekit`. Alta en las tiendas: `docs/apoyos_1hoja.pdf`.
 - **Reconocer:**
   - La cámara trasera es la predeterminada (modo intérprete). Los mensajes van dirigidos a quien sostiene el iPhone: «Acércate un poco», «Mueve el celular a la izquierda», «Pide que muestre las manos».
   - El botón de cámara cambia a la frontal para practicar. Solo la vista previa de la frontal se espeja; los cuadros que se analizan nunca (`mirror_model_input = false`).

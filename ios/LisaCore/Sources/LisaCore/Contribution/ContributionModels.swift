@@ -18,7 +18,7 @@ public struct ContributionRules: Codable, Sendable, Equatable {
 
     public init(minTakesPerLabel: Int = 3, maxTakesPerLabel: Int = 3, targetSignersPerLabel: Int = 10,
                 minDurationMs: Int = 800, maxDurationMs: Int = 4000, minFps: Double = 15,
-                minValidFrameRatio: Double = 0.8, consentVersion: String = "2026-12-20") {
+                minValidFrameRatio: Double = 0.8, consentVersion: String = "2026-12-23") {
         self.minTakesPerLabel = minTakesPerLabel; self.maxTakesPerLabel = maxTakesPerLabel
         self.targetSignersPerLabel = targetSignersPerLabel
         self.minDurationMs = minDurationMs; self.maxDurationMs = maxDurationMs

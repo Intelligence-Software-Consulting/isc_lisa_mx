@@ -44,6 +44,8 @@ __queuestorage__/
 
 # Modelos y pesos (privados)
 *.task
+# Excepción: el modelo público de MediaPipe que usa contribuir.html (no es un peso de LISA)
+!web/site/assets/mediapipe/*/holistic_landmarker.task
 *.weights.bin
 ml/experimental/
 

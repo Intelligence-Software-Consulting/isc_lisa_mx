@@ -125,6 +125,7 @@ dependencies {
     implementation(libs.androidx.credentials.play)
     implementation(libs.googleid)
     implementation(libs.androidx.browser)
+    implementation(libs.play.billing)
     implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)

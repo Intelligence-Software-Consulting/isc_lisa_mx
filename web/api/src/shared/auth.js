@@ -43,4 +43,13 @@ async function appPrincipal(request) {
   }
 }
 
-module.exports = { AuthError, webPrincipal, appPrincipal };
+/**
+ * Escrituras desde el sitio (/api/web/*): además de la sesión exigimos un encabezado propio. Otro sitio no puede
+ * mandarlo sin permiso CORS, así que nadie puede enviar tomas a nombre de una persona con su sesión abierta.
+ */
+function webWritePrincipal(request) {
+  if (request.headers.get('x-lisa-web') !== '1') throw Object.assign(new AuthError('Solicitud no válida.'), { status: 403 });
+  return webPrincipal(request);
+}
+
+module.exports = { AuthError, webPrincipal, webWritePrincipal, appPrincipal };

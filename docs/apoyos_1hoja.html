@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>LISA Mx · Apoyos a la cuenta de ISC (1 hoja)</title>
+<style>
+@page{size:Letter;margin:10mm 11mm}
+*{box-sizing:border-box}
+body{font:8.6pt/1.32 "Helvetica Neue",Arial,sans-serif;color:#111;margin:0}
+h1{font-size:15pt;margin:0;color:#111}h1 b{color:#D9121B}
+.sub{color:#555;margin:2px 0 6px;font-size:8.3pt}
+.top{border-top:4px solid #D9121B;padding-top:5px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.blk{border:1px solid #ddd;border-radius:6px;padding:5px 8px;break-inside:avoid}
+.blk h2{font-size:9.6pt;margin:0 0 3px;display:flex;gap:6px;align-items:center}
+.n{background:#D9121B;color:#fff;border-radius:50%;width:16px;height:16px;display:inline-grid;place-items:center;font-size:8pt;flex:none}
+.once{font-weight:400;color:#777;font-size:7.6pt;margin-left:auto}
+ul{margin:0;padding-left:0;list-style:none}li{padding-left:13px;position:relative;margin:1px 0}
+li::before{content:"☐";position:absolute;left:0;top:-0.5px;font-size:8.5pt}
+code,pre{font-family:Menlo,Consolas,monospace;font-size:7.4pt}
+code{background:#f2f2f2;padding:0 2px;border-radius:2px}
+pre{background:#f2f2f2;margin:3px 0;padding:4px 6px;border-radius:4px;white-space:pre-wrap}
+.full{grid-column:1/-1}
+.warn{background:#fff4e0;border-color:#e8c27a}
+.go{background:#eaf6ee;border-color:#9fd3ae}
+.foot{margin-top:6px;color:#666;font-size:7.4pt;display:flex;justify-content:space-between}
+
+body{font-size:8pt;line-height:1.2}.cols{gap:5px 10px}.blk{padding:4px 8px}li{margin:2px 0}
+table{border-collapse:collapse;width:100%;margin:4px 0}td,th{border-bottom:1px solid #ddd;text-align:left;padding:2px 6px}
+.p li{padding-left:10px}.p li::before{content:"•"}
+</style></head><body>
+<div class="top"><div><h1><b>LISA Mx</b> · Que los apoyos lleguen a la cuenta de ISC</h1>
+<div class="sub">Stripe, Apple y Google cobran, descuentan su comisión y depositan al banco que registres aquí.</div></div>
+<div class="sub" style="text-align:right;white-space:nowrap">22 dic 2026</div></div>
+<div class="cols">
+<div class="blk full go"><h2><span class="n">1</span>Página web con el Stripe que ISC ya usa: puede cobrar antes que las tiendas <span class="once">una vez</span></h2><ul>
+<li>En dashboard.stripe.com, con la cuenta de ISC (la de vemiinvitación): Desarrolladores → Claves de API → crea una <b>clave secreta nueva</b> llamada LISA. No cambies ni borres las de los otros productos.</li>
+<li>Desarrolladores → Webhooks → agrega <b>otro</b> destino: <code>https://lisa.iscit.com.mx/api/donations/webhook</code> con <code>checkout.session.completed</code>, <code>checkout.session.async_payment_succeeded</code> y <code>charge.refunded</code>.</li>
+<li>Azure → <code>swa-lisa-mx</code> → Variables de entorno: <code>STRIPE_SECRET_KEY</code> (la clave) y <code>STRIPE_WEBHOOK_SECRET</code> (el secreto de ese webhook). Empieza con las de prueba y paga en <code>lisa.iscit.com.mx/?pagos=prueba#apoya</code>. Al poner las reales, el botón cobra. No subas estas claves a Git.</li>
+<li>El depósito al banco llega junto con el de los otros productos. En Stripe, los de LISA se filtran con el metadato <code>product = lisa</code>.</li></ul></div>
+<div class="blk full warn"><h2><span class="n">2</span>Las cuentas de las tiendas deben ser de ISC <span class="once">antes de las tiendas</span></h2><ul><li><b>Apple:</b> en developer.apple.com/account, revisa en los datos de la membresía que diga <b>organización</b> y la razón social de ISC.</li><li>Si está a tu nombre, el vendedor eres tú, no ISC. Pide el cambio a organización en developer.apple.com/contact (requiere el D-U-N-S de ISC).</li><li><b>Google:</b> Play Console dada de alta como organización a nombre de ISC.</li></ul></div>
+<div class="blk "><h2><span class="n">3</span>Apple: contrato, banco e impuestos <span class="once">una vez</span></h2><ul><li>Entra a appstoreconnect.apple.com con el <b>titular de la cuenta</b> y abre <b>Negocios</b> (Business).</li><li>Acepta el contrato de <b>apps de pago</b> (Paid Apps Agreement).</li><li>Agrega la <b>cuenta bancaria de ISC</b>. El titular debe escribirse igual que en el banco, sin acentos.</li><li>Impuestos de México: <b>RFC</b> y <b>Cédula de Identificación Fiscal</b> de ISC.</li><li>Impuestos de EE. UU.: responde el cuestionario y firma el formulario que te asigne.</li><li>El contrato debe quedar <b>Activo</b>. Sin eso los apoyos no aparecen en la app.</li></ul></div>
+<div class="blk "><h2><span class="n">4</span>Google: perfil de pagos y banco <span class="once">una vez</span></h2><ul><li>Play Console → Administrar cuenta → Configuración de apps → Monetización → <b>Perfil de pagos</b> → Crear.</li><li>Razón social y domicilio de ISC como en la constancia fiscal. <b>El país no se puede cambiar después.</b></li><li>Agrega y verifica la <b>cuenta bancaria de ISC</b> en México.</li><li>Completa la información fiscal que pida.</li></ul></div>
+<div class="blk full"><h2><span class="n">5</span>Los seis apoyos, iguales en las dos tiendas <span class="once">una vez</span></h2><table><tr><th>Identificador</th><th>Nombre</th><th>MXN</th><th>Identificador</th><th>Nombre</th><th>MXN</th></tr><tr><td><code>lisamx.apoyo.mini</code></td><td>Apoyo mini</td><td>$10</td><td><code>lisamx.apoyo.grande</code></td><td>Apoyo grande</td><td>$100</td></tr><tr><td><code>lisamx.apoyo.chico</code></td><td>Apoyo chico</td><td>$20</td><td><code>lisamx.apoyo.extra</code></td><td>Apoyo extra</td><td>$200</td></tr><tr><td><code>lisamx.apoyo.mediano</code></td><td>Apoyo mediano</td><td>$50</td><td><code>lisamx.apoyo.mega</code></td><td>Apoyo mega</td><td>$500</td></tr></table><ul><li>Copia los identificadores exactamente. <b>No se pueden cambiar ni reutilizar.</b> Las tiendas solo aceptan precios fijos; el monto libre está en la web.</li><li><b>Apple:</b> tu app → Monetización → Compras dentro de la app → + → <b>Consumible</b>. Agrega nombre en español (México), descripción, precio y captura de la pantalla «Apoya el desarrollo».</li><li><b>Google:</b> tu app → Monetizar con Play → Productos → Productos únicos → Crear → opción <b>Comprar</b> → precio → <b>Activar</b>. Antes hay que subir a una prueba la versión que ya trae los apoyos.</li></ul></div>
+<div class="blk "><h2><span class="n">6</span>Comisión de 15 % <span class="once">una vez</span></h2><ul><li><b>Apple:</b> inscribe a ISC en developer.apple.com/app-store/small-business-program/enroll. Es para ingresos de hasta 1 millón de USD al año.</li><li><b>Google:</b> crea el grupo de cuentas en Play Console y pulsa «Revisar e inscribirse» en Cuentas de desarrollador asociadas.</li></ul></div>
+<div class="blk "><h2><span class="n">7</span>Probar sin cobrar <span class="once">antes de publicar</span></h2><ul><li><b>iPhone, hoy:</b> corre la app desde Xcode. Usa una tienda simulada y no necesita App Store Connect.</li><li><b>iPhone, tienda real:</b> TestFlight, sin cargo.</li><li><b>Android:</b> versión de prueba instalada desde Google Play, con el correo del probador en «Prueba de licencias».</li></ul></div>
+<div class="blk go"><h2><span class="n">8</span>Publicar <span class="once"></span></h2><ul><li>En App Store Connect, agrega los seis apoyos a <b>la misma versión</b> de la app que envías a revisión. La primera vez es obligatorio.</li><li>Ya publicada, haz un apoyo real de $10 en cada tienda y búscalo en sus reportes de ventas.</li></ul></div>
+<div class="blk go p"><h2><span class="n">9</span>Cuándo llega el dinero</h2><ul>
+<li><b>Apple</b> deposita dentro de los 45 días posteriores al cierre de su mes fiscal, cuando el saldo supera <b>40 USD</b>. Con apoyos de $50 son alrededor de 20.</li>
+<li><b>Google</b> paga cada mes si se supera el mínimo configurado en el perfil de pagos.</li></ul></div>
+<div class="blk full p"><h2>Para el contador de ISC</h2><ul>
+<li>Son ingresos de ISC por ventas dentro de la app, no donativos. No dan deducibilidad a quien apoya.</li>
+<li>Apple entrega a las empresas mexicanas el IVA cobrado e ISC lo entera al SAT. También cobra IVA sobre su comisión, que puede ser acreditable. Conviene confirmar cómo facturar estos ingresos.</li></ul></div>
+</div>
+<div class="foot"><span>Fuentes: ayuda de Stripe, App Store Connect y Play Console, consultadas el 22 dic 2026. Los nombres de los menús pueden variar.</span><span>contacto@iscit.com.mx</span></div>
+</body></html>

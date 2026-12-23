@@ -7,6 +7,8 @@ web/
   site/                     sitio estático (Azure Static Web Apps)
     index.html              página de inicio
     registro.html           registro rápido con Google (5 pasos)
+    contribuir.html         grabar señas y proponer palabras desde el navegador (solo puntos)
+    assets/mediapipe/1.5.0/ MediaPipe Tasks (Apache 2.0) y su modelo público, servidos desde el sitio
     admin/                  panel de administración (Microsoft de ISC, rol admin)
     js/track.js             medición propia y anónima de visitas y clics
     legal/                  aviso de privacidad, consentimiento de imagen, términos
@@ -26,10 +28,10 @@ contracts/contribution_contract.v1.json   reglas compartidas iOS, Android y API
 |---|---|
 | Página, textos y diseño | Listo para publicar |
 | Botones App Store y Google Play | Simulados: abren un aviso de "muy pronto" |
-| Aportaciones económicas | Simuladas: guardan el monto de interés en el registro; no cobran |
+| Aportaciones económicas | Código listo con Stripe; no cobra hasta poner las llaves en Azure (ver «Pagos») |
 | Inicio de sesión con Google | Real al publicar en Azure (plan Standard) |
 | Registro y consentimientos | Real: API + Azure Table Storage |
-| Subida de clips y conteo | API lista y probada contra Azurite; falta la pantalla en la app |
+| Subida de tomas (CSV de puntos) y conteo | Real: desde iOS, Android y `contribuir.html` |
 | Panel de administración (`/admin/`) | Real al registrar la app en Entra ID (ver abajo); vista previa local con datos de ejemplo |
 | Medición de visitas y clics | Real: propia, anónima, sin cookies |
 | Textos legales | Borradores para revisión jurídica; campos en amarillo por completar |
@@ -79,6 +81,8 @@ Vista previa local con datos inventados: `cd web/site && python3 -m http.server 
 
 **Vocabulario propuesto por la comunidad.** Nube de palabras con lo que proponen los signantes desde la app (tamaño = personas distintas). Revísala cada cierto tiempo: el panel muestra la fecha de la última revisión y cuántas propuestas llegaron desde entonces. *Aceptar* la agrega al catálogo de la app (`GET /api/vocabulary/catalog`) y a las asignaciones, y mueve sus tomas a `vocabulario/{palabra}/` para que el pipeline las baje. *Descartar* la saca de la lista (vuelve si alguien más la propone). No requiere variables nuevas; la tabla `Vocabulary` se crea sola.
 
+**Contribuciones de señas.** Cada persona y palabra con sus tomas, de iPhone, Android y web. *Ver* repite la animación de puntos; *Rechazar* quita la toma del conteo y del entrenamiento (se puede restaurar). *Descargar índice* baja un CSV con la ruta de cada archivo aceptado.
+
 **Qué muestra:** visitantes únicos y páginas vistas por día, páginas, referentes y dispositivo; clics en App Store y Google Play;
 embudo de signantes (clic en contribuir → registro → Google → avisos → registro completo), estado de la comunidad y estados del país;
 embudo de apoyo (clic en apoyar → Aportar → registro de apoyo → pago confirmado), monto de interés y recaudado; clips aceptados,
@@ -88,8 +92,10 @@ espacio (según la API y el real del contenedor), crecimiento acumulado y cobert
 identifica con un hash de IP + navegador + día + sal secreta que cambia cada día y no guarda la IP. Robots y eventos desconocidos se descartan.
 Registros, clips y pagos salen de sus propias tablas (`Contributors`, `Clips`, `Donations`), no de los eventos.
 
-**Pagos:** siguen simulados (`LISA_PAYMENTS_LIVE` sin definir). La tabla `Donations` queda lista para que el webhook de la pasarela web y la
-verificación de StoreKit/Play Billing escriban `{ channel, amountMxn, status: 'paid', createdAt }`; el panel ya la suma.
+**Pagos:** Stripe Checkout (`api/src/functions/donations.js`), en la cuenta de ISC que comparten vemiinvitación, IRIS y Konyeka. Los de LISA llevan `metadata.product = "lisa"`. Se encienden solos al definir en Azure `STRIPE_SECRET_KEY` y `STRIPE_WEBHOOK_SECRET`.
+Con llaves de prueba el botón solo cobra (simulado) en `/?pagos=prueba#apoya` y esos pagos no suman en el panel. El webhook va a
+`https://lisa.iscit.com.mx/api/donations/webhook` con los eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded` y `charge.refunded`.
+Los apoyos de las apps se consultan en App Store Connect y Play Console. Pasos: `docs/apoyos_1hoja.pdf`.
 
 ### Activarlo (lo ejecutas tú)
 

@@ -1,0 +1,105 @@
+{
+  "identifier": "5A1C0E20",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "20.00",
+      "familyShareable": false,
+      "internalID": "6500000001",
+      "localizations": [
+        {
+          "description": "Un apoyo voluntario para LISA Mx",
+          "displayName": "Apoyo chico",
+          "locale": "es_MX"
+        }
+      ],
+      "productID": "lisamx.apoyo.chico",
+      "referenceName": "Apoyo chico",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "50.00",
+      "familyShareable": false,
+      "internalID": "6500000002",
+      "localizations": [
+        {
+          "description": "Ayuda a mejorar LISA Mx",
+          "displayName": "Apoyo mediano",
+          "locale": "es_MX"
+        }
+      ],
+      "productID": "lisamx.apoyo.mediano",
+      "referenceName": "Apoyo mediano",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "100.00",
+      "familyShareable": false,
+      "internalID": "6500000003",
+      "localizations": [
+        {
+          "description": "Un gran impulso para LISA Mx",
+          "displayName": "Apoyo grande",
+          "locale": "es_MX"
+        }
+      ],
+      "productID": "lisamx.apoyo.grande",
+      "referenceName": "Apoyo grande",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "10.00",
+      "familyShareable": false,
+      "internalID": "6500000004",
+      "localizations": [
+        {
+          "description": "Un apoyo voluntario para LISA Mx",
+          "displayName": "Apoyo mini",
+          "locale": "es_MX"
+        }
+      ],
+      "productID": "lisamx.apoyo.mini",
+      "referenceName": "Apoyo mini",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "200.00",
+      "familyShareable": false,
+      "internalID": "6500000005",
+      "localizations": [
+        {
+          "description": "Un gran impulso para LISA Mx",
+          "displayName": "Apoyo extra",
+          "locale": "es_MX"
+        }
+      ],
+      "productID": "lisamx.apoyo.extra",
+      "referenceName": "Apoyo extra",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "500.00",
+      "familyShareable": false,
+      "internalID": "6500000006",
+      "localizations": [
+        {
+          "description": "Un gran impulso para LISA Mx",
+          "displayName": "Apoyo mega",
+          "locale": "es_MX"
+        }
+      ],
+      "productID": "lisamx.apoyo.mega",
+      "referenceName": "Apoyo mega",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_locale": "es_MX",
+    "_storefront": "MEX"
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

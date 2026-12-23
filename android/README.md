@@ -69,4 +69,4 @@ Sube `versionCode` en `app/build.gradle.kts` en cada versión.
 
 - Paridad de puntos MediaPipe Android vs Python sin medir: usa Configuración → «Prueba con un video» y `ml/scripts/compare_parity.py`.
 - Paquete `mx.com.iscit.lisamx` provisional.
-- «Apoya el desarrollo» (Play Billing) apagado por interruptor, igual que en iOS.
+- «Apoya el desarrollo» usa Google Play Billing (`platform/support/TipStore.kt`). Solo cobra en una versión instalada desde Google Play con los seis productos `lisamx.apoyo.*` activos; ver `docs/apoyos_1hoja.pdf`.

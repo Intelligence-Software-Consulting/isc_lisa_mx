@@ -3,7 +3,7 @@
 
 Origen:  cuenta stlisamx, contenedor lisa-contrib, prefijo vocabulario/
          vocabulario/{palabra}/{signante}/{palabra}__{signante}__tNN__{id}.csv
-         (desde el 20-dic-2026 la app sube SOLO el CSV de puntos, formato de la tesis; las tomas
+         (desde el 20-dic-2026 la app, y desde el 23-dic la web, suben SOLO el CSV de puntos, formato de la tesis; las tomas
          anteriores y la carga inicial S-BASE0 son .mp4 [+ .keypoints.json])
          Por cada .csv se escribe al lado {id}.meta.json con los metadatos de la tabla Clips
          (image_aspect, fps, cámara): el CSV no los lleva.
@@ -68,7 +68,7 @@ def clip_status(table_account, auth):
     try:
         rows = az(["storage", "entity", "query", "-t", TABLE, "--account-name", table_account,
                    "--select", "status", "videoPath", "keypointsPath", "imageWidth", "imageHeight", "camera", "fps",
-                   "durationMs", "--num-results", "*"], auth)
+                   "durationMs", "source", "device", "--num-results", "*"], auth)
     except RuntimeError as e:
         print(f"AVISO: no se pudo leer la tabla {TABLE} en {table_account} ({str(e).splitlines()[-1] if str(e) else e}); "
               "se usan solo los blobs presentes.", file=sys.stderr)
@@ -83,7 +83,8 @@ def clip_status(table_account, auth):
         if kp.endswith(".csv"):
             w, h = r.get("imageWidth") or 0, r.get("imageHeight") or 0
             meta[kp] = {"image_width": w, "image_height": h, "image_aspect": (h / w) if w and h else None,
-                        "camera": r.get("camera"), "fps": r.get("fps"), "duration_ms": r.get("durationMs")}
+                        "camera": r.get("camera"), "fps": r.get("fps"), "duration_ms": r.get("durationMs"),
+                        "source": r.get("source"), "device": r.get("device")}
     return st, meta
 
 

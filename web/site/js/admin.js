@@ -98,7 +98,7 @@
       kpi('Clics en descargar', n(dl.ios + dl.android), `iOS ${n(dl.ios)} · Android ${n(dl.android)}`),
       kpi('Signantes registrados', n(s.total), `${n(signersDone)} nuevos en el periodo`),
       kpi('Recaudado', mxn.format(sup.raisedMxn), sup.paymentsLive ? `${n(sup.payments)} pagos` : 'Pagos simulados'),
-      kpi('Clips en la nube', n(c.accepted), `${bytes(c.storageBytes ?? c.bytes)} · +${n(c.newInRange)} en el periodo`),
+      kpi('Tomas en la nube', n(c.accepted), `${bytes(c.storageBytes ?? c.bytes)} · +${n(c.newInRange)} en el periodo`),
     ].join('');
 
     line($('#c-visitors'), 'Visitantes únicos', t.daily, 'visitors');
@@ -114,30 +114,30 @@
       <p class="small">${n(dl.visitors)} personas distintas hicieron clic en alguna tienda.</p>`;
 
     funnel($('#f-sig'), s.funnel);
-    $('#sig-status').innerHTML = mini('Activos', n(s.active)) + mini('Ya grabaron clips', n(s.recording)) + mini('En revisión', n(s.pending)) + mini('Retiraron su participación', n(s.revoked));
+    $('#sig-status').innerHTML = mini('Activos', n(s.active)) + mini('Ya grabaron tomas', n(s.recording)) + mini('En revisión', n(s.pending)) + mini('Retiraron su participación', n(s.revoked));
     rank($('#l-states'), s.byState);
     line($('#c-signers'), 'Signantes registrados (acumulado)', s.cumulative, 'count');
 
     $('#pay-tag').textContent = sup.paymentsLive ? 'En vivo' : 'Simulado';
     $('#pay-note').textContent = sup.paymentsLive
-      ? 'Pagos confirmados por la pasarela web y por las compras dentro de la app.'
-      : 'Los pagos todavía no cobran: el botón "Aportar" abre un aviso y el registro guarda el monto de interés. "Recaudado" se llenará cuando conectemos la pasarela y StoreKit.';
+      ? 'Pagos confirmados de la página web. Los apoyos hechos en las apps se consultan en App Store Connect y Play Console.'
+      : 'Los pagos todavía no cobran: el botón "Aportar" abre un aviso y el registro guarda el monto de interés. "Recaudado" se llenará al configurar las llaves de Stripe. Los apoyos de las apps se consultan en App Store Connect y Play Console.';
     funnel($('#f-sup'), sup.funnel);
     $('#sup-money').innerHTML = mini('Recaudado (total)', mxn.format(sup.raisedMxn)) + mini('En el periodo', mxn.format(sup.raisedInRangeMxn))
       + mini('Monto de interés registrado', mxn.format(sup.pledgedMxn)) + mini('Personas que apoyan', n(sup.supporters));
     rank($('#l-amounts'), sup.amounts.map(a => ({ ...a, key: a.key === 'otro' ? 'Otro monto' : `$${a.key} MXN` })));
 
-    $('#clip-stats').innerHTML = mini('Clips aceptados', n(c.accepted)) + mini('Espacio de clips', bytes(c.bytes))
-      + mini('Espacio real del contenedor', bytes(c.storageBytes)) + mini('Signantes con clips', n(c.signers))
-      + mini('Rechazados', n(c.rejected)) + mini('Subidas sin terminar', n(c.abandoned));
-    line($('#c-clips'), 'Clips (acumulado)', c.cumulative, 'count');
+    $('#clip-stats').innerHTML = mini('Tomas aceptadas', n(c.accepted)) + mini('Espacio de las tomas', bytes(c.bytes))
+      + mini('Espacio real del contenedor', bytes(c.storageBytes)) + mini('Signantes con tomas', n(c.signers))
+      + mini('Rechazadas', n(c.rejected)) + mini('Subidas sin terminar', n(c.abandoned));
+    line($('#c-clips'), 'Tomas (acumulado)', c.cumulative, 'count');
     line($('#c-bytes'), 'Espacio (acumulado)', c.cumulative, 'bytes', bytes);
     $('#lbl-stats').innerHTML = mini('Palabras en la meta (10 signantes)', `${n(c.labels.complete)} de ${n(c.labels.total)}`)
       + mini('Palabras con aportes de la comunidad', n(c.labels.withCommunity)) + mini('Signantes promedio por palabra', String(c.labels.avgSigners))
       + mini('Tomas de palabras propuestas', n(c.suggestions));
     rank($('#l-labels'), c.topLabels.map(l => ({ key: `${l.label.replace(/_/g, ' ')} · ${l.signers} signantes`, count: l.takes })));
 
-    $('#foot').textContent = `Datos desde el ${dt(d.since)} · actualizado el ${new Date(d.generatedAt).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}. Los totales de signantes, apoyos y clips son históricos; embudos y visitas corresponden al periodo.`;
+    $('#foot').textContent = `Datos desde el ${dt(d.since)} · actualizado el ${new Date(d.generatedAt).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })}. Los totales de signantes, apoyos y tomas son históricos; embudos y visitas corresponden al periodo.`;
   }
 
   async function load() {
@@ -171,7 +171,7 @@
     if (qs.get('demo') === '1') demo = true;
     if (demo) {
       $('#demo-note').hidden = false; $('#who').hidden = false; $('#who-e').textContent = 'vista de ejemplo';
-      show('dash'); loadVoc(); return load();
+      show('dash'); loadVoc(); loadCon(); return load();
     }
     if (!p) return show('gate-login');
     if (p.identityProvider !== 'aad') {
@@ -179,7 +179,7 @@
       return show('gate-denied');
     }
     $('#who').hidden = false; $('#who-e').textContent = p.userDetails || '';
-    show('dash'); load(); loadVoc();
+    show('dash'); load(); loadVoc(); loadCon();
   })();
 
   // ---------- Vocabulario propuesto por la comunidad ----------
@@ -298,6 +298,133 @@
     ];
     const rows = vocDemoRows;
     return { rows, lastReviewAt: '2026-12-15T18:00:00Z', newSinceReview: 23, accepted: rows.filter(r => r.status === 'accepted').length, reviewMinProposers: 3, minTakes: 3 };
+  }
+
+  // ---------- Contribuciones de señas (archivos de puntos de la app y de la web) ----------
+  const SOURCE = { web: 'Web', ios: 'iPhone', android: 'Android' };
+  const CONTEXT = { back: 'cámara trasera', front: 'cámara frontal' };
+  let con = null, conFilter = '', conLimit = 50, conStops = [], conOpen = null;
+
+  /** Una fila por persona y palabra, con sus tomas adentro. */
+  function conGroups() {
+    const m = new Map();
+    for (const r of con.rows) {
+      const k = `${r.signer}|${r.kind}|${r.label}`;
+      if (!m.has(k)) m.set(k, { key: k, word: r.word, signer: r.signer, kind: r.kind, takes: [], at: r.at });
+      m.get(k).takes.push(r);
+    }
+    return [...m.values()];
+  }
+  const ok = r => r.status === 'accepted';
+  function renderCon() {
+    const rows = con.rows.filter(ok), all = conGroups();
+    const complete = all.filter(g => g.kind === 'vocabulary' && g.takes.filter(ok).length >= con.minTakes);
+    $('#con-stats').innerHTML = mini('Desde la web', n(rows.filter(r => r.source === 'web').length)) + mini('Desde iPhone', n(rows.filter(r => r.source === 'ios').length))
+      + mini('Desde Android', n(rows.filter(r => r.source === 'android').length)) + mini('Personas', n(new Set(rows.map(r => r.signer)).size))
+      + mini('Palabras listas para entrenar', n(new Set(complete.map(g => g.word)).size)) + mini('Rechazadas al revisar', n(con.rows.length - rows.length));
+    const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const q = plain($('#con-q').value.trim());
+    const list = all.filter(g => (!conFilter || g.takes.some(t => t.source === conFilter)) && (!q || plain(g.word + ' ' + g.signer).includes(q)));
+    $('#con-rows').innerHTML = list.slice(0, conLimit).map(g => {
+      const good = g.takes.filter(ok).length, bad = g.takes.length - good;
+      return `<tr><td class="w"><b>${esc(g.word)}</b>${g.kind === 'suggestion' ? '<span class="st">Propuesta</span>' : ''}</td>
+        <td class="n">${esc(g.signer)}</td>
+        <td class="n">${good} de ${con.minTakes}${bad ? `<small class="muted"> · ${bad} ${bad === 1 ? 'rechazada' : 'rechazadas'}</small>` : ''}</td>
+        <td>${esc([...new Set(g.takes.map(t => SOURCE[t.source] || '—'))].join(', '))}</td>
+        <td class="n">${esc(dfull(g.at))}</td>
+        <td><div class="acts"><button class="btn btn-light btn-s" type="button" data-con="${esc(g.key)}">Ver</button></div></td></tr>`;
+    }).join('') || `<tr><td colspan="6" class="muted">${con.rows.length ? 'Nada coincide con esta búsqueda.' : 'Todavía no hay tomas de la comunidad.'}</td></tr>`;
+    $('#con-more').hidden = list.length <= conLimit;
+  }
+
+  async function loadCon() {
+    try {
+      if (demo) con ||= sampleCon();
+      else {
+        const r = await fetch('/api/admin/contributions', { headers: { accept: 'application/json' } });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Error ${r.status}`);
+        con = await r.json();
+      }
+      renderCon();
+    } catch (e) { $('#con-rows').innerHTML = `<tr><td colspan="6">No pudimos cargar las contribuciones: ${esc(e.message)}</td></tr>`; }
+  }
+
+  async function openCon(key) {
+    const g = conGroups().find(x => x.key === key); if (!g) return;
+    conOpen = key; conStops.forEach(f => f()); conStops = [];
+    $('#con-err').hidden = true;
+    $('#con-dlg-t').textContent = `${g.word} · ${g.signer}`;
+    $('#con-dlg-p').textContent = 'Animación de los puntos enviados. Comprueba que la seña corresponde a la palabra.';
+    const takes = [...g.takes].sort((a, b) => a.take - b.take || a.at.localeCompare(b.at));
+    $('#con-takes').innerHTML = takes.map((t, i) => `<figure class="${ok(t) ? '' : 'off'}"><canvas role="img" aria-label="Animación de la toma ${i + 1}"></canvas>
+      <figcaption>Toma ${i + 1} · ${(t.durationMs / 1000).toFixed(1)} s · ${Math.round(t.fps)} cuadros/s<br>${esc([SOURCE[t.source], CONTEXT[t.camera], t.device].filter(Boolean).join(' · '))}</figcaption>
+      <button class="btn btn-ghost btn-s" type="button" data-rev="${ok(t) ? 'reject' : 'restore'}" data-signer="${esc(t.signer)}" data-id="${esc(t.id)}">${ok(t) ? 'Rechazar' : 'Restaurar'}</button></figure>`).join('');
+    if (!$('#con-dlg').open) $('#con-dlg').showModal();
+    const core = await import('/js/contribuir-core.js');
+    await Promise.all(takes.map(async (t, i) => {
+      const fig = $$('#con-takes figure')[i];
+      try {
+        let csv = t.csv;
+        if (!csv) {
+          const r = await fetch(`/api/admin/contributions/${encodeURIComponent(t.signer)}/${encodeURIComponent(t.id)}/points`, { headers: { accept: 'application/json' } });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
+          csv = j.csv;
+        }
+        if (conOpen !== key || !fig.isConnected) return;
+        conStops.push(core.replay($('canvas', fig), core.fromCsv(csv), { aspect: t.imageWidth && t.imageHeight ? t.imageHeight / t.imageWidth : 9 / 16 }));
+      } catch (e) { $('figcaption', fig).append(` · ${e.message}`); }
+    }));
+  }
+  $('#con-rows').addEventListener('click', ev => { const b = ev.target.closest('[data-con]'); if (b) openCon(b.dataset.con); });
+  $('#con-takes').addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-rev]'); if (!b) return;
+    b.disabled = true;
+    try {
+      const { signer, id, rev } = b.dataset;
+      if (!demo) {
+        const r = await fetch(`/api/admin/contributions/${encodeURIComponent(signer)}/${encodeURIComponent(id)}/review`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ action: rev }) });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Error ${r.status}`);
+      }
+      con.rows.find(x => x.id === id && x.signer === signer).status = rev === 'reject' ? 'rejected' : 'accepted';
+      renderCon(); await openCon(conOpen);
+    } catch (e) { b.disabled = false; $('#con-err').textContent = e.message; $('#con-err').hidden = false; }
+  });
+  $('#con-close').addEventListener('click', () => $('#con-dlg').close());
+  $('#con-dlg').addEventListener('close', () => { conOpen = null; conStops.forEach(f => f()); conStops = []; });
+  $('#con-q').addEventListener('input', () => { conLimit = 50; if (con) renderCon(); });
+  $('#con-more').addEventListener('click', () => { conLimit += 100; renderCon(); });
+  $$('#con-filter button').forEach(b => b.addEventListener('click', () => {
+    conFilter = b.dataset.f; conLimit = 50;
+    $$('#con-filter button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    if (con) renderCon();
+  }));
+  $('#con-csv').addEventListener('click', () => {
+    if (!con) return;
+    const cols = ['path', 'kind', 'label', 'word', 'signer', 'take', 'source', 'camera', 'device', 'durationMs', 'fps', 'frames', 'validFrames', 'imageWidth', 'imageHeight', 'at'];
+    // Un apóstrofo delante evita que Excel ejecute como fórmula un texto que escribió otra persona.
+    const cell = v => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+    const csv = '\ufeff' + [cols, ...con.rows.filter(ok).map(r => cols.map(c => r[c]))].map(l => l.map(cell).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `contribuciones-lisa-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  function sampleCon() {
+    // Figura inventada: hombros, brazos y una mano que saluda.
+    const csv = phase => Array.from({ length: 45 }, (_, i) => {
+      const s = Math.sin(i / 5 + phase), pose = Array(100).fill('0.0'), hand = [];
+      const p = (j, x, y) => pose.splice(j * 4, 4, x, y, 0, 0.99);
+      p(0, 0.51, 0.29); p(2, 0.525, 0.27); p(5, 0.495, 0.27); p(7, 0.55, 0.28); p(8, 0.47, 0.28); p(9, 0.52, 0.33); p(10, 0.5, 0.33);
+      p(11, 0.6, 0.47); p(12, 0.42, 0.47); p(13, 0.63, 0.7); p(14, 0.36, 0.68); p(15, 0.6, 0.88); p(16, 0.36 + s * 0.03, 0.46); p(23, 0.57, 0.95); p(24, 0.45, 0.95);
+      for (let j = 0; j < 21; j++) { const f = Math.floor((j - 1) / 4), k = j ? ((j - 1) % 4) + 1 : 0; hand.push(0.36 + s * 0.03 + (j ? (f - 2) * 0.006 * k + s * 0.006 * k : 0), 0.44 - k * 0.032, 0); }
+      return [1, 'hola', i, i * 33, ...hand, ...Array(63).fill('0.0'), ...pose].join(',');
+    }).join('\n');
+    const rows = [];
+    [['hola', 'S-7K3Q9', 'web'], ['gracias', 'S-7K3Q9', 'web'], ['hospital', 'S-M4P2X', 'ios'], ['doctor', 'S-B81TZ', 'android'], ['Tamal', 'S-M4P2X', 'ios']].forEach(([word, signer, source], g) => {
+      for (let take = 1; take <= 3; take++) rows.push({ id: `${g}${take}`, signer, word, label: word.toLowerCase(), kind: word === 'Tamal' ? 'suggestion' : 'vocabulary', take, status: g === 3 && take === 3 ? 'rejected' : 'accepted', source,
+        camera: 'back', device: source === 'web' ? 'Web Chrome 143 Android GPU' : source === 'ios' ? 'iPhone16,1 iOS 27.2' : 'Google Pixel 9 Android 16', durationMs: 1450, fps: 30, frames: 45, validFrames: 45, imageWidth: 1280, imageHeight: 720, path: '', at: `2026-12-2${2 - (g >> 1)}T1${take}:00:00Z`, csv: csv(g + take) });
+    });
+    return { rows, minTakes: 3 };
   }
 
   // ---------- Datos de ejemplo (solo vista previa) ----------

@@ -15,7 +15,7 @@ const RULES = Object.freeze({
   minValidFrameRatio: 0.8,    // cuadros con pose + al menos una mano (igual que el filtro de entrenamiento)
   maxKeypointsBytes: 1024 * 1024, // un CSV de 4 s a 30 FPS pesa ~250 KB
   csvColumns: 230,            // VIDEO_SAMPLE, CLASSIFICATION, FRAME, TIMESTAMP + 226 (RH63 | LH63 | POSE100), como la tesis
-  consentVersion: '2026-12-20',
+  consentVersion: '2026-12-23',
   reviewMinProposers: 3,      // en el panel se resaltan las propuestas con al menos 3 personas distintas
 });
 
@@ -43,7 +43,7 @@ function validateRegistration(body) {
     relacion: str(p.relacion, 20) || null, anios: str(p.anios, 20) || null,
     mano: ['derecha', 'izquierda', 'ambas'].includes(p.mano) ? p.mano : null,
     comunidad: str(p.comunidad, 120) || null,
-    monto: ['20', '50', '100', 'otro'].includes(String(p.monto)) ? String(p.monto) : null,
+    monto: ['10', '20', '50', '100', 'otro'].includes(String(p.monto)) ? String(p.monto) : null,
   };
   if (perfil.nombre.length < 2) fail('Escribe tu nombre.');
   if (!ESTADOS.has(perfil.estado)) fail('Elige un estado válido.');
@@ -75,7 +75,7 @@ function validateClipRequest(req, { takesSoFar = 0, knownLabels = LABELS } = {})
   if (takesSoFar >= RULES.maxTakesPerLabel) fail('Ya tienes suficientes tomas de esta palabra. ¡Gracias!');
   const w = Math.round(Number(req.imageWidth)) || 0, h = Math.round(Number(req.imageHeight)) || 0;
   const camera = ['front', 'back'].includes(req.camera) ? req.camera : '';
-  return { kind, label: req.label, suggestionId: req.suggestionId, take: takesSoFar + 1, durationMs: d, fps, validFrameRatio: r,
+  return { kind, label: kind === 'vocabulary' ? req.label : undefined, suggestionId: kind === 'suggestion' ? req.suggestionId : undefined, take: takesSoFar + 1, durationMs: d, fps, validFrameRatio: r,
     imageWidth: w > 0 && w <= 8192 ? w : 0, imageHeight: h > 0 && h <= 8192 ? h : 0, camera };
 }
 
@@ -107,6 +107,27 @@ function validateKeypointsCsv(text, { classification } = {}) {
     if (hands && pose) valid++;
   }
   return { frames: rows.length, validFrames: valid, validRatio: valid / rows.length };
+}
+
+/** De dónde vino una toma: 'web' (contribuir.html), 'ios' o 'android'. Las tomas anteriores no traen `source`: se deduce del modelo. */
+function clipSource(c) {
+  if (c.source) return c.source;
+  return /iphone|ipad|ipod|\bios\b/i.test(c.device || '') ? 'ios' : c.device ? 'android' : '';
+}
+
+/**
+ * Lista de tomas para el panel, de la más nueva a la más antigua. Solo aceptadas y las que ISC rechazó al revisar
+ * (reason='review'); nunca lleva nombre ni correo, solo el código S-XXXXX.
+ */
+function contributionRows({ clips = [], suggestions = [], words = {} }) {
+  const sug = Object.fromEntries(suggestions.map(s => [s.rowKey, s.word]));
+  return clips.filter(c => c.status === 'accepted' || (c.status === 'rejected' && c.reason === 'review')).map(c => ({
+    id: c.rowKey, signer: c.partitionKey, kind: c.kind, label: c.label || c.suggestionId,
+    word: c.kind === 'suggestion' ? sug[c.suggestionId] || c.suggestionId : words[c.label] || String(c.label).replace(/_/g, ' '),
+    take: c.take, status: c.status, source: clipSource(c), camera: c.camera || '', device: c.device || '',
+    durationMs: c.durationMs || 0, fps: c.fps || 0, frames: c.frames || 0, validFrames: c.validFrames || 0,
+    imageWidth: c.imageWidth || 0, imageHeight: c.imageHeight || 0, path: c.keypointsPath || '', at: c.committedAt || c.createdAt || '',
+  })).sort((a, b) => b.at.localeCompare(a.at));
 }
 
 /** Ruta del clip en Blob Storage: organizado en la carpeta de su palabra. */
@@ -269,4 +290,4 @@ function feedbackSummary(rows) {
   return out;
 }
 
-module.exports = { RULES, validateFeedback, feedbackSummary, LABELS, labels, InputError, aggregateProposals, validateDecision, buildCatalog, validateRegistration, validateClipRequest, validateKeypointsCsv, clipPath, labelProgress, nextAssignments, newSignerCode, slugify };
+module.exports = { RULES, clipSource, contributionRows, validateFeedback, feedbackSummary, LABELS, labels, InputError, aggregateProposals, validateDecision, buildCatalog, validateRegistration, validateClipRequest, validateKeypointsCsv, clipPath, labelProgress, nextAssignments, newSignerCode, slugify };

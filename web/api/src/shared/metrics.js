@@ -117,7 +117,7 @@ function summarize({ days, events = [], contributors = [], clips = [], donations
     cumulative: cumulativeBy(live.filter(c => isSignerRoute(c.ruta)), c => c.createdAt, range),
   };
 
-  // Apoyo económico (pagos simulados hasta conectar la pasarela y StoreKit)
+  // Apoyo económico (pagos confirmados de la web; los de las apps se ven en cada tienda)
   const donateClicks = ev('donate_click');
   const supporters = live.filter(c => isMoneyRoute(c.ruta));
   const pledgeOf = c => { try { return Number(JSON.parse(c.perfil || '{}').monto) || 0; } catch { return 0; } };

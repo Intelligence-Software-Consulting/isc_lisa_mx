@@ -1,7 +1,7 @@
 import SwiftUI
 import LisaCore
 
-private struct InfoPage<Content: View>: View {
+struct InfoPage<Content: View>: View {
     let title: String
     @ViewBuilder var content: Content
     var body: some View {
@@ -16,7 +16,7 @@ private struct InfoPage<Content: View>: View {
     }
 }
 
-private struct Paragraph: View {
+struct Paragraph: View {
     let text: LocalizedStringKey
     init(_ text: LocalizedStringKey) { self.text = text }
     var body: some View {
@@ -58,15 +58,7 @@ struct PrivacyView: View {
             Paragraph("**Sin cuenta.** No pedimos nombre, correo ni datos personales.")
             Paragraph("**Retención cero.** Las palabras reconocidas solo viven en pantalla mientras usas la cámara.")
             Paragraph("**Contribuir es opcional.** Solo en «Contribuir con mis señas», con tu cuenta y tu consentimiento expreso, la app procesa tus tomas dentro del teléfono y guarda únicamente los puntos de cuerpo y manos. **Nunca se guarda ni se envía video ni fotos.** Revisas la figura de puntos antes de enviarla; viaja cifrada, con tu código de contribuyente y no con tu nombre, a un almacenamiento privado en México, y se borra del teléfono al confirmarse. Puedes borrar tus tomas o retirar tu participación desde «Mi contribución».")
-        }
-    }
-}
-
-struct SupportView: View {
-    var body: some View {
-        InfoPage(title: "Apoya el desarrollo") {
-            Paragraph("Próximamente podrás dejar una propina voluntaria a Intelligence Software Consulting para apoyar el desarrollo de LISA Mx. La app es y seguirá siendo gratuita para todas las personas.")
-            Paragraph("No es un donativo deducible ni genera recibo fiscal.")
+            Paragraph("**Apoyos.** Si dejas un apoyo económico, Apple hace el cobro. ISC no recibe tu nombre, tu correo ni los datos de tu tarjeta.")
         }
     }
 }

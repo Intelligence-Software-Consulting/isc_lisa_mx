@@ -95,6 +95,7 @@ def read_csv_take(path):
     dur = (ts[-1] - ts[0]) / 1000 if len(ts) > 1 else 0
     info = {"frames": int(len(k)), "fps": float((len(k) - 1) / dur) if dur > 0 else 0.0,
             "image_aspect": meta.get("image_aspect"), "camera": meta.get("camera"),
+            "capture_source": meta.get("source"), "device": meta.get("device"),
             "valid_frames": int(valid.sum()), "valid_ratio": float(valid.mean()) if len(k) else 0.0,
             "source": "app_csv", "classification": rows[0][1]}
     return k, info

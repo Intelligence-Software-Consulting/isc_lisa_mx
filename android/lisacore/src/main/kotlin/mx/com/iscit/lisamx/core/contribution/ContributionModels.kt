@@ -16,7 +16,7 @@ data class ContributionRules(
     /** Cuadros CON PUNTOS por segundo (ya no se graba video). */
     val minFps: Double = 15.0,
     val minValidFrameRatio: Double = 0.8,
-    val consentVersion: String = "2026-12-20",
+    val consentVersion: String = "2026-12-23",
 ) {
     companion object { val V1 = ContributionRules() }
 }

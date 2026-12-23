@@ -43,8 +43,9 @@ enum RecognitionModelChoice: String, CaseIterable, Identifiable {
 }
 
 enum FeatureFlags {
-    /// Propina StoreKit "Apoya el desarrollo" (hito 7). Apagada hasta configurar App Store Connect.
-    static let supportTips = false
+    /// «Apoya el desarrollo»: apoyos voluntarios con StoreKit (`TipStore`). Los productos se dan de alta en
+    /// App Store Connect; mientras no existan, la pantalla avisa que no están disponibles.
+    static let supportTips = true
     /// Botón "Escuchar" (voz del resultado). Oculto por decisión del usuario (15-dic): no es prioritario
     /// y no funcionaba bien. El código se conserva; poner en `true` para reactivarlo.
     static let speech = false

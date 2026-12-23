@@ -8,6 +8,7 @@ struct LisaMxApp: App {
     @State private var auth: AuthManager
     @State private var contributions: ContributionStore
     @State private var vocabulary = VocabularyCatalogStore()
+    @State private var tips = TipStore()
 
     init() {
         let auth = AuthManager()
@@ -22,9 +23,11 @@ struct LisaMxApp: App {
                 .environment(auth)
                 .environment(contributions)
                 .environment(vocabulary)
+                .environment(tips)
                 .onOpenURL { _ = AuthManager.handle(url: $0) }
                 .task { if FeatureFlags.contribute { await auth.restore() } }
                 .task { await vocabulary.refresh() }
+                .task { if FeatureFlags.supportTips { tips.start() } }
                 .preferredColorScheme(.dark)
                 .tint(Brand.red)
         }

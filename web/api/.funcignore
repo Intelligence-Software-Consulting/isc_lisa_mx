@@ -1,3 +1,4 @@
 test/
 local.settings*.json
 *.md
+test-support/

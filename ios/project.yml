@@ -18,6 +18,8 @@ settings:
     # El mismo ID va en Azure como GOOGLE_IOS_CLIENT_ID. Sin él, la app solo ofrece Sign in with Apple.
     GOOGLE_IOS_CLIENT_ID: "561723535202-i5ahg0jijpdlk6e7si14aunlptg4g67k.apps.googleusercontent.com" # 1234567890-abc123.apps.googleusercontent.com
     GOOGLE_REVERSED_CLIENT_ID: "com.googleusercontent.apps.561723535202-i5ahg0jijpdlk6e7si14aunlptg4g67k" # com.googleusercontent.apps.1234567890-abc123
+fileGroups:
+  - StoreKit   # solo pruebas, no se empaqueta en la app
 packages:
   LisaCore:
     path: LisaCore
@@ -89,3 +91,5 @@ schemes:
         LisaMx: all
     run:
       config: Debug
+      # Tienda simulada: al correr desde Xcode los apoyos se prueban sin cobrar. TestFlight y App Store no la usan.
+      storeKitConfiguration: StoreKit/LisaMx.storekit

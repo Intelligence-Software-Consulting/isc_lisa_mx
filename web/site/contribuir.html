@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Graba tus señas · LISA Mx</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="/assets/img/favicon.png">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/contribuir.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="LISA Mx, inicio"><img src="/assets/img/wordmark.png" alt="LSM·IA Mx, LISA Mx" width="440" height="137"></a>
+    <a class="btn btn-ghost" id="logout" href="/.auth/logout?post_logout_redirect_uri=/contribuir.html" style="margin-left:auto" hidden>Cerrar sesión</a>
+  </div>
+</header>
+
+<main class="wrap ctb" id="contenido">
+  <section id="gate" class="ctb-gate" aria-live="polite">
+    <h1 id="gate-t">Graba tus señas</h1>
+    <p class="lead" id="gate-p">Cargando…</p>
+    <a class="btn btn-red" id="gate-a" hidden></a>
+  </section>
+
+  <div id="dash" hidden>
+    <div class="ctb-head">
+      <h1>Graba tus señas</h1>
+      <p class="lead" id="lead">Elige una palabra y pide a otra persona que te grabe tres veces con la cámara trasera. Tu video no sale de este celular: solo se envían los puntos de tu cuerpo y tus manos.</p>
+      <div class="ctb-phone" id="on-phone" hidden>
+        <img src="/assets/img/qr_contribuir.svg" alt="Código QR que abre lisa.iscit.com.mx/contribuir.html" width="168" height="168">
+        <div><h2>Las señas se graban desde tu celular</h2><p>Escanea el código, entra con la misma cuenta de Google y pide a otra persona que te grabe. También puedes grabar en la app LISA Mx.</p><p>En esta pantalla puedes ver tu avance, proponer palabras y borrar tomas.</p></div>
+      </div>
+      <p class="muted" id="me"></p>
+      <p class="ctb-err" id="err" role="alert" hidden></p>
+    </div>
+
+    <div class="ctb-cols">
+      <section aria-labelledby="h-words">
+        <h2 id="h-words">Palabras</h2>
+        <label for="q">Busca una palabra</label>
+        <input type="text" id="q" autocomplete="off" placeholder="Por ejemplo, hospital">
+        <p class="hint" id="q-hint"></p>
+        <ul class="wl" id="words"></ul>
+      </section>
+
+      <div>
+        <section aria-labelledby="h-new">
+          <h2 id="h-new">Propón una palabra nueva</h2>
+          <form id="sug" novalidate>
+            <div class="field"><label for="s-word">Palabra</label><input type="text" id="s-word" maxlength="40" autocomplete="off"></div>
+            <div class="field"><label for="s-mean">Qué significa</label><textarea id="s-mean" maxlength="280" rows="2"></textarea></div>
+            <div class="field"><label for="s-reg">Dónde se usa (opcional)</label><input type="text" id="s-reg" maxlength="80" autocomplete="off" placeholder="Región, escuela o contexto"></div>
+            <p class="ctb-err" id="s-err" role="alert" hidden></p>
+            <p id="s-ok" role="status" hidden></p>
+            <button class="btn btn-light" id="s-send">Proponer</button>
+            <p class="hint">Después puedes grabarla desde tu celular. ISC revisa cada propuesta antes de agregarla.</p>
+          </form>
+          <ul class="wl" id="sugs"></ul>
+        </section>
+
+        <section aria-labelledby="h-mine">
+          <h2 id="h-mine">Lo que has enviado</h2>
+          <ul class="wl" id="mine"></ul>
+          <button class="ctb-link" type="button" id="revoke">Retirar mi participación</button>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap legal"><span>© 2026 Intelligence Software Consulting</span><span><a href="/legal/privacidad.html">Aviso de privacidad</a> · <a href="/legal/consentimiento.html">Consentimiento</a> · <a href="/legal/terminos.html">Términos</a></span></div>
+</footer>
+
+<dialog id="rec" class="rec" aria-labelledby="rec-w">
+  <div class="rec-stage" id="stage">
+    <video id="cam" playsinline muted></video>
+    <canvas id="guide" aria-hidden="true"></canvas>
+  </div>
+  <div class="rec-top">
+    <button class="rec-x" type="button" id="rec-x" aria-label="Cerrar">✕</button>
+    <div class="rec-word"><b id="rec-w"></b><span class="dots" id="rec-dots"></span></div>
+  </div>
+  <div class="rec-big" id="big" aria-live="assertive"></div>
+  <div class="rec-bar" id="bar" hidden><i></i></div>
+  <div class="rec-panel" id="panel"></div>
+</dialog>
+
+<dialog id="ask" aria-labelledby="ask-t">
+  <h3 id="ask-t"></h3>
+  <p id="ask-p"></p>
+  <div class="row"><button class="btn btn-red" type="button" id="ask-ok"></button><button class="btn btn-ghost" type="button" id="ask-no">Cancelar</button></div>
+</dialog>
+
+<script type="module" src="/js/contribuir.js"></script>
+<script src="/js/track.js" defer></script>
+</body>
+</html>

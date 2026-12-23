@@ -20,8 +20,8 @@ const T = { identities: 'Identities', contributors: 'Contributors', consents: 'C
 // Feedback: PK = modelId, RK = ms_aleatorio_i; label, correct, platform, appVersion, day, v (hash diario del visitante, sin IP).
 // Vocabulary: PK 'v', RK slug. Decisión del panel sobre palabras propuestas por la comunidad:
 // word (nombre visible), status accepted|rejected, decidedAt, decidedBy, note, proposersAtDecision, migratedClips.
-// Donations (futuro): PK 'd', RK id del pago; channel web|ios|android, amountMxn, status paid|refunded, provider, contributorId?, createdAt.
-// La escribirá el webhook de la pasarela web o la verificación de StoreKit/Play Billing; hoy los pagos son simulados.
+// Donations: PK 'd', RK id del pago; channel web|ios|android, amountMxn, status paid|refunded|test, refundedMxn?, provider, createdAt.
+// La escribe el webhook de Stripe (functions/donations.js). Los apoyos de las apps se consultan en App Store Connect y Play Console.
 
 async function get(name, pk, rk) {
   try { return await (await table(name)).getEntity(pk, rk); } catch (e) { if (e.statusCode === 404) return null; throw e; }

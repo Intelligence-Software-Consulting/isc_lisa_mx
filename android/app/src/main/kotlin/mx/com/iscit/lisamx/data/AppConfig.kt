@@ -23,8 +23,9 @@ object AppConfig {
 
 /** Interruptores de funciones aún no habilitadas (mismos que iOS). */
 object FeatureFlags {
-    /** "Apoya el desarrollo" con Google Play Billing. Apagado: aún no se implementa. */
-    const val SUPPORT_TIPS = false
+    /** «Apoya el desarrollo» con Google Play Billing (`TipStore`). Los productos se dan de alta en Play Console;
+     *  mientras no existan, la pantalla avisa que no están disponibles. */
+    const val SUPPORT_TIPS = true
     /** Botón "Escuchar" (voz). Oculto por decisión del usuario (15-dic). */
     const val SPEECH = false
     /** «Contribuir con mis señas». Necesita lisa.googleServerClientId en local.properties. */

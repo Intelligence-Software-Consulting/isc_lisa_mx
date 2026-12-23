@@ -76,7 +76,7 @@
         <h2>¿Cómo quieres participar?</h2>
         <p class="muted">Puedes elegir ambas cosas y cambiarlo después.</p>
         <div class="opts">
-          <label class="opt"><input type="radio" name="ruta" id="r-sign" value="signante"><span><b>Como signante</b><span>Grabo señas desde la app para enseñarle a LISA y propongo vocabulario nuevo.</span></span></label>
+          <label class="opt"><input type="radio" name="ruta" id="r-sign" value="signante"><span><b>Como signante</b><span>Grabo señas desde la app o desde esta página para enseñarle a LISA y propongo vocabulario nuevo.</span></span></label>
           <label class="opt"><input type="radio" name="ruta" id="r-money" value="apoyo"><span><b>Con una aportación</b><span>Apoyo económicamente al equipo de desarrollo.</span></span></label>
           <label class="opt"><input type="radio" name="ruta" id="r-both" value="ambos"><span><b>De las dos formas</b><span>Grabo señas y también apoyo con una aportación.</span></span></label>
         </div>
@@ -100,6 +100,7 @@
       <div class="step" data-s="3">
         <h2>Cuéntanos un poco de ti</h2>
         <p class="muted">Estos datos nos ayudan a que LISA aprenda de personas diversas. Nunca se publican con tu nombre.</p>
+        <p class="demo" id="renew" style="margin:0 0 18px" hidden>Ya tienes tu acceso. Confirma tus datos y, en el siguiente paso, acepta la versión actual del consentimiento.</p>
         <div class="who" id="who"><span><b id="who-n">Tu cuenta</b><span class="muted" id="who-e"></span></span></div>
         <div class="field"><label for="nombre">Nombre</label><input type="text" id="nombre" name="nombre" autocomplete="name" required></div>
         <div class="two">
@@ -115,7 +116,7 @@
           <div class="field"><label for="comunidad">Comunidad o asociación (opcional)</label><input type="text" id="comunidad" name="comunidad" placeholder="Por ejemplo, la asociación o escuela donde aprendiste"></div>
         </div>
         <div class="only-money">
-          <div class="field"><label for="monto">Aportación que te interesa</label><select id="monto" name="monto"><option value="20">$20 MXN</option><option value="50" selected>$50 MXN</option><option value="100">$100 MXN</option><option value="otro">Otro monto</option></select><p class="hint">Aún no cobramos nada. Te avisaremos cuando abran los pagos.</p></div>
+          <div class="field"><label for="monto">Aportación que te interesa</label><select id="monto" name="monto"><option value="10">$10 MXN</option><option value="20">$20 MXN</option><option value="50" selected>$50 MXN</option><option value="100">$100 MXN</option><option value="otro">Otro monto</option></select><p class="hint">Aún no cobramos nada. Te avisaremos cuando abran los pagos.</p></div>
         </div>
         <label class="check" for="mayor"><input type="checkbox" id="mayor" name="mayor"><span><b>Tengo 18 años o más</b><span>Por ahora solo pueden participar personas adultas.</span></span></label>
         <div class="err" id="err3"></div>
@@ -128,7 +129,7 @@
         <p class="muted">Lee y marca cada punto. Los marcados como obligatorios son necesarios para participar; los opcionales no cambian tu acceso.</p>
         <label class="check" for="c-priv"><input type="checkbox" id="c-priv" name="c-priv"><span><b>Aviso de privacidad <span class="req">Obligatorio</span></b><span>Leí el <a href="legal/privacidad.html" target="_blank" rel="noopener">aviso de privacidad integral</a> y acepto el tratamiento de mis datos para las finalidades necesarias.</span></span></label>
         <div class="only-sign">
-          <label class="check" for="c-img"><input type="checkbox" id="c-img" name="c-img"><span><b>Uso de mis señas para entrenar a LISA <span class="req">Obligatorio para signantes</span></b><span>Doy mi consentimiento expreso para que ISC guarde y use los puntos de cuerpo y manos que la app calcula en mi teléfono al grabar mis señas, solo para investigar, entrenar y evaluar los modelos de LISA Mx. La app no guarda ni envía video ni fotos. Leí el <a href="legal/consentimiento.html" target="_blank" rel="noopener">consentimiento de uso de mis señas</a>.</span></span></label>
+          <label class="check" for="c-img"><input type="checkbox" id="c-img" name="c-img"><span><b>Uso de mis señas para entrenar a LISA <span class="req">Obligatorio para signantes</span></b><span>Doy mi consentimiento expreso para que ISC guarde y use los puntos de cuerpo y manos que la app o esta página calculan en mi propio dispositivo al grabar mis señas, solo para investigar, entrenar y evaluar los modelos de LISA Mx. No se guarda ni se envía video ni fotos. Leí el <a href="legal/consentimiento.html" target="_blank" rel="noopener">consentimiento de uso de mis señas</a>.</span></span></label>
           <label class="check" for="c-terms"><input type="checkbox" id="c-terms" name="c-terms"><span><b>Términos de contribución <span class="req">Obligatorio para signantes</span></b><span>Acepto los <a href="legal/terminos.html" target="_blank" rel="noopener">términos de contribución</a>, incluida la licencia no exclusiva y gratuita sobre mis tomas.</span></span></label>
         </div>
         <div class="only-money">
@@ -145,13 +146,13 @@
         <div class="only-sign">
           <p class="muted">Tu usuario de contribuyente es:</p>
           <p class="code" id="code">S-0000</p>
-          <p class="muted">Guárdalo. Es tu identificador en la app y en las carpetas de vocabulario; ahí nunca aparece tu nombre.</p>
+          <p class="muted">Guárdalo. Es tu identificador en la app, en esta página y en las carpetas de vocabulario; ahí nunca aparece tu nombre.</p>
           <ol class="muted" style="margin:22px 0 0;padding-left:20px">
-            <li>Descarga LISA Mx cuando esté disponible en tu tienda.</li>
-            <li>Abre <b style="color:var(--ink)">Contribuir</b> y entra con esta misma cuenta de Google.</li>
-            <li>Graba tres veces cada seña que te proponga la app.</li>
-            <li>Sugiere palabras nuevas desde <b style="color:var(--ink)">Proponer vocabulario</b>.</li>
+            <li>Graba desde tu celular, en esta página o en la app LISA Mx, con esta misma cuenta de Google. Otra persona te graba con la cámara trasera.</li>
+            <li>Haz tres veces cada seña que te propongamos.</li>
+            <li>Propón las palabras que le hacen falta a tu comunidad.</li>
           </ol>
+          <div class="row" style="margin-top:26px"><a class="btn btn-red" href="contribuir.html">Grabar señas ahora</a></div>
         </div>
         <div class="only-money">
           <p class="muted" style="margin-top:12px">Te avisaremos por correo en cuanto abran las aportaciones en línea y en la app. Gracias por creer en un México más incluyente.</p>
@@ -167,7 +168,7 @@
   <div class="wrap legal"><span>© 2026 Intelligence Software Consulting</span><span><a href="legal/privacidad.html">Aviso de privacidad</a> · <a href="legal/consentimiento.html">Consentimiento</a> · <a href="legal/terminos.html">Términos</a></span></div>
 </footer>
 
-<script src="js/registro.js"></script>
+<script src="js/registro.js?v=20261223"></script>
 <script src="js/track.js" defer></script>
 </body>
 </html>

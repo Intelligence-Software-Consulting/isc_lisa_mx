@@ -59,8 +59,15 @@ app.http('contributorsMe', { route: 'contributors/me', methods: ['GET', 'DELETE'
   handler: handler(async req => {
     const p = webPrincipal(req);
     if (req.method === 'DELETE') return revoke(p);
-    return view(await S.contributorFor(p)) || {};
+    const c = await S.contributorFor(p);
+    const v = view(c);
+    // El sitio usa el perfil para no volver a pedirlo cuando cambia el consentimiento o alguien se suma como signante.
+    return v ? { ...v, perfil: JSON.parse(c.perfil || '{}') } : {};
   }) });
+
+// Sesión para grabar desde el sitio (contribuir.html): lo mismo que recibe la app.
+app.http('webSession', { route: 'web/session', methods: ['GET'], authLevel: 'anonymous',
+  handler: handler(async req => ({ contributor: view(await S.contributorFor(webPrincipal(req))), rules: RULES })) });
 
 // App (ID token de Google o Apple)
 app.http('appSession', { route: 'app/session', methods: ['GET'], authLevel: 'anonymous',

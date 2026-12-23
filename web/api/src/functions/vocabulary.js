@@ -3,7 +3,7 @@
 const { app } = require('@azure/functions');
 const crypto = require('node:crypto');
 const { handler, created, readJson } = require('../shared/http');
-const { appPrincipal, AuthError } = require('../shared/auth');
+const { appPrincipal, webPrincipal, webWritePrincipal, AuthError } = require('../shared/auth');
 const { RULES, InputError, slugify, LABELS, buildCatalog } = require('../shared/logic');
 const S = require('../shared/store');
 
@@ -30,9 +30,8 @@ app.http('vocabularyCatalog', { route: 'vocabulary/catalog', methods: ['GET'], a
     }
   } });
 
-app.http('appSuggest', { route: 'app/suggestions', methods: ['POST', 'GET'], authLevel: 'anonymous',
-  handler: handler(async req => {
-    const c = await S.contributorFor(await appPrincipal(req));
+const suggestions = (principal, source) => handler(async req => {
+    const c = await S.contributorFor(await principal(req));
     if (!c || c.status !== 'active') throw new AuthError('Regístrate como signante para proponer palabras.');
     if (req.method === 'GET') {
       const mine = await S.list(S.T.suggestions, S.odata`PartitionKey eq 's' and contributorId eq ${c.rowKey}`);
@@ -48,7 +47,10 @@ app.http('appSuggest', { route: 'app/suggestions', methods: ['POST', 'GET'], aut
     const decided = await S.get(S.T.vocabulary, 'v', slug);
     if (decided?.status === 'accepted') throw new InputError(`«${decided.word}» ya está en el vocabulario gracias a la comunidad. ¡Búscala y grábala!`);
     const id = `${slug.replace(/_/g, '-')}-${crypto.randomUUID().slice(0, 6)}`.slice(0, 40);
-    await S.create(S.T.suggestions, { partitionKey: 's', rowKey: id, word, slug, meaning, region, contributorId: c.rowKey, status: 'pending_takes', createdAt: new Date().toISOString() });
-    // La app sube después 3 tomas con kind='suggestion' y suggestionId=id. Se guardan en sugerencias/{id}/{signante}/.
+    await S.create(S.T.suggestions, { partitionKey: 's', rowKey: id, word, slug, meaning, region, contributorId: c.rowKey, status: 'pending_takes', source, createdAt: new Date().toISOString() });
+    // La app o el sitio suben después 3 tomas con kind='suggestion' y suggestionId=id. Se guardan en sugerencias/{id}/{signante}/.
     return created({ suggestionId: id, minTakes: RULES.minTakesPerLabel });
-  }) });
+  });
+app.http('appSuggest', { route: 'app/suggestions', methods: ['POST', 'GET'], authLevel: 'anonymous', handler: suggestions(appPrincipal, 'app') });
+app.http('webSuggest', { route: 'web/suggestions', methods: ['POST', 'GET'], authLevel: 'anonymous',
+  handler: suggestions(req => (req.method === 'GET' ? webPrincipal(req) : webWritePrincipal(req)), 'web') });
