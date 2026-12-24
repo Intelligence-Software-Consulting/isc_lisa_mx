@@ -2,7 +2,7 @@
 # Genera LisaMx.xcodeproj con:  xcodegen generate
 name: LisaMx
 options:
-  bundleIdPrefix: com.iscmx            # SUPOSICIÓN: cambiar al prefijo real de ISC en Apple Developer
+  bundleIdPrefix: com.iscmx            # el bundle id no se puede cambiar tras la primera subida a App Store Connect
   deploymentTarget:
     iOS: "17.0"
   developmentLanguage: es
@@ -10,9 +10,9 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    MARKETING_VERSION: "0.3.0"
-    CURRENT_PROJECT_VERSION: "1"
-    DEVELOPMENT_TEAM: ""               # Escribe tu Team ID o elígelo en Xcode > Signing
+    MARKETING_VERSION: "1.0.0"          # versión que se ve en App Store
+    CURRENT_PROJECT_VERSION: "1"         # súbelo (+1) en cada envío a App Store Connect
+    DEVELOPMENT_TEAM: 9HK33G2597         # equipo de firma usado en Xcode
     # Inicio de sesión con Google para contribuir (Google Cloud > proyecto lisa-mx > Credenciales >
     # ID de cliente de OAuth tipo iOS, con el bundle id de abajo). Pega aquí el ID y su versión invertida.
     # El mismo ID va en Azure como GOOGLE_IOS_CLIENT_ID. Sin él, la app solo ofrece Sign in with Apple.
@@ -66,7 +66,7 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: LISA Mx
-        INFOPLIST_KEY_NSCameraUsageDescription: "LISA Mx usa la cámara para reconocer señas de LSM en tu dispositivo. Solo si decides contribuir con tus señas, graba tus tomas y las envía después de que las revises."
+        INFOPLIST_KEY_NSCameraUsageDescription: "LISA Mx usa la cámara para reconocer señas de LSM dentro de tu teléfono. Si decides contribuir con tus señas, calcula los puntos de cuerpo y manos de cada toma y los envía solo cuando los confirmas. Nunca guarda ni envía video."
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UIRequiresFullScreen: YES
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
@@ -76,6 +76,10 @@ targets:
       properties:
         # API de contribución (web/api en Azure Static Web Apps).
         LisaAPIBaseURL: https://lisa.iscit.com.mx
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Solo usa HTTPS y el cifrado del sistema: exenta de documentación de exportación.
+        ITSAppUsesNonExemptEncryption: false
         GIDClientID: $(GOOGLE_IOS_CLIENT_ID)
         CFBundleURLTypes:
           - CFBundleURLName: google-sign-in

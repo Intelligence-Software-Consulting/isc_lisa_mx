@@ -118,12 +118,12 @@ class ContributionStore(context: Context, val auth: AuthManager) {
         return r
     }
 
-    /** Retira la participación: el servidor borra clips, conteo y registro; también las tomas pendientes. */
+    /** Elimina la cuenta: el servidor borra clips, conteo y registro; en el teléfono, las tomas pendientes y la sesión. */
     suspend fun revoke(): Boolean = try {
         client.revoke()
         uploader.discardAll()
+        auth.signOut()
         reset()
-        refresh()
         true
     } catch (e: Exception) {
         handle(e); false

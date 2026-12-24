@@ -38,7 +38,7 @@ enum RecognitionModelChoice: String, CaseIterable, Identifiable {
     var requiresLandscape: Bool { self == .v46 }
     var detail: String {
         self == .v46 ? "LSTM 64-128 v46 (contrato)"
-                     : "LSTM 64-128 re-entrenado con normalización corporal (experimental)"
+                     : "LSTM 64-128 con normalización corporal"
     }
 }
 

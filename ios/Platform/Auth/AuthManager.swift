@@ -177,6 +177,18 @@ final class AuthManager {
         clear()
     }
 
+    /// Al eliminar la cuenta: además de cerrar sesión, retira el permiso que la persona dio a LISA Mx en Google.
+    func disconnect() async {
+        #if canImport(GoogleSignIn)
+        if provider == .google {
+            await withCheckedContinuation { cont in
+                GIDSignIn.sharedInstance.disconnect { _ in cont.resume() } // sin red, basta con cerrar sesión
+            }
+        }
+        #endif
+        signOut()
+    }
+
     private func clear() {
         provider = nil; displayName = nil; email = nil; appleToken = nil
         for k in [Key.provider, Key.appleUser, Key.name, Key.email] { Keychain.set(nil, for: k) }

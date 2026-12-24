@@ -55,10 +55,15 @@ struct PrivacyView: View {
             Paragraph("**Procesamiento local.** Al reconocer y practicar, la cámara se analiza en tu dispositivo con MediaPipe y el modelo LSTM. No se envían imágenes ni puntos del cuerpo a ningún servidor.")
             Paragraph("**Respeto a la persona que signa.** En modo intérprete apuntas la cámara a otra persona: pídele permiso antes de usarla.")
             Paragraph("**Sin grabación al reconocer.** Reconocer y Practicar no graban, no guardan video y no conservan fotos.")
-            Paragraph("**Sin cuenta.** No pedimos nombre, correo ni datos personales.")
+            Paragraph("**Sin cuenta para reconocer.** Solo pedimos cuenta y datos si decides contribuir con tus señas.")
             Paragraph("**Retención cero.** Las palabras reconocidas solo viven en pantalla mientras usas la cámara.")
-            Paragraph("**Contribuir es opcional.** Solo en «Contribuir con mis señas», con tu cuenta y tu consentimiento expreso, la app procesa tus tomas dentro del teléfono y guarda únicamente los puntos de cuerpo y manos. **Nunca se guarda ni se envía video ni fotos.** Revisas la figura de puntos antes de enviarla; viaja cifrada, con tu código de contribuyente y no con tu nombre, a un almacenamiento privado en México, y se borra del teléfono al confirmarse. Puedes borrar tus tomas o retirar tu participación desde «Mi contribución».")
+            Paragraph("**Calificar es opcional.** Si marcas ✓ o ✗ al terminar una frase, se envía cada palabra, si acertó y las versiones de la app y del modelo, sin tu nombre, tu cuenta ni imágenes. Puedes desactivarlo en Configuración.")
+            Paragraph("**Contribuir es opcional.** Solo en «Contribuir con mis señas», con tu cuenta y tu consentimiento expreso, la app procesa tus tomas dentro del teléfono y guarda únicamente los puntos de cuerpo y manos. **Nunca se guarda ni se envía video ni fotos.** Revisas la figura de puntos antes de enviarla; viaja cifrada, con tu código de contribuyente y no con tu nombre, a un almacenamiento privado en México, y se borra del teléfono al confirmarse. Puedes borrar tus tomas o eliminar tu cuenta desde «Mi contribución».")
             Paragraph("**Apoyos.** Si dejas un apoyo económico, Apple hace el cobro. ISC no recibe tu nombre, tu correo ni los datos de tu tarjeta.")
+            Link("Aviso de privacidad completo", destination: AppConfig.legal("privacidad"))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Brand.white)
+                .underline()
         }
     }
 }

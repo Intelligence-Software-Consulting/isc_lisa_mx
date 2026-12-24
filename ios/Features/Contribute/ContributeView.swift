@@ -56,6 +56,12 @@ private struct SignInPanel: View {
             VStack(spacing: 22) {
                 Image(systemName: "hands.and.sparkles").font(.system(size: 52)).foregroundStyle(Brand.white)
                     .padding(.top, 24).accessibilityHidden(true)
+                if let notice = store.deletedNotice {
+                    Label(notice, systemImage: "checkmark.circle.fill")
+                        .font(.callout).foregroundStyle(Brand.white)
+                        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 14))
+                }
                 Text(auth.needsReauth ? "Confirma tu cuenta" : "Enséñale a LISA con tus señas")
                     .font(.title2.bold()).multilineTextAlignment(.center)
                 Text(auth.needsReauth

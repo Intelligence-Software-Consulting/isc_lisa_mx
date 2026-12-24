@@ -19,22 +19,6 @@ struct RegistrationView: View {
                 Text(intro).font(.subheadline).foregroundStyle(Brand.muted)
             }
 
-            Section("Cómo quieres participar") {
-                Picker("Participación", selection: $form.ruta) {
-                    Text(RegistrationForm.Ruta.signante.title).tag(RegistrationForm.Ruta.signante)
-                    Text(RegistrationForm.Ruta.ambos.title).tag(RegistrationForm.Ruta.ambos)
-                }
-                .pickerStyle(.inline)
-                .labelsHidden()
-                if form.ruta == .ambos {
-                    Picker("Aportación que te interesa", selection: $form.monto) {
-                        Text("$20 MXN").tag("20"); Text("$50 MXN").tag("50")
-                        Text("$100 MXN").tag("100"); Text("Otro monto").tag("otro")
-                    }
-                    Text("Aún no cobramos nada. Te avisaremos cuando abran los pagos.").font(.footnote).foregroundStyle(Brand.muted)
-                }
-            }
-
             Section("Perfil") {
                 TextField("Nombre", text: $form.nombre).textContentType(.name)
                 Picker("Estado donde vives", selection: $form.estado) {
@@ -69,7 +53,7 @@ struct RegistrationView: View {
             } header: {
                 Text("Opcional")
             } footer: {
-                Text("Puedes retirar tu participación cuando quieras desde «Mi contribución». Versión del aviso: \(store.rules.consentVersion).")
+                Text("Puedes eliminar tu cuenta y tus tomas cuando quieras desde «Mi contribución». Versión del aviso: \(store.rules.consentVersion).")
             }
 
             Section {
@@ -85,7 +69,7 @@ struct RegistrationView: View {
         .scrollContentBackground(.hidden)
         .onAppear {
             if form.nombre.isEmpty, let n = auth.displayName { form.nombre = n }
-            if mode == .becomeSigner { form.ruta = .ambos }
+            if mode == .becomeSigner { form.ruta = .ambos; form.monto = "" } // ya apoyaba: conserva esa ruta
         }
     }
 

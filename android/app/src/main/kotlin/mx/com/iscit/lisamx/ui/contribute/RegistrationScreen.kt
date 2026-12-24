@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,8 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -73,7 +70,7 @@ fun RegistrationScreen(mode: RegistrationMode) {
 
     LaunchedEffect(Unit) {
         if (form.nombre.isEmpty()) auth.displayName?.let { form = form.copy(nombre = it) }
-        if (mode == RegistrationMode.BECOME_SIGNER) form = form.copy(ruta = RegistrationForm.Ruta.AMBOS)
+        if (mode == RegistrationMode.BECOME_SIGNER) form = form.copy(ruta = RegistrationForm.Ruta.AMBOS, monto = "")
     }
     val intro = when (mode) {
         RegistrationMode.NEW -> "Un registro breve para que tus tomas cuenten. Solo personas mayores de 18 años."
@@ -84,23 +81,6 @@ fun RegistrationScreen(mode: RegistrationMode) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(intro, style = MaterialTheme.typography.bodyMedium, color = Brand.muted)
-
-        Header("Cómo quieres participar")
-        Group {
-            listOf(RegistrationForm.Ruta.SIGNANTE, RegistrationForm.Ruta.AMBOS).forEach { r ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).selectable(form.ruta == r, role = Role.RadioButton) { form = form.copy(ruta = r) }
-                    .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(r.title, color = Brand.white, modifier = Modifier.weight(1f))
-                    RadioButton(form.ruta == r, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = Brand.white))
-                }
-            }
-            if (form.ruta == RegistrationForm.Ruta.AMBOS) {
-                Picker("Aportación que te interesa", listOf(RegistrationForm.Option("20", "$20 MXN"), RegistrationForm.Option("50", "$50 MXN"),
-                    RegistrationForm.Option("100", "$100 MXN"), RegistrationForm.Option("otro", "Otro monto")), form.monto) { form = form.copy(monto = it) }
-                Text("Aún no cobramos nada. Te avisaremos cuando abran los pagos.", style = MaterialTheme.typography.bodySmall,
-                    color = Brand.muted, modifier = Modifier.padding(16.dp))
-            }
-        }
 
         Header("Perfil")
         Group {
@@ -135,7 +115,7 @@ fun RegistrationScreen(mode: RegistrationMode) {
             ConsentRow("Avisos por correo", "Quiero recibir noticias del lanzamiento y de nuevas palabras.",
                 Consent.NEWSLETTER in form.consents) { toggle(Consent.NEWSLETTER, it) }
         }
-        Text("Puedes retirar tu participación cuando quieras desde «Mi contribución». Versión del aviso: ${store.rules.consentVersion}.",
+        Text("Puedes eliminar tu cuenta y tus tomas cuando quieras desde «Mi contribución». Versión del aviso: ${store.rules.consentVersion}.",
             style = MaterialTheme.typography.bodySmall, color = Brand.muted)
 
         error?.let { Text(it, color = Brand.red) }

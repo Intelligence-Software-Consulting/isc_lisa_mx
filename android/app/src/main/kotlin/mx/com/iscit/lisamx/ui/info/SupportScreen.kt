@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import mx.com.iscit.lisamx.data.AppConfig
 import mx.com.iscit.lisamx.platform.support.TipStore
 import mx.com.iscit.lisamx.platform.support.TipStore.Phase
 import mx.com.iscit.lisamx.rememberContainer
@@ -75,8 +74,7 @@ fun SupportScreen(onBack: () -> Unit) {
         }
         PhaseMessage(store.phase)
         Paragraph("Tu apoyo no desbloquea funciones ni palabras: la app es la misma para todas las personas.")
-        Paragraph("Google Play hace el cobro con tu cuenta. ISC no recibe los datos de tu tarjeta. No es un donativo deducible de impuestos.")
-        Paragraph("[Términos de las aportaciones](${AppConfig.legal("terminos")})")
+        Paragraph("Google Play hace el cobro con tu cuenta y atiende los reembolsos. ISC no recibe los datos de tu tarjeta. No es un donativo deducible de impuestos.")
     }
 }
 

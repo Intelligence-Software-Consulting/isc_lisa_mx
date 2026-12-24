@@ -39,7 +39,7 @@ Pantalla nueva desde Inicio → **Contribuir con mis señas** (`Features/Contrib
 6. **Revisar y enviar.** La persona ve en bucle la animación de su figura de puntos (`SkeletonReplay`, lo único que se envía) y elige Enviar o Repetir. Nada se sube sin ese paso.
 7. **Subida.** `POST /api/app/uploads` → `PUT` del CSV de puntos (formato de la tesis, 230 columnas, sin video) a Blob con SAS → `POST …/commit`. Si no hay red, la toma queda en una cola cifrada (`Application Support/ContribucionesPendientes`, protección completa) y se reintenta al volver a la app. Se borra del teléfono al confirmarse.
 8. **Proponer palabra**: palabra, significado y región → 3 tomas con `kind = suggestion`.
-9. **Mi contribución**: clips enviados (deslizar para borrar), propuestas, cerrar sesión y **Retirar mi participación** (`DELETE /api/app/me`).
+9. **Mi contribución**: clips enviados (deslizar para borrar), propuestas, cerrar sesión y **Eliminar mi cuenta** (`DELETE /api/app/me`).
 
 La lógica sin cámara vive en `LisaCore/Contribution` y tiene pruebas (`swift test`): reglas del contrato, cliente de la API con errores en español, cola de subida que sobrevive a reinicios, control de calidad, corte automático y formato del CSV de puntos.
 

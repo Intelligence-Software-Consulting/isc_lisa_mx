@@ -17,6 +17,8 @@ final class ContributionStore {
     private(set) var pending: [PendingTake] = []
     private(set) var isLoading = false
     var errorMessage: String?
+    /// Confirmación tras eliminar la cuenta; se muestra en la pantalla de entrar.
+    private(set) var deletedNotice: String?
 
     var rules: ContributionRules { session?.rules ?? .v1 }
     var status: ContributorStatus? { session.map { ContributorStatus($0.contributor, rules: $0.rules) } }
@@ -39,6 +41,7 @@ final class ContributionStore {
     /// Sesión y, si la persona ya puede grabar, sus palabras, clips y propuestas.
     func refresh() async {
         guard auth.isSignedIn else { return }
+        deletedNotice = nil
         isLoading = true
         defer { isLoading = false }
         do {
@@ -121,13 +124,19 @@ final class ContributionStore {
 
     // MARK: Cuenta
 
-    /// Retira la participación: el servidor borra clips, conteo y registro. Se borran también las tomas pendientes.
+    /// Elimina la cuenta: el servidor borra clips, conteo y registro; en el teléfono se borran las tomas pendientes
+    /// y la sesión. Google se desvincula solo; con Apple la persona lo hace en Ajustes (TN3194, sin token guardado).
     func revoke() async -> Bool {
         do {
             try await client.revoke()
             await uploader.discardAll()
+            let usedApple = auth.provider == .apple
+            await auth.disconnect()
             reset()
-            await refresh()
+            errorMessage = nil
+            deletedNotice = usedApple
+                ? "Eliminamos tu cuenta y tus tomas. Para desvincular también tu cuenta de Apple, abre Ajustes › tu nombre › Iniciar sesión con Apple › LISA Mx y toca Dejar de usar."
+                : "Eliminamos tu cuenta y tus tomas."
             return true
         } catch {
             handle(error)

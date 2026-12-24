@@ -1,7 +1,7 @@
 import SwiftUI
 import LisaCore
 
-/// Clips enviados (con borrado uno a uno), propuestas, cerrar sesión y retirar la participación.
+/// Clips enviados (con borrado uno a uno), propuestas, cerrar sesión y eliminar la cuenta.
 struct MyContributionView: View {
     @Environment(ContributionStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -53,17 +53,17 @@ struct MyContributionView: View {
 
             Section {
                 Button("Cerrar sesión") { confirmSignOut = true }
-                Button("Retirar mi participación", role: .destructive) { confirmRevoke = true }
+                Button("Eliminar mi cuenta", role: .destructive) { confirmRevoke = true }
                     .disabled(working)
             } footer: {
-                Text("Al retirarte borramos tus tomas y tu registro de inmediato; las copias de respaldo se eliminan en un máximo de 30 días. Los modelos ya publicados no se pueden modificar.")
+                Text("Al eliminar tu cuenta borramos tus tomas y tu registro de inmediato; las copias de respaldo se eliminan en un máximo de 30 días. Los modelos ya publicados no se pueden modificar.")
             }
         }
         .navigationTitle("Mi contribución")
         .scrollContentBackground(.hidden)
         .background(Brand.black)
-        .confirmationDialog("¿Retirar tu participación?", isPresented: $confirmRevoke, titleVisibility: .visible) {
-            Button("Retirar y borrar mis tomas", role: .destructive) {
+        .confirmationDialog("¿Eliminar tu cuenta?", isPresented: $confirmRevoke, titleVisibility: .visible) {
+            Button("Eliminar cuenta y tomas", role: .destructive) {
                 Task {
                     working = true
                     if await store.revoke() { dismiss() }

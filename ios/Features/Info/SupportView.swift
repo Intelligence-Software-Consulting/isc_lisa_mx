@@ -27,11 +27,7 @@ struct SupportView: View {
             message
 
             Paragraph("Tu apoyo no desbloquea funciones ni palabras: la app es la misma para todas las personas.")
-            Paragraph("Apple hace el cobro con tu cuenta. ISC no recibe los datos de tu tarjeta. No es un donativo deducible de impuestos.")
-            Link("Términos de las aportaciones", destination: AppConfig.legal("terminos"))
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Brand.white)
-                .underline()
+            Paragraph("Apple hace el cobro con tu cuenta y atiende los reembolsos. ISC no recibe los datos de tu tarjeta. No es un donativo deducible de impuestos.")
         }
         .task { await tips.loadProducts() }
         .onDisappear { tips.dismissMessage() }

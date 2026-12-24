@@ -57,7 +57,7 @@ App LISA Mx ── pestaña "Contribuir"
 
 ### Mi contribución
 - Lista de tomas con borrar una a una (`DELETE /api/app/clips/{id}`).
-- **Retirar mi participación** (`DELETE /api/app/me`): confirma con texto claro de lo que pasa (borrado en ≤ 30 días, modelos ya publicados).
+- **Eliminar mi cuenta** en la app, «Retirar mi participación» en la web (`DELETE /api/app/me`): confirma con texto claro de lo que pasa (borrado en ≤ 30 días, modelos ya publicados).
 
 ## 2b. En la web (`contribuir.html`, 23 dic 2026)
 

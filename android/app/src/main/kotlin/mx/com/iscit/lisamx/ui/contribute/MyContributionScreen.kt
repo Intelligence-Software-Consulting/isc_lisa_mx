@@ -103,8 +103,8 @@ fun MyContributionScreen(onBack: () -> Unit, onLeft: () -> Unit) {
             item {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SecondaryButton("Cerrar sesión", { confirmSignOut = true })
-                    SecondaryButton("Retirar mi participación", { confirmRevoke = true }, enabled = !working)
-                    Text("Al retirarte borramos tus tomas y tu registro de inmediato; las copias de respaldo se eliminan en un máximo de 30 días. Los modelos ya publicados no se pueden modificar.",
+                    SecondaryButton("Eliminar mi cuenta", { confirmRevoke = true }, enabled = !working)
+                    Text("Al eliminar tu cuenta borramos tus tomas y tu registro de inmediato; las copias de respaldo se eliminan en un máximo de 30 días. Los modelos ya publicados no se pueden modificar.",
                         style = MaterialTheme.typography.bodySmall, color = Brand.muted)
                     store.errorMessage?.let { Text(it, color = Brand.red, style = MaterialTheme.typography.bodySmall) }
                 }
@@ -120,13 +120,13 @@ fun MyContributionScreen(onBack: () -> Unit, onLeft: () -> Unit) {
             dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Cancelar") } })
     }
     if (confirmRevoke) AlertDialog(onDismissRequest = { confirmRevoke = false },
-        title = { Text("¿Retirar tu participación?") },
+        title = { Text("¿Eliminar tu cuenta?") },
         text = { Text("Se borran todas tus tomas, tu conteo y tu registro. No se puede deshacer.") },
         confirmButton = {
             TextButton(onClick = {
                 confirmRevoke = false
                 scope.launch { working = true; if (store.revoke()) onLeft(); working = false }
-            }) { Text("Retirar y borrar mis tomas", color = Brand.red) }
+            }) { Text("Eliminar cuenta y tomas", color = Brand.red) }
         },
         dismissButton = { TextButton(onClick = { confirmRevoke = false }) { Text("Cancelar") } })
     if (confirmSignOut) AlertDialog(onDismissRequest = { confirmSignOut = false },
