@@ -6,10 +6,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const P = require('../src/shared/payments');
 
-test('montos: los fijos y cualquier otro entero entre 10 y 50 mil pesos', () => {
-  for (const n of [10, 20, 50, 100, 137, 50000]) assert.equal(P.parseAmount(n), n);
+test('montos: los fijos y cualquier otro entero entre 19 y 50 mil pesos', () => {
+  for (const n of [19, 49, 99, 199, 299, 137, 50000]) assert.equal(P.parseAmount(n), n);
   assert.equal(P.parseAmount('75'), 75);
-  for (const bad of [9, 0, -20, 50001, 10.5, '10.5', '', null, undefined, 'otro', NaN, Infinity, '1e3', [50], {}]) assert.throws(() => P.parseAmount(bad), P.PaymentError, String(bad));
+  for (const bad of [10, 18, 0, -20, 50001, 10.5, '10.5', '', null, undefined, 'otro', NaN, Infinity, '1e3', [50], {}]) assert.throws(() => P.parseAmount(bad), P.PaymentError, String(bad));
 });
 
 test('la configuración distingue cobro real, prueba y apagado', () => {

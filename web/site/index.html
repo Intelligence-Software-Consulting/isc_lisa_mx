@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=20261224">
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -240,7 +240,7 @@
         <h3>Quiero contribuir con $</h3>
         <p>Tu aportación sostiene al equipo de desarrollo: más signantes, más vocabulario, mejores modelos y nuevas funciones.</p>
         <ul>
-          <li>Aportaciones desde $20 MXN.</li>
+          <li>Aportaciones desde $19 MXN.</li>
           <li>Transparencia sobre en qué se usa cada peso.</li>
           <li>Reconocimiento opcional como persona que impulsa el proyecto.</li>
         </ul>
@@ -284,15 +284,16 @@
     <div class="card">
       <h3>Elige tu aportación</h3>
       <div class="tiers" role="group" aria-label="Monto de la aportación">
-        <button class="tier" type="button" data-amt="10" aria-pressed="false">$10<small>MXN</small></button>
-        <button class="tier" type="button" data-amt="20" aria-pressed="false">$20<small>MXN</small></button>
-        <button class="tier" type="button" data-amt="50" aria-pressed="true">$50<small>MXN</small></button>
-        <button class="tier" type="button" data-amt="100" aria-pressed="false">$100<small>MXN</small></button>
-        <button class="tier wide" type="button" data-amt="otro" aria-pressed="false"><small>Otro monto</small></button>
+        <button class="tier" type="button" data-amt="19" aria-pressed="false"><span>Un cafecito</span><b>$19<small>MXN</small></b></button>
+        <button class="tier" type="button" data-amt="49" aria-pressed="true"><span>Una mano</span><b>$49<small>MXN</small></b></button>
+        <button class="tier" type="button" data-amt="99" aria-pressed="false"><span>Dos manos</span><b>$99<small>MXN</small></b></button>
+        <button class="tier" type="button" data-amt="199" aria-pressed="false"><span>Un abrazo</span><b>$199<small>MXN</small></b></button>
+        <button class="tier" type="button" data-amt="299" aria-pressed="false"><span>Un aplauso</span><b>$299<small>MXN</small></b></button>
+        <button class="tier" type="button" data-amt="otro" aria-pressed="false"><span>Otro monto</span><b><small>Tú eliges</small></b></button>
       </div>
-      <div class="field otro" id="otro" hidden><label for="otro-monto">¿Cuánto quieres aportar? (pesos)</label><input type="number" id="otro-monto" inputmode="numeric" min="10" max="50000" step="1" placeholder="Desde 10"></div>
+      <div class="field otro" id="otro" hidden><label for="otro-monto">¿Cuánto quieres aportar? (pesos)</label><input type="number" id="otro-monto" inputmode="numeric" min="19" max="50000" step="1" placeholder="Desde 19"></div>
       <div class="row" style="margin-top:22px">
-        <button class="btn btn-red" type="button" id="pay" style="flex:1">Aportar $50 MXN</button>
+        <button class="btn btn-red" type="button" id="pay" style="flex:1">Aportar $49 MXN</button>
       </div>
       <p class="pay-msg" id="pay-msg" role="status" hidden></p>
       <p class="small" style="margin-top:16px">Las aportaciones las recibe Intelligence Software Consulting (ISC) para financiar el desarrollo de LISA Mx. No son donativos deducibles de impuestos. <span class="pay-off">Si prefieres, regístrate como persona que apoya y te avisamos en cuanto abran los pagos en línea.</span><span class="pay-on" hidden>El pago se hace en la página segura de Stripe; no vemos ni guardamos los datos de tu tarjeta.</span></p>
@@ -359,7 +360,7 @@
   <div class="row"><a class="btn btn-red" id="soon-cta" href="registro.html?ruta=apoyo">Enviarme el enlace</a><button class="btn btn-ghost" type="button" id="soon-x">Cerrar</button></div>
 </dialog>
 
-<script src="js/site.js"></script>
+<script src="js/site.js?v=20261224"></script>
 <script src="js/track.js" defer></script>
 </body>
 </html>

@@ -45,7 +45,9 @@
   const radio = { signante: '#r-sign', apoyo: '#r-money', ambos: '#r-both' }[state.ruta] || '#r-sign';
   $(radio).checked = true;
   $$('input[name=ruta]').forEach(r => r.addEventListener('change', () => { state.ruta = r.value; paint(); }));
-  if (state.monto) $('#monto').value = state.monto;
+  // Un monto que ya no está en la lista (registros anteriores) pasa a «Otro monto».
+  const setAmount = v => { const m = $('#monto'); m.value = v; if (m.selectedIndex < 0) m.value = 'otro'; };
+  if (state.monto) setAmount(state.monto);
 
   // Paso 2: Google vía Static Web Apps
   const back = `/registro.html?ruta=${encodeURIComponent(state.ruta)}`;
@@ -65,7 +67,8 @@
   }
 
   function fillProfile(p) {
-    for (const k of ['nombre', 'estado', 'edad', 'relacion', 'anios', 'mano', 'comunidad', 'monto']) if (p[k]) $('#' + k).value = p[k];
+    for (const k of ['nombre', 'estado', 'edad', 'relacion', 'anios', 'mano', 'comunidad']) if (p[k]) $('#' + k).value = p[k];
+    if (p.monto) setAmount(p.monto);
   }
 
   async function whoAmI() {

@@ -163,10 +163,10 @@ p{margin:0}
 @media(max-width:480px){.vlist li{grid-template-columns:96px minmax(0,1fr) 60px}}
 
 /* Apoyo económico */
-.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
-.tier{min-height:84px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 24px/1 var(--display);cursor:pointer;display:grid;place-items:center;gap:4px;padding:12px}
-.tier small{font:400 13px/1.2 var(--text);color:var(--soft)}
-.tiers .wide{grid-column:1/-1;min-height:60px}.tier.wide small{font-size:16px;color:var(--ink)}
+.tiers{display:grid;gap:10px;margin-top:28px}
+.tier{min-height:58px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 18px/1.2 var(--text);text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px}
+.tier b{font:600 22px/1 var(--display);white-space:nowrap}
+.tier small{font:400 13px/1.2 var(--text);color:var(--soft);margin-left:6px}
 .otro{margin-top:16px}.otro[hidden]{display:none}.pay-msg{margin-top:16px;padding:14px 16px;border-radius:14px;border:1px solid var(--line)}.pay-msg[hidden]{display:none}
 .tier[aria-pressed=true]{border-color:var(--red);background:rgba(217,18,27,.16)}
 .support{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
@@ -175,7 +175,7 @@ p{margin:0}
 .uses li{display:flex;gap:14px;align-items:flex-start;color:var(--muted)}
 .uses li b{color:var(--ink);font-weight:600}
 .uses svg{width:22px;height:22px;flex:none;margin-top:3px}
-@media(max-width:900px){.support{grid-template-columns:minmax(0,1fr)}.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.support{grid-template-columns:minmax(0,1fr)}}
 
 /* Preguntas */
 .faq{margin-top:40px;border-top:1px solid var(--line)}

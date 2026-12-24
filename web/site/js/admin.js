@@ -448,7 +448,7 @@
         total: sc, active: sc - 1, pending: 1, revoked: 1, recording: Math.round(sc * 0.6),
         byState: [{ key: 'Ciudad de México', count: Math.ceil(sc * 0.4) }, { key: 'Jalisco', count: Math.ceil(sc * 0.2) }, { key: 'Nuevo León', count: Math.ceil(sc * 0.15) }, { key: 'Puebla', count: Math.ceil(sc * 0.1) }], cumulative: scum },
       support: { paymentsLive: false, funnel: [{ label: 'Clic en "apoyar"', value: Math.round(vis * 0.04) }, { label: 'Clic en "Aportar"', value: Math.round(vis * 0.02) }, { label: 'Se registraron para apoyar', value: Math.round(vis * 0.004) }, { label: 'Aportaron (pago confirmado)', value: 0 }],
-        amounts: [{ key: '50', count: 21 }, { key: '100', count: 12 }, { key: '20', count: 9 }, { key: 'otro', count: 3 }], supporters: 14, pledgedMxn: 980, raisedMxn: 0, raisedInRangeMxn: 0, payments: 0 },
+        amounts: [{ key: '49', count: 21 }, { key: '99', count: 12 }, { key: '19', count: 9 }, { key: 'otro', count: 3 }], supporters: 14, pledgedMxn: 980, raisedMxn: 0, raisedInRangeMxn: 0, payments: 0 },
       clips: { accepted: cc, bytes: cb, storageBytes: cb * 1.04, newInRange: cc - 40, rejected: 6, abandoned: 3, suggestions: 9, signers: Math.round(sc * 0.6), cumulative: cum,
         labels: { total: 150, complete: 0, withCommunity: 31, avgSigners: 1.4 },
         topLabels: [['hola', 18, 3], ['gracias', 15, 3], ['doctor', 12, 2], ['hospital', 12, 2], ['familia', 9, 2]].map(([label, takes, signers]) => ({ label, takes, signers })) },

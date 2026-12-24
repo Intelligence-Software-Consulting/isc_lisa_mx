@@ -46,7 +46,7 @@
   if (pay) {
     const qs = new URLSearchParams(location.search);
     const other = $('#otro'), input = $('#otro-monto'), msg = $('#pay-msg');
-    let choice = '50', online = false, test = false;
+    let choice = '49', online = false, test = false;
     const say = text => { msg.textContent = text; msg.hidden = !text; };
     const amount = () => choice === 'otro' ? Number(input.value) : Number(choice);
     const label = () => {
@@ -72,7 +72,7 @@
 
     pay.addEventListener('click', async () => {
       const n = amount();
-      if (!Number.isInteger(n) || n < 10 || n > 50000) { say('Escribe un monto entre $10 y $50,000 MXN, sin centavos.'); input.focus(); return; }
+      if (!Number.isInteger(n) || n < 19 || n > 50000) { say('Escribe un monto entre $19 y $50,000 MXN, sin centavos.'); input.focus(); return; }
       pay.disabled = true; say('');
       await ready;
       if (!online) {

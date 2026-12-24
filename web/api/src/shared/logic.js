@@ -43,7 +43,7 @@ function validateRegistration(body) {
     relacion: str(p.relacion, 20) || null, anios: str(p.anios, 20) || null,
     mano: ['derecha', 'izquierda', 'ambas'].includes(p.mano) ? p.mano : null,
     comunidad: str(p.comunidad, 120) || null,
-    monto: ['10', '20', '50', '100', 'otro'].includes(String(p.monto)) ? String(p.monto) : null,
+    monto: ['19', '49', '99', '199', '299', 'otro'].includes(String(p.monto)) ? String(p.monto) : null,
   };
   if (perfil.nombre.length < 2) fail('Escribe tu nombre.');
   if (!ESTADOS.has(perfil.estado)) fail('Elige un estado válido.');

@@ -2,7 +2,7 @@
 'use strict';
 const crypto = require('node:crypto');
 
-const LIMITS = Object.freeze({ min: 10, max: 50000 }); // MXN. 10 es el mínimo que acepta Stripe.
+const LIMITS = Object.freeze({ min: 19, max: 50000 }); // MXN. 19 es el apoyo más chico de las apps.
 // La cuenta de Stripe de ISC es compartida (vemiinvitación, IRIS, Konyeka). Cada producto marca sus pagos con
 // metadata.product e ignora los avisos de los demás.
 const PRODUCT = 'lisa';
