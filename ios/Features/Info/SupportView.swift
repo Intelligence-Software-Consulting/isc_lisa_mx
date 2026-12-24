@@ -13,14 +13,7 @@ struct SupportView: View {
                 unavailable
             } else {
                 VStack(spacing: 12) {
-                    ForEach(tips.mainProducts) { TipButton(product: $0) }
-                    if !tips.otherProducts.isEmpty {
-                        Text("Otro monto").font(.headline).foregroundStyle(Brand.white)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 8)
-                            .accessibilityAddTraits(.isHeader)
-                        ForEach(tips.otherProducts) { TipButton(product: $0) }
-                    }
+                    ForEach(tips.products) { TipButton(product: $0) }
                 }
             }
 

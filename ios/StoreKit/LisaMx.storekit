@@ -3,93 +3,78 @@
   "nonRenewingSubscriptions": [],
   "products": [
     {
-      "displayPrice": "20.00",
+      "displayPrice": "49.00",
       "familyShareable": false,
       "internalID": "6500000001",
       "localizations": [
         {
           "description": "Un apoyo voluntario para LISA Mx",
-          "displayName": "Apoyo chico",
+          "displayName": "Una mano",
           "locale": "es_MX"
         }
       ],
       "productID": "lisamx.apoyo.chico",
-      "referenceName": "Apoyo chico",
+      "referenceName": "Una mano",
       "type": "Consumable"
     },
     {
-      "displayPrice": "50.00",
+      "displayPrice": "99.00",
       "familyShareable": false,
       "internalID": "6500000002",
       "localizations": [
         {
           "description": "Ayuda a mejorar LISA Mx",
-          "displayName": "Apoyo mediano",
+          "displayName": "Dos manos",
           "locale": "es_MX"
         }
       ],
       "productID": "lisamx.apoyo.mediano",
-      "referenceName": "Apoyo mediano",
+      "referenceName": "Dos manos",
       "type": "Consumable"
     },
     {
-      "displayPrice": "100.00",
+      "displayPrice": "199.00",
       "familyShareable": false,
       "internalID": "6500000003",
       "localizations": [
         {
           "description": "Un gran impulso para LISA Mx",
-          "displayName": "Apoyo grande",
+          "displayName": "Un abrazo",
           "locale": "es_MX"
         }
       ],
       "productID": "lisamx.apoyo.grande",
-      "referenceName": "Apoyo grande",
+      "referenceName": "Un abrazo",
       "type": "Consumable"
     },
     {
-      "displayPrice": "10.00",
+      "displayPrice": "19.00",
       "familyShareable": false,
       "internalID": "6500000004",
       "localizations": [
         {
           "description": "Un apoyo voluntario para LISA Mx",
-          "displayName": "Apoyo mini",
+          "displayName": "Un cafecito",
           "locale": "es_MX"
         }
       ],
       "productID": "lisamx.apoyo.mini",
-      "referenceName": "Apoyo mini",
+      "referenceName": "Un cafecito",
       "type": "Consumable"
     },
     {
-      "displayPrice": "200.00",
+      "displayPrice": "299.00",
       "familyShareable": false,
       "internalID": "6500000005",
       "localizations": [
         {
           "description": "Un gran impulso para LISA Mx",
-          "displayName": "Apoyo extra",
+          "displayName": "Un aplauso",
           "locale": "es_MX"
         }
       ],
       "productID": "lisamx.apoyo.extra",
-      "referenceName": "Apoyo extra",
-      "type": "Consumable"
-    },
-    {
-      "displayPrice": "500.00",
-      "familyShareable": false,
-      "internalID": "6500000006",
-      "localizations": [
-        {
-          "description": "Un gran impulso para LISA Mx",
-          "displayName": "Apoyo mega",
-          "locale": "es_MX"
-        }
-      ],
-      "productID": "lisamx.apoyo.mega",
-      "referenceName": "Apoyo mega",
+      "referenceName": "Un aplauso",
       "type": "Consumable"
     }
   ],

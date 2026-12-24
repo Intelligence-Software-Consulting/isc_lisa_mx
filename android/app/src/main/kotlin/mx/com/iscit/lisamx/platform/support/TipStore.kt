@@ -26,11 +26,8 @@ import kotlinx.coroutines.launch
  */
 class TipStore(context: Context, private val scope: CoroutineScope) {
     companion object {
-        /** No llevan el monto: una vez creados no se pueden cambiar; el precio se ajusta en cada tienda. */
-        private val MAIN_IDS = listOf("lisamx.apoyo.mini", "lisamx.apoyo.chico", "lisamx.apoyo.mediano", "lisamx.apoyo.grande")
-        /** «Otro monto»: las tiendas solo venden precios fijos, así que se ofrecen dos apoyos mayores. */
-        private val OTHER_IDS = listOf("lisamx.apoyo.extra", "lisamx.apoyo.mega")
-        val PRODUCT_IDS = MAIN_IDS + OTHER_IDS
+        /** No llevan el monto: una vez creados no se pueden cambiar; el nombre visible y el precio se ajustan en cada tienda. */
+        val PRODUCT_IDS = listOf("lisamx.apoyo.mini", "lisamx.apoyo.chico", "lisamx.apoyo.mediano", "lisamx.apoyo.grande", "lisamx.apoyo.extra")
     }
 
     data class Tip(val details: ProductDetails, val offerToken: String?, val name: String, val price: String, val micros: Long)
@@ -47,8 +44,6 @@ class TipStore(context: Context, private val scope: CoroutineScope) {
     /** De menor a mayor precio. */
     var tips by mutableStateOf<List<Tip>>(emptyList())
         private set
-    val mainTips get() = tips.filter { it.details.productId !in OTHER_IDS }
-    val otherTips get() = tips.filter { it.details.productId in OTHER_IDS }
     var isLoading by mutableStateOf(false)
         private set
     var phase by mutableStateOf<Phase>(Phase.Idle)

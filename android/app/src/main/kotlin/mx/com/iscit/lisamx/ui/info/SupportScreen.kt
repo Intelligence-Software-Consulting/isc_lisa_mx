@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -51,16 +50,10 @@ fun SupportScreen(onBack: () -> Unit) {
         Paragraph("LISA Mx es gratuita y lo seguirá siendo para todas las personas. Si quieres ayudar a que mejore, puedes dejar un apoyo voluntario a **Intelligence Software Consulting (ISC)**, el equipo que la desarrolla.")
         when {
             store.tips.isNotEmpty() -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                val button: @Composable (TipStore.Tip) -> Unit = { tip ->
+                store.tips.forEach { tip ->
                     TipButton(tip, busy = store.phase == Phase.Purchasing(tip.details.productId), enabled = !store.isPurchasing) {
                         if (activity != null) store.purchase(activity, tip)
                     }
-                }
-                store.mainTips.forEach { button(it) }
-                if (store.otherTips.isNotEmpty()) {
-                    Text("Otro monto", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Brand.white,
-                        modifier = Modifier.padding(top = 8.dp).semantics { heading() })
-                    store.otherTips.forEach { button(it) }
                 }
             }
             store.isLoading -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {

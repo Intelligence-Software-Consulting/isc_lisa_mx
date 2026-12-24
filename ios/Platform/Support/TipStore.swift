@@ -9,10 +9,8 @@ import StoreKit
 @Observable
 final class TipStore {
     /// Identificadores dados de alta en App Store Connect y Google Play. Una vez creados no se pueden
-    /// cambiar ni reutilizar, por eso no llevan el monto: el precio se ajusta en cada tienda.
-    static let productIDs = ["lisamx.apoyo.mini", "lisamx.apoyo.chico", "lisamx.apoyo.mediano", "lisamx.apoyo.grande"] + otherIDs
-    /// «Otro monto»: las tiendas solo venden precios fijos, así que se ofrecen dos apoyos mayores.
-    static let otherIDs = ["lisamx.apoyo.extra", "lisamx.apoyo.mega"]
+    /// cambiar ni reutilizar, por eso no llevan el monto: el nombre visible y el precio se ajustan en cada tienda.
+    static let productIDs = ["lisamx.apoyo.mini", "lisamx.apoyo.chico", "lisamx.apoyo.mediano", "lisamx.apoyo.grande", "lisamx.apoyo.extra"]
 
     enum Phase: Equatable {
         case idle
@@ -25,8 +23,6 @@ final class TipStore {
 
     /// De menor a mayor precio.
     private(set) var products: [Product] = []
-    var mainProducts: [Product] { products.filter { !Self.otherIDs.contains($0.id) } }
-    var otherProducts: [Product] { products.filter { Self.otherIDs.contains($0.id) } }
     private(set) var isLoading = false
     private(set) var phase: Phase = .idle
 
