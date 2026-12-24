@@ -2,6 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
 const P = require('../src/shared/payments');
 
 test('montos: los fijos y cualquier otro entero entre 10 y 50 mil pesos', () => {
@@ -23,6 +25,11 @@ test('la sesión de pago cobra en centavos de peso y regresa al sitio', () => {
   assert.equal(p.get('line_items[0][price_data][unit_amount]'), '13700');
   assert.equal(p.get('line_items[0][price_data][currency]'), 'mxn');
   assert.equal(p.get('success_url'), 'https://lisa.iscit.com.mx/?apoyo=gracias#apoya');
+  // El logo de LISA, no el de la cuenta de ISC; el archivo debe publicarse con el sitio.
+  assert.equal(p.get('branding_settings[icon][type]'), 'url');
+  const icon = new URL(p.get('branding_settings[icon][url]'));
+  assert.equal(icon.origin, 'https://lisa.iscit.com.mx');
+  assert.ok(fs.existsSync(path.join(__dirname, '../../site', icon.pathname)));
   // Sin esta marca, vemiinvitación tomaría el pago como suyo (cuenta de Stripe compartida).
   assert.equal(p.get('metadata[product]'), 'lisa');
   assert.equal(p.get('payment_intent_data[metadata][product]'), 'lisa');

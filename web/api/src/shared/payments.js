@@ -31,8 +31,9 @@ function checkoutParams({ amount, siteUrl, test = false }) {
   return new URLSearchParams({
     mode: 'payment', submit_type: 'pay', locale: 'es-419',
     'adaptive_pricing[enabled]': 'false',
-    // La cuenta se llama como otro producto de ISC: aquí se muestra LISA Mx.
+    // La cuenta de Stripe es de todo ISC: nombre, color y logo de LISA van en cada pago, sin tocar la cuenta.
     'branding_settings[display_name]': 'LISA Mx', 'branding_settings[button_color]': '#d9121b',
+    'branding_settings[icon][type]': 'url', 'branding_settings[icon][url]': `${siteUrl}/assets/img/stripe-lisa.png`,
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': 'mxn',
     'line_items[0][price_data][unit_amount]': String(amount * 100),
