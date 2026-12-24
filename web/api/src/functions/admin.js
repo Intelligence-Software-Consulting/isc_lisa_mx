@@ -1,3 +1,4 @@
+// Rutas bajo /api/panel/: Azure Functions reserva el prefijo "admin" y no registra rutas que empiecen así.
 // Panel de administración: métricas agregadas. Solo cuentas Microsoft de ISC listadas en LISA_ADMIN_EMAILS.
 // El tenant lo fija openIdIssuer en staticwebapp.config.json (solo cuentas de ISC pueden iniciar sesión con Microsoft).
 'use strict';
@@ -10,14 +11,14 @@ const S = require('../shared/store');
 
 class Forbidden extends Error { constructor(who) { super(`Esta cuenta (${who || 'sin sesión'}) no está en la lista de administradores de ISC.`); this.status = 403; } }
 function requireAdmin(req) {
-  // staticwebapp.config.json exige sesión en /api/admin/*; aquí se decide quién es administrador.
+  // staticwebapp.config.json exige sesión en /api/panel/*; aquí se decide quién es administrador.
   const raw = req.headers.get('x-ms-client-principal');
   const p = raw ? JSON.parse(Buffer.from(raw, 'base64').toString('utf8')) : null;
   if (!isAdmin(p, { adminEmails: process.env.LISA_ADMIN_EMAILS })) throw new Forbidden(p?.userDetails);
   return p;
 }
 
-app.http('adminSummary', { route: 'admin/summary', methods: ['GET'], authLevel: 'anonymous',
+app.http('adminSummary', { route: 'panel/summary', methods: ['GET'], authLevel: 'anonymous',
   handler: handler(async req => {
     const p = requireAdmin(req);
     const days = [7, 30, 90, 365].includes(Number(new URL(req.url).searchParams.get('days'))) ? Number(new URL(req.url).searchParams.get('days')) : 30;
@@ -56,7 +57,7 @@ async function proposalsData() {
   };
 }
 
-app.http('adminProposals', { route: 'admin/proposals', methods: ['GET'], authLevel: 'anonymous',
+app.http('adminProposals', { route: 'panel/proposals', methods: ['GET'], authLevel: 'anonymous',
   handler: handler(async req => {
     requireAdmin(req);
     const { _suggestions, ...d } = await proposalsData();
@@ -89,7 +90,7 @@ async function migrateSuggestionTakes(slug, suggestions) {
   return moved;
 }
 
-app.http('adminProposalDecision', { route: 'admin/proposals/{slug}/decision', methods: ['POST'], authLevel: 'anonymous',
+app.http('adminProposalDecision', { route: 'panel/proposals/{slug}/decision', methods: ['POST'], authLevel: 'anonymous',
   handler: handler(async req => {
     const p = requireAdmin(req);
     const d = validateDecision(req.params.slug, await readJson(req));
@@ -115,7 +116,7 @@ app.http('adminProposalDecision', { route: 'admin/proposals/{slug}/decision', me
 // --- Contribuciones: archivos de puntos que llegan de iPhone, Android y la web ---
 // El panel solo ve puntos y el código S-XXXXX; el entrenamiento corre aparte (ml/pipeline) y omite lo que aquí se rechace.
 
-app.http('adminContributions', { route: 'admin/contributions', methods: ['GET'], authLevel: 'anonymous',
+app.http('adminContributions', { route: 'panel/contributions', methods: ['GET'], authLevel: 'anonymous',
   handler: handler(async req => {
     requireAdmin(req);
     const [clips, suggestions, decided] = await Promise.all([
@@ -132,7 +133,7 @@ async function findTake(req) {
 }
 
 /** Puntos de una toma, para ver su animación en el panel. */
-app.http('adminTakePoints', { route: 'admin/contributions/{signer}/{id}/points', methods: ['GET'], authLevel: 'anonymous',
+app.http('adminTakePoints', { route: 'panel/contributions/{signer}/{id}/points', methods: ['GET'], authLevel: 'anonymous',
   handler: handler(async req => {
     requireAdmin(req);
     const clip = await findTake(req);
@@ -142,7 +143,7 @@ app.http('adminTakePoints', { route: 'admin/contributions/{signer}/{id}/points',
   }) });
 
 /** Rechazar una toma que no corresponde a la palabra (deja de contar y el pipeline la omite) o restaurarla. */
-app.http('adminTakeReview', { route: 'admin/contributions/{signer}/{id}/review', methods: ['POST'], authLevel: 'anonymous',
+app.http('adminTakeReview', { route: 'panel/contributions/{signer}/{id}/review', methods: ['POST'], authLevel: 'anonymous',
   handler: handler(async req => {
     const p = requireAdmin(req);
     const action = (await readJson(req))?.action;

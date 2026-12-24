@@ -27,7 +27,7 @@
       "statusCode": 404
     },
     {
-      "route": "/api/admin/*",
+      "route": "/api/panel/*",
       "allowedRoles": [
         "authenticated"
       ]

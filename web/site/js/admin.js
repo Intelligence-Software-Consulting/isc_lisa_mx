@@ -1,4 +1,4 @@
-// LISA Mx · panel de administración. Entra con Microsoft (Entra ID de ISC); los datos vienen de /api/admin/summary (rol admin).
+// LISA Mx · panel de administración. Entra con Microsoft (Entra ID de ISC); los datos vienen de /api/panel/summary (rol admin).
 // Sin servidor (vista previa local) o con ?demo=1 muestra datos de ejemplo.
 {
   const $ = (s, r = document) => r.querySelector(s);
@@ -145,7 +145,7 @@
     $$('.seg button[data-days]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.days === days)));
     if (demo) return render(sample(days));
     try {
-      const r = await fetch(`/api/admin/summary?days=${days}`, { headers: { accept: 'application/json' }, redirect: 'manual' });
+      const r = await fetch(`/api/panel/summary?days=${days}`, { headers: { accept: 'application/json' }, redirect: 'manual' });
       if (r.status === 403 || r.type === 'opaqueredirect' || r.status === 401) {
         const msg = (await r.json().catch(() => ({}))).error;
         if (msg) $('#denied-t').textContent = msg + ' Pide a ISC que agregue tu correo en LISA_ADMIN_EMAILS.';
@@ -221,7 +221,7 @@
   async function loadVoc() {
     try {
       if (demo) { voc = sampleVoc(); return renderVoc(); }
-      const r = await fetch('/api/admin/proposals', { headers: { accept: 'application/json' } });
+      const r = await fetch('/api/panel/proposals', { headers: { accept: 'application/json' } });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Error ${r.status}`);
       voc = await r.json(); renderVoc();
     } catch (e) {
@@ -269,7 +269,7 @@
         r.needsReview = r.status === 'pending';
         voc.accepted = voc.rows.filter(x => x.status === 'accepted').length; voc.lastReviewAt = now; voc.newSinceReview = 0;
       } else {
-        const res = await fetch(`/api/admin/proposals/${encodeURIComponent(pending.slug)}/decision`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) });
+        const res = await fetch(`/api/panel/proposals/${encodeURIComponent(pending.slug)}/decision`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) });
         if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Error ${res.status}`);
         await loadVoc();
       }
@@ -341,7 +341,7 @@
     try {
       if (demo) con ||= sampleCon();
       else {
-        const r = await fetch('/api/admin/contributions', { headers: { accept: 'application/json' } });
+        const r = await fetch('/api/panel/contributions', { headers: { accept: 'application/json' } });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Error ${r.status}`);
         con = await r.json();
       }
@@ -366,7 +366,7 @@
       try {
         let csv = t.csv;
         if (!csv) {
-          const r = await fetch(`/api/admin/contributions/${encodeURIComponent(t.signer)}/${encodeURIComponent(t.id)}/points`, { headers: { accept: 'application/json' } });
+          const r = await fetch(`/api/panel/contributions/${encodeURIComponent(t.signer)}/${encodeURIComponent(t.id)}/points`, { headers: { accept: 'application/json' } });
           const j = await r.json().catch(() => ({}));
           if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
           csv = j.csv;
@@ -383,7 +383,7 @@
     try {
       const { signer, id, rev } = b.dataset;
       if (!demo) {
-        const r = await fetch(`/api/admin/contributions/${encodeURIComponent(signer)}/${encodeURIComponent(id)}/review`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ action: rev }) });
+        const r = await fetch(`/api/panel/contributions/${encodeURIComponent(signer)}/${encodeURIComponent(id)}/review`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ action: rev }) });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Error ${r.status}`);
       }
       con.rows.find(x => x.id === id && x.signer === signer).status = rev === 'reject' ? 'rejected' : 'accepted';
