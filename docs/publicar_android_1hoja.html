@@ -1,81 +1,160 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>LISA Mx · Publicar en Android (1 hoja)</title>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>LISA Mx · Publicar en Google Play (1 hoja)</title>
 <style>
-@page{size:Letter;margin:10mm 11mm}
+@page{size:Letter;margin:7mm 9mm}
 *{box-sizing:border-box}
-body{font:8.6pt/1.32 "Helvetica Neue",Arial,sans-serif;color:#111;margin:0}
-h1{font-size:15pt;margin:0;color:#111}h1 b{color:#D9121B}
+body{font:8.2pt/1.2 "Helvetica Neue",Arial,sans-serif;color:#111;margin:0}
+h1{font-size:15pt;margin:0}h1 b{color:#D9121B}
 .sub{color:#555;margin:2px 0 6px;font-size:8.3pt}
 .top{border-top:4px solid #D9121B;padding-top:5px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
-.blk{border:1px solid #ddd;border-radius:6px;padding:5px 8px;break-inside:avoid}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}
+.blk{border:1px solid #ddd;border-radius:6px;padding:4px 8px;break-inside:avoid}
 .blk h2{font-size:9.6pt;margin:0 0 3px;display:flex;gap:6px;align-items:center}
 .n{background:#D9121B;color:#fff;border-radius:50%;width:16px;height:16px;display:inline-grid;place-items:center;font-size:8pt;flex:none}
-.once{font-weight:400;color:#777;font-size:7.6pt;margin-left:auto}
-ul{margin:0;padding-left:0;list-style:none}li{padding-left:13px;position:relative;margin:1px 0}
-li::before{content:"☐";position:absolute;left:0;top:-0.5px;font-size:8.5pt}
-code,pre{font-family:Menlo,Consolas,monospace;font-size:7.4pt}
-code{background:#f2f2f2;padding:0 2px;border-radius:2px}
-pre{background:#f2f2f2;margin:3px 0;padding:4px 6px;border-radius:4px;white-space:pre-wrap}
-.full{grid-column:1/-1}
-.warn{background:#fff4e0;border-color:#e8c27a}
-.go{background:#eaf6ee;border-color:#9fd3ae}
-.foot{margin-top:6px;color:#666;font-size:7.4pt;display:flex;justify-content:space-between}
+.once{font-weight:400;color:#666;font-size:7.6pt;margin-left:auto}
+ul{margin:0;padding:0;list-style:none}li{padding-left:13px;position:relative;margin:1px 0}
+li::before{content:"☐";position:absolute;left:0;top:-.5px}
+code,pre{font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:7.3pt;background:#f2f2f2}
+code{padding:0 2px;border-radius:2px}
+pre{margin:3px 0;padding:4px 6px;border-radius:4px;white-space:pre-wrap}
+.txt{font:7.8pt/1.18 "Helvetica Neue",Arial,sans-serif}
+.full{grid-column:1/-1}.warn{background:#fff4e0;border-color:#e8c27a}.go{background:#eaf6ee;border-color:#9fd3ae}
+table{border-collapse:collapse;width:100%;margin:2px 0}td,th{border-bottom:1px solid #ddd;text-align:left;padding:1.5px 6px;vertical-align:top}th{color:#555;font-size:7.8pt}
+p{margin:2px 0}a{color:#111}
+.foot{margin-top:5px;color:#666;font-size:7.3pt}
+.p2{break-before:page}
 </style></head><body>
-<div class="top"><div><h1><b>LISA Mx</b> · Publicar en Google Play en una hoja</h1>
-<div class="sub">Código en <code>main</code> (carpeta <code>android/</code>). Paquete <code>mx.com.iscit.lisamx</code>. Los pasos marcados «una vez» solo se hacen en la primera publicación.</div></div>
-<div class="sub" style="text-align:right">20 dic 2026<br>Detalle: <code>docs/android_arranque.md</code> §13–14</div></div>
-
+<div class="top"><div><h1><b>LISA Mx</b> · Publicar en Google Play</h1>
+<div class="sub">Una hoja, dos caras: pasos al frente y textos para copiar atrás. Comandos para Windows (PowerShell).</div></div>
+<div class="sub" style="text-align:right">24 dic 2026 · versión 1.0.0<br>Instalación: <code>docs/android_windows.md</code></div></div>
 <div class="cols">
-<div class="blk"><h2><span class="n">1</span>Cuenta de Play Console <span class="once">una vez</span></h2><ul>
-<li>Alta como <b>organización</b> a nombre de ISC en play.google.com/console/signup (25 USD, pago único).</li>
-<li>Tener el <b>D-U-N-S</b> de ISC y completar la verificación de identidad. Es lo que más tarda: empieza hoy.</li>
-<li>Con cuenta de organización no aplica la regla de 12 probadores durante 14 días.</li></ul></div>
 
-<div class="blk"><h2><span class="n">2</span>Paquete definitivo <span class="once">una vez</span></h2><ul>
-<li>Confirmar <code>applicationId</code> en <code>android/app/build.gradle.kts</code> (hoy <code>mx.com.iscit.lisamx</code>).</li>
-<li><b>No se puede cambiar</b> después de la primera subida.</li></ul></div>
+<div class="blk full"><h2>Lo que ya se hizo en Apple y su equivalente en Google</h2>
+<table><tr><th style="width:18%">Tema</th><th style="width:33%">Apple</th><th>Google Play</th></tr>
+<tr><td><b>Identificador</b></td><td><code>com.iscmx.lisamx</code></td><td><code>mx.com.iscit.lisamx</code>. Queda <b>fijo para siempre</b> con la primera subida.</td></tr>
+<tr><td><b>Prueba</b></td><td>TestFlight</td><td>Prueba interna, hasta 100 correos</td></tr>
+<tr><td><b>Apoyos</b></td><td>5 compras consumibles</td><td>5 <b>productos únicos</b>, opción «Comprar». Mismos ID, nombres y precios.</td></tr>
+<tr><td><b>Cobro a ISC</b></td><td>Contrato, banco e impuestos</td><td>Perfil de pagos, con banco e impuestos de ISC</td></tr>
+<tr><td><b>Inicio de sesión</b></td><td>Apple y Google</td><td>Solo Google. Requiere registrar la <b>SHA-1 de Play</b> (paso 4).</td></tr>
+<tr><td><b>Privacidad</b></td><td>App Privacy</td><td>Seguridad de los datos, más un enlace web para borrar la cuenta</td></tr>
+<tr><td><b>Lanzamiento</b></td><td>Publicación manual</td><td><b>No existe para la primera versión:</b> al aprobarse, sale al público.</td></tr></table></div>
 
-<div class="blk"><h2><span class="n">3</span>Llave de subida <span class="once">una vez</span></h2>
-<pre>keytool -genkeypair -v -keystore ~/llaves/lisa-upload.jks \
-  -alias upload -keyalg RSA -keysize 2048 -validity 10000</pre><ul>
-<li>Guardar la llave y su contraseña en un lugar seguro de ISC, <b>fuera del repo</b>.</li>
-<li>En <code>android/local.properties</code>: <code>lisa.release.storeFile</code>, <code>storePassword</code>, <code>keyAlias=upload</code>, <code>keyPassword</code>, y <code>lisa.googleServerClientId</code> (ID web).</li></ul></div>
+<div class="blk"><h2><span class="n">1</span>Cuenta a nombre de ISC <span class="once">una vez</span></h2><ul>
+<li>Play Console como <b>organización</b>, con el D-U-N-S, sitio web y teléfono de ISC. Así no aplica la prueba obligatoria con 12 personas durante 14 días.</li>
+<li><b>Perfil de pagos</b> con la razón social y el domicilio exactos de ISC, y su cuenta bancaria en México. El país no se puede cambiar.</li>
+<li>Comisión de 15 %: Cuentas de desarrollador asociadas → crear grupo → <b>Revisar e inscribirse</b>.</li></ul></div>
 
-<div class="blk"><h2><span class="n">4</span>Modelos y pruebas <span class="once">cada versión</span></h2>
-<pre>bash android/scripts/copy_models.sh
-cd android && ./gradlew -p lisacore test</pre><ul>
-<li>Las pruebas de paridad pasan.</li>
-<li>Probado en un teléfono real con <code>./gradlew :app:installDebug</code>. Acerca de <b>no</b> dice «Simulado».</li></ul></div>
+<div class="blk"><h2><span class="n">2</span>Preparar y compilar <span class="once">cada versión</span></h2><ul>
+<li>En <code>android\app\build.gradle.kts</code>: <code>versionName = "1.0.0"</code> (hoy dice 0.1.0) y <code>versionCode</code> +1 en cada subida.</li>
+<li>Llave de subida, modelos y <code>local.properties</code>: secciones 3, 4 y 8 de la guía de Windows.</li></ul>
+<pre>git pull
+cd android
+.\gradlew.bat -p lisacore test
+.\gradlew.bat :app:bundleRelease</pre><ul>
+<li>Pruebas: hoy pasan 76 de 77. Falla <code>StreamDecisionTests</code> (8/12), igual que en iOS. <b>Cualquier otra falla sí detiene la subida.</b></li></ul></div>
 
-<div class="blk"><h2><span class="n">5</span>Generar el AAB <span class="once">cada versión</span></h2><ul>
-<li>Subir <code>versionCode</code> (+1) y <code>versionName</code> en <code>build.gradle.kts</code>.</li></ul>
-<pre>cd android && ./gradlew :app:bundleRelease</pre><ul>
-<li>Sale <code>app/build/outputs/bundle/release/app-release.aab</code>. Lleva los modelos privados: súbelo <b>solo</b> a Play Console.</li></ul></div>
-
-<div class="blk"><h2><span class="n">6</span>Crear la app en Play <span class="once">una vez</span></h2><ul>
+<div class="blk"><h2><span class="n">3</span>Crear la app y la prueba interna <span class="once">una vez</span></h2><ul>
 <li>«LISA Mx», español (México), app, gratis.</li>
-<li>Aceptar <b>Firma de apps de Google Play</b>.</li>
-<li>Copiar la SHA-1 de la llave de firma (Integridad de la app) y crear con ella otro <b>cliente OAuth Android</b> en Google Cloud <code>lisa-mx</code>. Sin esto, el login con Google falla en la versión de Play.</li></ul></div>
+<li>Prueba interna → subir <code>app-release.aab</code> → agregar correos. Está en <code>android\app\build\outputs\bundle\release</code>.</li>
+<li>Hazlo <b>antes</b> de los apoyos: Play necesita una versión que ya incluya el cobro.</li></ul></div>
 
-<div class="blk full"><h2><span class="n">7</span>Ficha y cuestionarios <span class="once">una vez, luego solo si cambian</span></h2>
-<div class="cols" style="gap:0 14px"><ul>
-<li><b>Ficha</b>: descripción corta y larga como la landing. Sin cifras de precisión ni «150 palabras».</li>
-<li><b>Gráficos</b>: ícono 512×512, gráfico destacado 1024×500, 2 o más capturas de teléfono.</li>
-<li><b>Privacidad</b>: <code>https://lisa.iscit.com.mx/legal/privacidad.html</code></li>
-<li><b>Contacto</b>: contacto@iscit.com.mx</li>
-<li><b>Acceso a la app</b>: todo funciona sin cuenta, salvo «Contribuir» (cuenta de Google + registro de mayor de edad).</li></ul><ul>
-<li><b>Anuncios</b>: no. <b>Clasificación</b>: llenar el cuestionario. <b>Público</b>: adultos para «Contribuir».</li>
-<li><b>Seguridad de los datos</b>: la cámara se procesa en el teléfono y no se envía. Solo con «Contribuir» y consentimiento: nombre y correo de Google, datos del registro y puntos del cuerpo y las manos (sin imagen), cifrados en tránsito y borrables. Calificación ✓/✗ anónima. No se vende ni se comparte.</li>
-<li><b>Permisos</b>: solo cámara e internet.</li></ul></div></div>
+<div class="blk"><h2><span class="n">4</span>Inicio de sesión con Google <span class="once">una vez</span></h2><ul>
+<li>En Play Console, busca <b>Firma de apps</b> y copia la SHA-1 de la <b>llave de firma de la app</b>, no la de subida.</li>
+<li>Envíasela a Armando. Él crea el cliente OAuth Android en Google Cloud (<code>lisa-mx</code>) con el paquete y esa SHA-1. Sin esto, «Contribuir» falla en la versión de Play.</li></ul></div>
 
-<div class="blk go full"><h2><span class="n">8</span>Lanzar <span class="once">cada versión</span></h2><ul>
-<li><b>Prueba interna</b>: subir el AAB, agregar hasta 100 correos. Llega en minutos. Probar login, reconocimiento y «Contribuir».</li>
-<li><b>Prueba cerrada</b> con la comunidad (signantes y maestros) → revisar fallas y calificaciones.</li>
-<li><b>Producción</b> con lanzamiento gradual (por ejemplo 20 % → 50 % → 100 %). La primera revisión de Google puede tardar de días a un par de semanas.</li>
-<li>Al publicar: cambiar la insignia «Próximamente» de la landing por la oficial de Google Play con el enlace a la ficha.</li></ul></div>
+<div class="blk full"><h2><span class="n">5</span>Los cinco apoyos <span class="once">una vez</span></h2>
+<table><tr><th>ID del producto</th><th>Nombre</th><th>MXN</th><th>Descripción</th></tr>
+<tr><td><code>lisamx.apoyo.mini</code></td><td>Un cafecito</td><td>$19</td><td>Un apoyo voluntario para LISA Mx</td></tr>
+<tr><td><code>lisamx.apoyo.chico</code></td><td>Una mano</td><td>$49</td><td>Un apoyo voluntario para LISA Mx</td></tr>
+<tr><td><code>lisamx.apoyo.mediano</code></td><td>Dos manos</td><td>$99</td><td>Ayuda a mejorar LISA Mx</td></tr>
+<tr><td><code>lisamx.apoyo.grande</code></td><td>Un abrazo</td><td>$199</td><td>Un gran impulso para LISA Mx</td></tr>
+<tr><td><code>lisamx.apoyo.extra</code></td><td>Un aplauso</td><td>$299</td><td>Un gran impulso para LISA Mx</td></tr></table><ul>
+<li>Monetizar con Play → Productos → <b>Productos únicos</b> → Crear → opción <b>Comprar</b> → solo México → precio → <b>Activar</b>. Revisa que el precio final al público sea el de la tabla.</li>
+<li>Di siempre <b>«apoyo»</b>, nunca «donativo»: ISC es una empresa y no da recibo deducible. No desbloquean nada.</li>
+<li>El monto libre existe solo en la web. <b>No lo menciones ni lo enlaces en la app:</b> Google exige su propio cobro para estos pagos.</li>
+<li>Administrar cuenta → Configuración → Monetización → <b>Prueba de licencias</b>: agrega los correos de prueba. Sin esto, <b>el cobro es real</b>.</li></ul></div>
 
-<div class="blk warn full"><h2>Nunca</h2>
-Subir a Git la llave <code>.jks</code>, <code>local.properties</code>, los modelos (<code>assets/model/</code>) ni el <code>.aab</code>. Repetir un <code>versionCode</code>. Publicar Android sin la misma versión en iOS.</div>
+<div class="blk go"><h2><span class="n">6</span>Probar desde Play <span class="once">cada versión</span></h2><ul>
+<li>Configuración › Motor dice «Real» y la cámara no muestra «SIMULACIÓN».</li>
+<li>Reconoce señas, también sin conexión.</li>
+<li>Aparecen los cinco apoyos. Se completa uno y se puede repetir.</li>
+<li>Entrar con Google, grabar 3 tomas, enviarlas y <b>Eliminar mi cuenta</b>.</li></ul></div>
+
+<div class="blk go"><h2><span class="n">7</span>Publicar <span class="once">cada versión</span></h2><ul>
+<li>Llena la ficha y los cuestionarios con los textos de atrás.</li>
+<li>Producción → solo <b>México</b> → enviar a revisión.</li>
+<li><b>Acuerda la fecha con Armando antes de enviar</b>: la primera versión sale al aprobarse. Después ya puedes activar la publicación administrada.</li>
+<li>Al salir: haz un apoyo real de $19 y pasa el enlace a Armando para el botón del sitio.</li></ul></div>
+
+<div class="blk warn full"><b>Nunca:</b> subir a Git la llave <code>.jks</code>, <code>local.properties</code>, los modelos o el <code>.aab</code>; perder la llave o su contraseña; repetir un <code>versionCode</code>.</div>
 </div>
-<div class="foot"><span>Intelligence Software Consulting · LISA Mx</span><span>contacto@iscit.com.mx</span></div>
+
+<div class="p2 top"><div><h1><b>LISA Mx</b> · Textos y respuestas para Play Console</h1>
+<div class="sub">Son los de App Store adaptados a Android. Para copiar sin cortes de línea, abre <code>docs/publicar_android_1hoja.html</code>.</div></div></div>
+<div class="cols">
+<div class="blk"><h2>Ficha</h2>
+<table><tr><td style="width:27%">Nombre</td><td>LISA Mx</td></tr>
+<tr><td>Desc. corta</td><td>Reconoce señas de la Lengua de Señas Mexicana con tu cámara. Gratis.</td></tr>
+<tr><td>Categoría</td><td>Educación (Google solo permite una)</td></tr>
+<tr><td>Correo y sitio</td><td>contacto@iscit.com.mx<br>https://lisa.iscit.com.mx</td></tr>
+<tr><td>Privacidad</td><td>https://lisa.iscit.com.mx/legal/privacidad.html</td></tr>
+<tr><td>Borrar cuenta</td><td>https://lisa.iscit.com.mx/soporte.html</td></tr></table></div>
+
+<div class="blk"><h2>Imágenes</h2><ul>
+<li>Ícono PNG de 512 × 512. Gráfico destacado de 1024 × 500, sin transparencia.</li>
+<li>Al menos 4 capturas <b>tomadas en Android</b>, no las de iPhone: Reconocer en uso, Inicio, Vocabulario y Apoya el desarrollo.</li>
+<li>El lado largo no puede pasar del doble del corto. Una captura de 1080 × 2400 se rechaza: recórtala a <b>1080 × 1920</b>.</li>
+<li>Permiso por escrito de quien aparezca.</li>
+<li>Recomendado: video de 40 a 60 s en YouTube, no listado y sin anuncios, con tres señas que funcionen bien.</li></ul></div>
+
+<div class="blk full"><h2>Descripción completa</h2><pre class="txt">LISA Mx reconoce vocabulario de la Lengua de Señas Mexicana (LSM) con la cámara de tu teléfono. Apunta a la persona que signa, sigue la guía de encuadre y lee en pantalla cada seña que la app reconoce.
+
+RECONOCE
+• 150 señas aisladas: salud, familia, tiempo, números, acciones y más.
+• Una guía te dice cómo colocarte: acércate, muestra las manos, busca luz.
+• Funciona sin conexión y sin crear una cuenta.
+
+PRACTICA
+• Elige una palabra, sígnala y LISA te dice si la reconoció.
+
+TU IMAGEN SE QUEDA EN TU TELÉFONO
+• El reconocimiento ocurre dentro del teléfono. La app no guarda ni envía video ni fotos.
+
+AYÚDANOS A QUE ENTIENDA A MÁS PERSONAS
+• Si usas LSM y tienes 18 años o más, puedes contribuir con tus señas o proponer palabras.
+• Solo se envían los puntos de cuerpo y manos de las tomas que tú confirmas. Puedes borrarlas o eliminar tu cuenta cuando quieras.
+
+LO QUE DEBES SABER
+• LISA Mx reconoce señas aisladas. No traduce frases ni conversaciones.
+• Los resultados cambian según la persona, la luz y el encuadre.
+• No sustituye a una persona intérprete ni la atención médica, legal o de emergencia.
+• Pide permiso antes de apuntar la cámara a alguien.
+
+LISA Mx es gratuita. Puedes dejar un apoyo voluntario para su desarrollo; no desbloquea funciones.
+Hecha en México por Intelligence Software Consulting (ISC).</pre></div>
+
+<div class="blk full"><h2>Seguridad de los datos</h2>
+<p><b>Recopila datos:</b> sí. <b>Comparte:</b> no. <b>Cifrados en tránsito:</b> sí. <b>Se pueden borrar:</b> sí. Todos son <b>opcionales</b>.</p>
+<table><tr><th style="width:33%">Tipo en Google</th><th>Qué es en LISA Mx</th><th style="width:29%">Finalidad</th></tr>
+<tr><td>Nombre, correo, ID de usuario</td><td>Registro y cuenta de quien contribuye</td><td>Funciones y gestión de la cuenta; correo también para comunicaciones</td></tr>
+<tr><td>Otra información personal</td><td>Estado, edad, relación con la LSM, años de uso, mano dominante, comunidad, modelo de teléfono</td><td>Funciones y análisis</td></tr>
+<tr><td>Otro contenido del usuario</td><td>Puntos de cuerpo, cara y manos; palabras propuestas</td><td>Funciones y análisis</td></tr>
+<tr><td>Otras acciones en la app</td><td>Calificación ✓ o ✗, sin cuenta ni nombre</td><td>Análisis</td></tr></table>
+<p><b>No declares</b> fotos, videos ni pagos: la imagen no sale del teléfono y Google hace el cobro.</p></div>
+
+<div class="blk"><h2>Otros cuestionarios</h2><ul>
+<li><b>Anuncios</b> e <b>ID de publicidad</b>: no.</li>
+<li><b>Público objetivo</b>: 18 años o más. Incluir a menores activa reglas adicionales.</li>
+<li><b>Clasificación</b>: sin violencia, sexo, azar, chat ni ubicación. «Pene», «vagina» y «aborto» son vocabulario de salud.</li>
+<li><b>Salud, finanzas, gobierno, noticias</b>: no aplica.</li>
+<li><b>Acceso a la app</b>: «parte restringida». Da una cuenta de Google de prueba, ya registrada y sin verificación en dos pasos, y pega las instrucciones de al lado.</li></ul></div>
+
+<div class="blk"><h2>Instrucciones para el revisor</h2><pre class="txt">All recognition runs on device; no account needed.
+1. Home > "Comenzar a reconocer". Allow the camera.
+2. Point the back camera at a person, waist up, both hands visible, good light, landscape.
+3. When the outline turns green, the person makes one LSM sign and lowers their hands. The word appears.
+Account (optional): Home > "Contribuir con mis señas", Google sign-in. Only body and hand landmarks are uploaded, never video.
+Delete account: "Mi contribución" > "Eliminar mi cuenta".
+Purchases: Home > "Apoya el desarrollo". Five voluntary tips; they unlock nothing and are not charitable donations.</pre></div>
+</div>
+<div class="foot">Reglas revisadas el 24 dic 2026 en la ayuda de Google: <a href="https://support.google.com/googleplay/android-developer/answer/10281818">pagos</a> · <a href="https://support.google.com/googleplay/android-developer/answer/16430488">productos únicos</a> · <a href="https://support.google.com/googleplay/android-developer/answer/6062777">prueba de licencias</a> · <a href="https://support.google.com/googleplay/android-developer/answer/10787469">seguridad de los datos</a> · <a href="https://support.google.com/googleplay/android-developer/answer/9866151">imágenes</a> · <a href="https://support.google.com/googleplay/android-developer/answer/9859654">publicación administrada</a>. Los menús pueden variar. Dudas: contacto@iscit.com.mx</div>
 </body></html>
