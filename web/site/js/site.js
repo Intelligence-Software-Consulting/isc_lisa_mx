@@ -29,7 +29,7 @@
   // Enlaces de las tiendas: pega aquí la URL pública de cada ficha cuando la tengas.
   // Con URL, la insignia abre la tienda; sin URL, abre el registro para enviar el enlace después.
   const STORES = {
-    'App Store': '',   // p. ej. https://apps.apple.com/mx/app/lisa-mx/id0000000000
+    'App Store': 'https://apps.apple.com/mx/app/id6851571928',
     'Google Play': '', // p. ej. https://play.google.com/store/apps/details?id=com.iscmx.lisamx
   };
   $$('.store').forEach(b => b.addEventListener('click', () => {
